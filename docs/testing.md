@@ -33,7 +33,7 @@ macOS 没有 PID 命名空间，设备脚本又会把 Homebrew 的目录排在�
 Linux（x86_64、arm64）和 macOS（arm64）跑同一套测试，需要 `git`、`openssl`、`ssh-keygen` 和 [age](https://github.com/FiloSottile/age)。
 
 - 用例会核对 age 的报错原文，所以版本要与 `hb` 自动下载的一致（见 `crates/hf/src/secret.rs` 的 `AGE_VERSION`）。Ubuntu 24.04 软件源里的版本较旧，会有几项不通过。
-- Linux 上还需要 `openssh-server`，并且 `/run/sshd` 目录存在。Ubuntu 24.04 开机后没有人用 SSH 登录过时，这个目录不存在，用 `sudo mkdir -p /run/sshd` 建立。
+- Linux 上还需要 `openssh-server`，并且 `/run/sshd` 目录存在。Ubuntu 24.04 开机后没有人用 SSH 登录过时，这个目录不存在，用 `sudo mkdir -p /run/sshd` 建立。`/etc/ssh/sshd_config.d` 里的文件也要让当前用户能读，云主机上 cloud-init 写的那个默认只有 root 能读。
 - Linux 上装了可用的 `bwrap`（bubblewrap）时，守护进程主循环等测试才会运行；没有时跳过并说明原因。Ubuntu 24.04 起默认不允许普通用户新建命名空间，`bwrap` 会不可用。放开它要改全机的安全设置（`kernel.apparmor_restrict_unprivileged_userns=0`），只在一次性的 CI 机器或虚拟机里这样做，日常电脑上让这几项跳过即可。
 - macOS 上跳过依赖 systemd、bwrap 和 `/proc` 的测试。
 - 测试里的脚本要同时能在 dash 和 macOS 的 bash 3.2 上运行，不要用 GNU 专有的参数。变量后面紧跟中文时写成 `${name}`，bash 3.2 会把中文并进变量名。

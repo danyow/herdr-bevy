@@ -97,6 +97,8 @@ jobs:
             sudo apt-get install -yq bubblewrap openssh-server
             # 没有人登录过的 Ubuntu 24.04 上没有这个目录，sshd -T 会报错。
             sudo mkdir -p /run/sshd
+            # cloud-init 写的配置只有 root 能读，普通用户的 sshd -T 会因此失败。
+            sudo chmod a+r /etc/ssh/sshd_config.d/*.conf
             # Ubuntu 24.04 默认不许普通用户建用户命名空间，bwrap 需要它。
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
