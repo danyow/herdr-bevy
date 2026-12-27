@@ -433,9 +433,12 @@ impl Sandbox {
             // CRLF 用例的初始提交要与宿主 Git 全局配置无关。
             ("GIT_CONFIG_NOSYSTEM", "1".into()),
             ("GIT_CONFIG_GLOBAL", "/dev/null".into()),
-            ("GIT_CONFIG_COUNT", "1".into()),
+            ("GIT_CONFIG_COUNT", "2".into()),
             ("GIT_CONFIG_KEY_0", "core.autocrlf".into()),
             ("GIT_CONFIG_VALUE_0", "input".into()),
+            // 新版 git 提交后会在后台做维护，短暂出现的锁文件会让复制沙盒目录的测试偶尔失败。
+            ("GIT_CONFIG_KEY_1", "maintenance.auto".into()),
+            ("GIT_CONFIG_VALUE_1", "false".into()),
         ] {
             env.insert(k.to_string(), v);
         }

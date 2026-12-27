@@ -185,7 +185,8 @@ pub fn copy_tree(from: &Path, to: &Path) {
     for e in fs::read_dir(from).unwrap().flatten() {
         let p = e.path();
         let dest = to.join(e.file_name());
-        let meta = fs::symlink_metadata(&p).unwrap();
+        // 列出之后才消失的临时文件不用复制。
+        let Ok(meta) = fs::symlink_metadata(&p) else { continue };
         if meta.file_type().is_symlink() {
             symlink(fs::read_link(&p).unwrap(), &dest).unwrap();
         } else if meta.is_dir() {

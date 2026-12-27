@@ -131,10 +131,11 @@ impl Attached {
             ("filter.hf-attach.clean", format!("perl {0}/clean.pl {0}/block", self.dir.display())),
             ("filter.hf-attach.smudge", format!("cat - {}", at("block"))),
         ];
-        let mut out = vec![("HB_EXT_DIR".to_string(), self.dir.display().to_string()), ("GIT_CONFIG_COUNT".to_string(), (git.len() + 1).to_string())];
+        // 沙盒自己已经设了前两项，见 harness.rs。
+        let mut out = vec![("HB_EXT_DIR".to_string(), self.dir.display().to_string()), ("GIT_CONFIG_COUNT".to_string(), (git.len() + 2).to_string())];
         for (i, (key, value)) in git.into_iter().enumerate() {
-            out.push((format!("GIT_CONFIG_KEY_{}", i + 1), key.into()));
-            out.push((format!("GIT_CONFIG_VALUE_{}", i + 1), value));
+            out.push((format!("GIT_CONFIG_KEY_{}", i + 2), key.into()));
+            out.push((format!("GIT_CONFIG_VALUE_{}", i + 2), value));
         }
         out
     }
