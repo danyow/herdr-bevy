@@ -172,10 +172,23 @@ pub fn is_executable(path: &Path) -> bool {
 /// 用系统随机源填满 buf（一次不超过 256 字节）。密码、令牌都从这里来：取不到随机数时中止，不能用可预测的值继续。
 pub fn fill_random(buf: &mut [u8]) {
     for part in buf.chunks_mut(256) {
-        // getentropy 不占用文件描述符，描述符用尽时也能取到。
-        let code = unsafe { libc::getentropy(part.as_mut_ptr().cast(), part.len()) };
-        assert!(code == 0, "系统随机源不可用：{}", std::io::Error::last_os_error());
+        // 系统调用不占用文件描述符，描述符用尽时也能取到。被信号打断时重试。
+        while !random_part(part) {
+            let e = std::io::Error::last_os_error();
+            assert!(e.kind() == std::io::ErrorKind::Interrupted, "系统随机源不可用：{e}");
+        }
     }
+}
+
+/// 不超过 256 字节时，系统保证一次填满。libc 库在 musl 目标上没有 getentropy，所以 Linux 用 getrandom。
+#[cfg(target_os = "linux")]
+fn random_part(part: &mut [u8]) -> bool {
+    unsafe { libc::getrandom(part.as_mut_ptr().cast(), part.len(), 0) == part.len() as isize }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn random_part(part: &mut [u8]) -> bool {
+    unsafe { libc::getentropy(part.as_mut_ptr().cast(), part.len()) == 0 }
 }
 
 #[cfg(test)]
