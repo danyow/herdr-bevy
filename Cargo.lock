@@ -375,6 +375,7 @@ dependencies = [
  "mimalloc",
  "ratatui",
  "regex",
+ "ring",
  "rusqlite",
  "rustls",
  "serde",

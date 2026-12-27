@@ -149,6 +149,27 @@ hb ssh bind vps-a tailnet tailscale nExampleDevice1 --approval-checked
 hb ssh acknowledge vps-a direct --evidence "控制台确认已断网"
 ```
 
+## 备用机：凭手机动态码临时进入
+
+有些设备平时不应该能登录别的机器，例如公用电脑，但偶尔要拿它救急。把它登记成备用机后，在它上面输对手机动态码，就能从机器列表里选一台登录。
+
+```bash
+hb ssh standby mac-arm --setup            # 在长期控制端上执行：扫二维码绑定手机，启用入口
+hb standby                                # 在备用机上执行：输入 6 位码，选择机器
+hb ssh standby mac-arm                    # 查看状态；hb ssh status 也会列出
+hb ssh standby mac-arm --setup --rebind   # 换手机
+hb ssh standby mac-arm --off              # 停用
+```
+
+- 手机上用任何通用的验证器（TOTP）都行，例如谷歌验证器。
+- 登录之后输入 `exit` 回到列表，在列表里按 `q` 退出。单次最长 2 小时，列表和命令行空闲 15 分钟自动退出。
+- 同一个码只能用一次。连续输错 5 次锁定 15 分钟。
+- 备用机不会成为控制端，也拿不到控制端的密钥：它用一把单独的密钥连到控制端，这把密钥只能走到输码这一步，不能转发端口，而且只能从舰队配置里登记的地址登录。设备换了地址，`hb config apply` 会更新入口。
+- 动态码密钥只存在执行 `--setup` 的那台控制端上。进出记录写在它的系统日志里：`journalctl -t hb-standby`。
+- 设备被 `hb ssh isolate` 隔离后，入口同时失效。
+
+> **挡不住的情况**：登录期间，如果有人正在远程看着或操作备用机的屏幕，他能看到、也能操作你打开的机器。用完就退出。
+
 ## 查看和断开连接
 
 ```bash

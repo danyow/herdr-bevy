@@ -56,6 +56,7 @@ mod session;
 mod session_write;
 mod ssh;
 mod ssh_write;
+mod standby;
 mod work;
 mod zero_cli;
 mod zero_forward;

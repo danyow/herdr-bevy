@@ -30,6 +30,8 @@ pub const NAMES: &[&str] = &[
     "herdr-sessions",
     "herdr-start",
     "node-exec",
+    crate::standby::DEVICE,
+    crate::standby::GATE,
 ];
 
 /// 设备上没有可用的 hb（或没有这个子命令）时的退出码与标准错误标记。
@@ -73,6 +75,8 @@ fn dispatch(name: &str, args: &[String]) -> i32 {
         "herdr-sessions" => m::herdr_sessions(args),
         "herdr-start" => m::herdr_start(args),
         "node-exec" => m::node_exec(args),
+        crate::standby::DEVICE => crate::standby::device_main(args),
+        crate::standby::GATE => crate::standby::gate_main(args),
         _ => unreachable!("{name} 已登记在 NAMES 但没有分派"),
     }
 }

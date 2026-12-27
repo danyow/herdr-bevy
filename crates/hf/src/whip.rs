@@ -263,7 +263,7 @@ fn temporary_key() -> Result<(Vec<u8>, String), String> {
 }
 
 /// 本机 sshd 主机公钥，按 Whip 协商的偏好取第一把。
-fn host_public_key(directory: &Path) -> Result<String, String> {
+pub fn host_public_key(directory: &Path) -> Result<String, String> {
     for name in HOST_KEY_FILES {
         let Ok(text) = std::fs::read_to_string(directory.join(name)) else { continue };
         let fields: Vec<&str> = text.split_whitespace().collect();

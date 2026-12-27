@@ -1203,7 +1203,7 @@
    [
     2,
     "",
-    "usage: hb ssh [-h] <操作> ...\nhb ssh: error: argument <操作>: invalid choice: 'bogus' (choose from init, pin, adopt, key, status, enroll, external, rotate, revoke, sync, plan, apply, retry, isolate, recover, acknowledge, bind, tunnel, test, inventory, credentials-init, credential-set, whip-host, receive, sessions, logins, disconnect)\n"
+    "usage: hb ssh [-h] <操作> ...\nhb ssh: error: argument <操作>: invalid choice: 'bogus' (choose from init, pin, adopt, key, status, enroll, external, rotate, revoke, sync, plan, apply, retry, isolate, recover, acknowledge, bind, tunnel, test, inventory, credentials-init, credential-set, whip-host, receive, sessions, logins, disconnect, standby)\n"
    ]
   ]
  },

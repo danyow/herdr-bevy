@@ -35,13 +35,13 @@ pub fn local_is_temporary(fleet: &Fleet) -> bool {
 pub const TEMPORARY: &str = "本机是临时控制端，不能授予控制端角色；请在长期控制端上执行";
 
 /// 本机能否操作开关：声明了 controller 且已经提权。
-fn operator_problem(fleet: &Fleet) -> Option<String> {
+pub fn operator_problem(fleet: &Fleet) -> Option<String> {
     let me = config::load_node();
     if local_is_temporary(fleet) {
         return Some(TEMPORARY.into());
     }
     if !(me.controller && declares(fleet, &me.name, "controller")) {
-        return Some("只有长期控制端能打开或关闭临时控制端；请在声明了 controller 的控制端上执行".into());
+        return Some("这项操作只能由长期控制端执行；请在声明了 controller 的控制端上执行".into());
     }
     None
 }

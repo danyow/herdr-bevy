@@ -978,6 +978,7 @@ fn apply_files(fleet: &Fleet, version: &str, strict: bool) -> Result<Vec<String>
         Err(e) if strict => return Err(e),
         Err(e) => notes.push(format!("⚠ 生成 ssh 配置失败：{e}")),
     }
+    notes.extend(crate::standby::refresh(fleet));
     notes.extend(ensure_github_keys(fleet));
     if !managed_ssh {
         notes.extend(sync_authorized_keys(fleet));

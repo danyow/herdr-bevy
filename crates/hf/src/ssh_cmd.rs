@@ -48,6 +48,12 @@ fn parser(action: &str) -> Option<Parser> {
             Arg::flag(&["--apply"], "apply", "断开预览中的会话"),
             Arg::option(&["--expect"], "expect", "预览标识"),
         ]),
+        "standby" => ("hb ssh standby", vec![
+            Arg::positional("node", ""),
+            Arg::flag(&["--setup"], "setup", "绑定手机验证器并启用；已绑定时只更新入口").exclusive(1),
+            Arg::flag(&["--off"], "off", "停用").exclusive(1),
+            Arg::flag(&["--rebind"], "rebind", "与 --setup 一起用：换手机，重新显示二维码"),
+        ]),
         "external list" => ("hb ssh external list", vec![]),
         "sync" => ("hb ssh sync", vec![Arg::positional("node", "").optional(), Arg::flag(&["--apply"], "apply", "签名并下发")]),
         "plan" => (
@@ -171,11 +177,11 @@ fn parser(action: &str) -> Option<Parser> {
     Some(Parser { prog, description: "", args })
 }
 
-const ACTIONS: [&str; 27] = [
+const ACTIONS: [&str; 28] = [
     "init", "pin", "adopt", "key", "status", "enroll", "external", "rotate", "revoke", "sync", "plan", "apply", "retry", "isolate",
-    "recover", "acknowledge", "bind", "tunnel", "test", "inventory", "credentials-init", "credential-set", "whip-host", "receive", "sessions", "logins", "disconnect",
+    "recover", "acknowledge", "bind", "tunnel", "test", "inventory", "credentials-init", "credential-set", "whip-host", "receive", "sessions", "logins", "disconnect", "standby",
 ];
-const ACTION_HELP: [&str; 27] = [
+const ACTION_HELP: [&str; 28] = [
     "初始化运维端，私钥用舰队 age 托管给 secrets 设备",
     "在当前节点固定核对过的运维签名公钥",
     "经 hc 固定签名公钥、安装运维连接公钥并暂存投递（默认只预览）",
@@ -203,6 +209,7 @@ const ACTION_HELP: [&str; 27] = [
     "查看实时 SSH 会话",
     "查看各设备的 SSH 登录次数与内存占用",
     "断开指定 SSH 会话（默认只预览）",
+    "备用机：凭手机动态码临时进入（不带选项时显示状态）",
 ];
 const EXTERNAL: [&str; 4] = ["list", "add", "pair", "remove"];
 const EXTERNAL_HELP: [&str; 4] = [
@@ -302,6 +309,16 @@ pub fn main(args: &[OsString], _all: &[OsString]) -> i32 {
         return match result {
             Ok(value) => { println!("{value}"); 0 }
             Err(e) => { eprintln!("hb: {e}"); 1 }
+        };
+    }
+    if action == "standby" {
+        if m.flag("rebind") && !m.flag("setup") {
+            eprintln!("hb ssh：--rebind 要和 --setup 一起用");
+            return 2;
+        }
+        return match crate::standby::manage(m.value("node").unwrap_or(""), m.flag("setup"), m.flag("rebind"), m.flag("off")) {
+            Ok(lines) => { lines.iter().for_each(|l| println!("{l}")); 0 }
+            Err(e) => { eprintln!("hb ssh：{e}"); 1 }
         };
     }
     let port = m.value("port").map_or(0, int_value);
@@ -821,6 +838,7 @@ fn status_cmd(as_json: bool) -> Run {
             }
         }
     }
+    lines.extend(crate::standby::status_lines(&fleet()?));
     Ok(Outcome::Lines(lines, true))
 }
 

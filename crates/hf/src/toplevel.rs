@@ -15,7 +15,7 @@ pub const COMMANDS: &[&str] = &[
     "punch-guard", "traffic", "easytier", "latency", "latency-auth", "latency-worker", "latency-target", "role",
     "node", "backup", "secret", "doctor", "monitor", "service", "open", "jump-relay", "expose", "forward", "keep", "tailscale", "herdr",
     "session", "session-picker", "session-machines", "session-route", "route", "clash", "naming", "board",
-    "board-popup", "hook", "restore", "pane-shell", "shell-path", "shell", "daemon", "spawn", "skill", "rules", "work",
+    "board-popup", "hook", "restore", "pane-shell", "shell-path", "shell", "daemon", "spawn", "skill", "rules", "work", "standby",
 ];
 
 /// 带 help 的子命令（`hb --help` 只列这些），与说明一一对应。
@@ -25,7 +25,7 @@ const LISTED: &[&str] = &[
     "punch-guard", "traffic", "easytier", "latency", "latency-auth", "latency-worker", "latency-target", "role",
     "node", "backup", "secret", "doctor", "monitor", "service", "open", "jump-relay", "expose", "keep", "tailscale", "herdr", "session",
     "session-picker", "session-machines", "session-route", "route", "clash", "naming", "board", "board-popup", "shell",
-    "spawn", "skill", "rules", "work",
+    "spawn", "skill", "rules", "work", "standby",
 ];
 
 const LISTED_HELP: &[&str] = &[
@@ -77,6 +77,7 @@ const LISTED_HELP: &[&str] = &[
     "安装或查看各 agent 的 hb、hc、herdr 技能手册",
     "按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）",
     "工作台：本机工作树、合并证据、会话与需求/MR 关联",
+    "从备用机输入手机动态码，选择一台机器登录",
 ];
 
 /// `hb --help` 的全文（按终端宽度排版）。

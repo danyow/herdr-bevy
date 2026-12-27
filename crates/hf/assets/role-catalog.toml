@@ -9,7 +9,7 @@
 version = 1
 
 [shared]
-commands = ["ssh", "role", "monitor", "gemini", "grok"]
+commands = ["ssh", "standby", "role", "monitor", "gemini", "grok"]
 note = "全舰队横向能力，不归属单个角色"
 
 # ---- 组件 ----

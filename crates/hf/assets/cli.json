@@ -2115,6 +2115,66 @@
       "subcommands": {},
       "listed": true,
       "help": "断开指定 SSH 会话（默认只预览）"
+     },
+     "standby": {
+      "path": [
+       "ssh",
+       "standby"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--setup"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--off"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--rebind"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "备用机：凭手机动态码临时进入（不带选项时显示状态）"
      }
     },
     "subcommand_required": true,
@@ -7225,6 +7285,35 @@
     "subcommand_required": true,
     "listed": true,
     "help": "工作台：本机工作树、合并证据、会话与需求/MR 关联"
+   },
+   "standby": {
+    "path": [
+     "standby"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "controller",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "从备用机输入手机动态码，选择一台机器登录"
    }
   },
   "subcommand_required": false

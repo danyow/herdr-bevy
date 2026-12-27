@@ -121,6 +121,7 @@ pub mod speedtest;
 pub mod mesh_exit;
 pub mod tailnet_gateway;
 pub mod tailscale;
+pub mod standby;
 pub mod temp_control;
 pub mod termqr;
 pub mod tomlkit;
@@ -256,6 +257,7 @@ fn dispatch(cmd: &[OsString], args: &[OsString]) -> i32 {
         "shell-path" => shell::shell_path_main(&cmd[1..]),
         "shell" => shell::shell_main(&cmd[1..]),
         "work" => work_cmd::main(&cmd[1..]),
+        "standby" => standby::main(&cmd[1..]),
         "ssh" => ssh_cmd::main(&cmd[1..], args),
         "clash" => clash::main(&cmd[1..], args),
         "derp" => derp::main(&cmd[1..]),
