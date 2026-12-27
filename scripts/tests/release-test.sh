@@ -42,7 +42,6 @@ cat > "$tmp/bin/gh" <<'SH'
 set -euo pipefail
 echo "$*" >> "$HB_TEST_ROOT/gh.log"
 case "$1 $2" in
-    'workflow run') echo 'https://github.com/alice/demo/actions/runs/123' ;;
     'run view') case "$*" in *headSha*) git rev-parse HEAD ;; *) echo success ;; esac ;;
     'run watch')
         [ "$3" != 123 ] || [ -z "${HB_TEST_CI_FAILS:-}" ] || exit 1
@@ -52,7 +51,7 @@ case "$1 $2" in
             git -C "$HB_TEST_ROOT/other" commit -q --allow-empty -m 并发提交
             git -C "$HB_TEST_ROOT/other" push -q origin HEAD:main
         fi ;;
-    'run list') echo 456 ;;
+    'run list') case "$*" in *'ci.yml --event push --branch release/v'*) echo 123 ;; *'release.yml --event push --branch v'*) echo 456 ;; *) exit 2 ;; esac ;;
     'release view') if [ -f "$HB_TEST_ROOT/published" ]; then echo false; else echo true; fi ;;
     'release download') mkdir -p "$7"; cp "$HB_TEST_ROOT"/draft/* "$7" ;;
     'release upload') cp "$7" "$HB_TEST_ROOT/draft/" ;;
@@ -103,6 +102,7 @@ draft 0.3.10
 [ "$(grep -c 0.3.10 Cargo.lock) $(grep -c 0.3.9 Cargo.lock)" = '2 1' ] || fail '锁文件的版本号不对'
 
 signed || fail '没有签名并公开'
+[ -z "$(remote retry branch --list 'release/*')" ] || fail '发布后没有删掉 release/ 分支'
 refuse 不是草稿 "$sign" v0.3.10
 
 # 单独重跑签名：草稿有问题时都不公开。

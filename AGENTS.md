@@ -47,14 +47,14 @@
 只有维护者发布版本。
 
 1. 在需求分支上完成改动，全部测试通过，工作树干净，并已包含最新的 `main`。
-2. 执行 `scripts/release.sh "<摘要>"`。它更新 `Cargo.toml`、`Cargo.lock` 和 `herdr-plugin.toml` 的版本号并提交，推送分支，等待 CI 跑完测试和四个平台的构建，通过后把主线和标签 `v<版本>` 一起推送。
+2. 执行 `scripts/release.sh "<摘要>"`。它更新 `Cargo.toml`、`Cargo.lock` 和 `herdr-plugin.toml` 的版本号并提交，推送到 `release/v<版本>` 分支，等待 CI 跑完测试和四个平台的构建，通过后把主线和标签 `v<版本>` 一起推送。
 3. 标签触发发布工作流，把四个平台的可执行文件、`SHA256SUMS`、`VERSION` 和依赖的许可证文本 `THIRD-PARTY-LICENSES.txt`（由 `scripts/third-party.py` 生成）放进 GitHub Release 的草稿。
 4. 脚本下载草稿，核对哈希和构建来源证明，在本机用签名私钥给 `SHA256SUMS` 签名，再公开。`install.sh` 和 `hb upgrade` 从这里下载。
 
 - 签名私钥默认在 `~/.config/hb-release/signing-key`，不要放进本仓库，也不要设为 GitHub Actions 的机密。它丢失后，已装的 `hb` 不能再自动升级，所以要另存一份。换钥匙时，先用旧私钥发布一个同时内置新旧公钥的版本。
 - 不要手工改版本号或打标签，不强制推送 `main`。
 - 失败时看停在哪一步：
-  - 主线和标签还没推送：修好后用同一个摘要重新执行 `scripts/release.sh`。主线被别人推进时，先合并。
+  - 主线和标签还没推送：修好后用同一个摘要重新执行 `scripts/release.sh`。主线被别人推进时，先合并。CI 是偶发失败时，先在 GitHub 上重新运行失败的任务，通过后再执行。
   - 标签已推送、发布工作流失败：在 GitHub 上重新运行那个工作流，再执行 `scripts/sign-release.sh v<版本>`。不要重新执行 `release.sh`，它会再加一个版本。
   - 草稿已建好、签名或公开失败：执行 `scripts/sign-release.sh v<版本>`。
 - 工作流不使用 `pull_request_target`，PR 任务不使用任何机密，第三方 Action 固定到提交哈希。
