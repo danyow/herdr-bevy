@@ -126,10 +126,14 @@ impl Certs {
         fs::create_dir_all(&dir).unwrap();
         let certs = Self { dir };
         let ec = "-newkey ec -pkeyopt ec_paramgen_curve:P-256 -pkeyopt ec_param_enc:named_curve -nodes";
-        certs.openssl(&format!(
-            "req -x509 {ec} -keyout ca.key -out ca.pem -days 3 -subj /CN=hf-contract-CA \
-             -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign"
-        ));
+        // 自带配置文件，不用 -addext：OpenSSL 1.1.1 会与默认配置里的扩展重复，这样的证书会被拒绝。
+        fs::write(
+            certs.dir.join("ca.cnf"),
+            "[req]\ndistinguished_name=dn\nx509_extensions=ca\n[dn]\n[ca]\nbasicConstraints=critical,CA:TRUE\n\
+             keyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n",
+        )
+        .unwrap();
+        certs.openssl(&format!("req -x509 {ec} -config ca.cnf -keyout ca.key -out ca.pem -days 3 -subj /CN=hf-contract-CA"));
         certs.openssl(&format!("req {ec} -keyout srv.key -out srv.csr -subj /CN=127.0.0.1"));
         fs::write(
             certs.dir.join("ext.cnf"),

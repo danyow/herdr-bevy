@@ -114,6 +114,8 @@ fn py_dumps(v: &Value) -> String {
 fn git(b: &Sandbox, cwd: &Path, args: &[&str], extra: &[(&str, &str)]) -> String {
     let mut c = Command::new("git");
     c.arg("-C").arg(cwd).args(args).env_clear().envs(&b.env).envs(GIT_ENV.iter().copied()).envs(extra.iter().copied());
+    // 模板里的示例钩子随 git 版本增减，会影响文件列表和目录大小。目录不存在时 git 只警告，不用模板。
+    c.env("GIT_TEMPLATE_DIR", b.root.join("no-template"));
     let out = c.output().unwrap();
     assert!(out.status.success(), "git {args:?} 失败：{}", String::from_utf8_lossy(&out.stderr));
     String::from_utf8_lossy(&out.stdout).into_owned()
@@ -135,8 +137,6 @@ fn build(b: &Sandbox, work: &Path) {
     fs::create_dir_all(work).unwrap();
     let remote = work.join("remote.git");
     git(b, work, &["init", "-q", "--bare", "-b", "main", p(&remote)], &[]);
-    // 旧版 git 的模板多一个空的 branches 目录，扫描结果会把它列出来。
-    let _ = fs::remove_dir(remote.join("branches"));
     let proj = work.join("proj");
     git(b, work, &["clone", "-q", p(&remote), p(&proj)], &[]);
     git(b, &proj, &["checkout", "-q", "-b", "main"], &[]);
