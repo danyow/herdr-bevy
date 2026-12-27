@@ -375,3 +375,99 @@ fn role_rest_policy() {
         &[("trust", trust), ("promote", promote), ("hostkey", hostkey), ("roles", roles), ("operate", operate)],
     );
 }
+
+/// 临时控制端开关：开、重复开、关、重复关、离线，以及谁能操作。直接断言结果，不用快照。
+#[test]
+fn role_temp_switch() {
+    if crate::ssh_write::skip() {
+        return;
+    }
+    let mut w = policy_world("temp");
+    // 离线设备也声明角色与形态，才能走到开关。
+    w.fleet = w.fleet.replace("[nodes.down-node]\n", "[nodes.down-node]\nform = \"pc\"\nroles = [\"workstation\"]\n");
+    fs::write(w.b.config.join("fleet/fleet.toml"), &w.fleet).unwrap();
+    w.git(&["commit", "-q", "-am", "离线设备的角色"]);
+    operator_world(&w, true);
+    healthy(&w);
+    fs::write(w.b.root.join("remote/mac-arm/.config/hb/node.toml"), "name = \"mac-arm\"\ncontroller = false\n").unwrap();
+    let saved = w.snapshot();
+    let run = |argv: &[&str]| {
+        let r = exec(&w.b, &hf_bin(), argv, None, &[], Duration::from_secs(120));
+        (r.code, format!("{}{}", r.stdout, r.stderr))
+    };
+    let config = || fs::read_to_string(w.b.config.join("fleet/fleet.toml")).unwrap();
+    let node = || fs::read_to_string(w.b.root.join("remote/mac-arm/.config/hb/node.toml")).unwrap();
+    let granted = |device: &str| {
+        let doc: Value = serde_json::from_str(&fs::read_to_string(w.b.config.join("fleet/ssh-access.json")).unwrap()).unwrap();
+        doc["policy"]["devices"][device]["roles"].to_string().contains("temp-controller")
+    };
+    let on = ["role", "temp", "on", "mac", "--reason", "主控重装", "--until", "主控恢复"];
+    let on_apply = [&on[..], &["--apply"]].concat();
+
+    // 预览与缺少说明都不改动任何文件。
+    let before = config();
+    let (code, out) = run(&on);
+    assert!(code == 0 && out.contains("当前只是预览"), "{out}");
+    let (code, out) = run(&["role", "temp", "on", "mac", "--apply"]);
+    assert!(code == 1 && out.contains("--reason"), "{out}");
+    let (code, out) = run(&["role", "temp", "on", "down-node", "--reason", "a", "--until", "b", "--apply"]);
+    assert!(code == 1 && out.contains("连不上，没有做任何改动"), "{out}");
+    let (code, out) = run(&["role", "temp", "off", "ctl", "--apply"]);
+    assert!(code == 1 && out.contains("是长期控制端"), "{out}");
+    assert_eq!(config(), before);
+
+    // 打开，再打开一次只更新说明。
+    let (_, out) = run(&on_apply);
+    assert!(config().contains("\"temp-controller\"") && config().contains("主控重装") && config().contains("主控恢复"), "{out}");
+    assert!(node().contains("controller = true"), "{out}");
+    assert!(granted("mac-arm"), "{out}");
+    let (code, out) = run(&["role", "temp", "ls"]);
+    assert!(code == 0 && out.contains("已打开") && out.contains("主控重装"), "{out}");
+    let (code, out) = run(&["role", "temp", "on", "mac", "--until", "下周", "--apply"]);
+    assert!(code == 0 && out.contains("说明已更新"), "{out}");
+    assert!(config().contains("主控重装") && config().contains("下周"));
+
+    // 关闭后声明、说明、授权都收回；重复关闭没有副作用。
+    let (_, out) = run(&["role", "temp", "off", "mac", "--apply"]);
+    assert!(!config().contains("temp-controller") && !config().contains("主控重装"), "{out}");
+    assert!(node().contains("controller = false"), "{out}");
+    assert!(!granted("mac-arm") && out.contains("hb fleet trust 补发"), "{out}");
+    let after = config();
+    let (code, out) = run(&["role", "temp", "off", "mac", "--apply"]);
+    assert!(code == 0 && out.contains("没有需要关闭的"), "{out}");
+    assert_eq!(config(), after);
+
+    // 离线设备：授权先收回，设备上的步骤如实报告未完成。
+    w.restore(&saved);
+    fs::write(w.b.config.join("fleet/fleet.toml"), w.fleet.replace("[nodes.down-node]\nform = \"pc\"\nroles = [\"workstation\"]", "[nodes.down-node]\nform = \"pc\"\nroles = [\"workstation\", \"temp-controller\"]")).unwrap();
+    let (code, out) = run(&["role", "temp", "off", "down-node", "--apply"]);
+    assert!(code == 1 && out.contains("没有全部完成") && out.contains("设备上还没有取消控制端"), "{out}");
+    assert!(!config().contains("temp-controller"), "{out}");
+
+    // 没有健康的长期控制端时不能关闭。
+    w.restore(&saved);
+    fs::write(w.b.config.join("fleet/fleet.toml"), w.fleet.replace("[nodes.down-node]\nform = \"pc\"\nroles = [\"workstation\"]", "[nodes.down-node]\nform = \"pc\"\nroles = [\"workstation\", \"temp-controller\"]")).unwrap();
+    write_mode(&w.b.bin.join("pgrep"), "#!/bin/sh\nexit 1\n", 0o755);
+    let (code, out) = run(&["role", "temp", "off", "down-node", "--apply"]);
+    assert!(code == 1 && out.contains("没有其他已验证健康的长期控制端"), "{out}");
+    assert!(config().contains("temp-controller"));
+
+    // 本机是临时控制端：不能续期、不能打开别的机器，绕道 role add 与 fleet promote 也不行。
+    w.restore(&saved);
+    let temp = w.fleet.replace("roles = [\"controller\", \"workstation\", \"docker-host\"]", "roles = [\"temp-controller\", \"workstation\", \"docker-host\"]");
+    assert_ne!(temp, w.fleet);
+    fs::write(w.b.config.join("fleet/fleet.toml"), &temp).unwrap();
+    for argv in [
+        &["role", "temp", "on", "ctl", "--reason", "a", "--until", "b", "--apply"][..],
+        &on_apply[..],
+        &["role", "add", "mac", "temp-controller"],
+        &["role", "set", "mac", "controller"],
+        &["role", "change", "mac", "--add", "temp-controller", "--apply", "--confirm"],
+        &["fleet", "promote", "mac-arm"],
+    ] {
+        let (code, out) = run(argv);
+        assert!(code == 1 && out.contains("本机是临时控制端"), "{argv:?}：{out}");
+    }
+    assert_eq!(config(), temp);
+    assert!(node().contains("controller = false"));
+}

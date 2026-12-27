@@ -15,16 +15,17 @@ use crate::config::{self, Fleet};
 use crate::roles::{self, Device, Devices, Finding};
 use crate::{apply, config_cmd, pyjson, residue, role_catalog};
 
-const ACTIONS: [&str; 20] = [
+const ACTIONS: [&str; 21] = [
     "ls", "show", "check", "plan", "audit", "patrol", "set", "add", "rm", "map", "catalog", "residue", "change", "sync", "clean", "ignore",
-    "hooks", "init", "retire", "revoke",
+    "hooks", "init", "retire", "revoke", "temp",
 ];
-const HELPS: [&str; 20] = [
+const HELPS: [&str; 21] = [
     "列出角色和 profile", "查看设备的声明角色和推导依赖", "只读核对声明与实际状态", "列出需要处理的步骤，不执行", "诊断超出角色的权限，不执行回收",
     "执行一次巡检并记录新增问题，不回收权限", "替换设备的角色", "增加角色", "移除角色声明，不卸载实际环境", "查看角色、功能、组件和资源的对照",
     "校验角色目录", "只读盘点多余资源和占用，不执行清理", "预览增删角色；加 --apply --confirm 才安装或停用服务",
     "按角色目录列出全舰队差异；加 --apply 补齐缺失项，绝不删除", "预览或清理指定的残留资源，默认只预览", "标记资源为保留，不再告警",
     "（内部）安装或移除本机 agent hook", "预览或执行设备初始化，默认只预览", "预览或退役控制端角色", "预览或收回超出角色的控制端权限",
+    "查看、打开或关闭临时控制端，默认只预览",
 ];
 
 const DRAFT_HELP: &str = "角色草案文件；省略时读取 fleet.toml";
@@ -98,6 +99,14 @@ fn sub_parser(action: &str) -> Parser {
         "hooks" => vec![Arg::positional("hook_action", "").choices(&["install", "uninstall"])],
         "init" => vec![device, bare_draft, Arg::flag(&["--apply"], "apply", "执行自动步骤"), Arg::flag(&["--confirm"], "confirm", "同时执行需要确认的步骤")],
         "retire" => vec![device, Arg::positional("role", "").choices(&roles::CONTROL_ROLES), bare_draft, Arg::flag(&["--apply"], "apply", "")],
+        "temp" => vec![
+            Arg::positional("switch", "查看、打开或关闭").choices(&["ls", "on", "off"]),
+            device.optional(),
+            Arg::option(&["--reason"], "reason", "打开的原因"),
+            Arg::option(&["--until"], "until", "撤除条件：什么时候关闭"),
+            Arg::flag(&["--apply"], "apply", "执行；省略时只预览"),
+            Arg::flag(&["--json"], "json", "ls 输出 JSON"),
+        ],
         _ => vec![device, bare_draft, Arg::flag(&["--apply"], "apply", "")],
     };
     Parser { prog, description: "", args }
@@ -203,16 +212,30 @@ fn run(action: &str, m: &crate::args::Matches) -> Run {
             let given = m.values("roles");
             let wanted: Vec<String> = match action {
                 "set" => dedup(given),
-                "add" => dedup(current.into_iter().chain(given)),
-                _ => current.into_iter().filter(|r| !given.contains(r)).collect(),
+                "add" => dedup(current.iter().cloned().chain(given)),
+                _ => current.iter().filter(|r| !given.contains(r)).cloned().collect(),
             };
+            guard_grant(&fleet, wanted.iter().filter(|r| !current.contains(r)))?;
             for line in write_roles(&fleet, &name, &wanted, m.value("form").unwrap_or(""))? {
                 println!("{line}");
             }
             Ok(Outcome::Code(0))
         }
+        "temp" if m.value("switch") == Some("ls") => {
+            let fleet = config::load_fleet()?;
+            proceed();
+            Ok(Outcome::Code(crate::temp_control::list(&fleet, m.flag("json"))?))
+        }
         _ => with_devices(action, m),
     }
+}
+
+/// 临时控制端不能授予控制端角色（给自己续期或打开别的机器）。
+fn guard_grant<'a>(fleet: &Fleet, mut added: impl Iterator<Item = &'a String>) -> Result<(), Fail> {
+    if added.any(|r| roles::CONTROL_ROLES.contains(&r.as_str())) && crate::temp_control::local_is_temporary(fleet) {
+        return Err(Fail(crate::temp_control::TEMPORARY.into()));
+    }
+    Ok(())
 }
 
 fn dedup(items: impl IntoIterator<Item = String>) -> Vec<String> {
@@ -470,6 +493,22 @@ fn with_devices(action: &str, m: &crate::args::Matches) -> Run {
             proceed();
             patrol(&fleet, &selected, m.flag("json"))
         }
+        "temp" => {
+            proceed();
+            if first.is_empty() {
+                eprintln!("请指定设备");
+                return Ok(Outcome::Code(2));
+            }
+            let Some(device) = roles::find(&devices, &first) else {
+                return Err(Fail(format!("{first} 还没有声明角色")));
+            };
+            let write = |fleet: &Fleet, device: &str, wanted: &[String]| write_roles(fleet, device, wanted, "").map_err(|Fail(e)| e);
+            let switch = crate::temp_control::Switch { fleet: &fleet, devices: &devices, device, apply: m.flag("apply"), write: &write };
+            Ok(Outcome::Code(match m.value("switch") {
+                Some("on") => switch.on(m.value("reason").unwrap_or(""), m.value("until").unwrap_or(""))?,
+                _ => switch.off()?,
+            }))
+        }
         "init" | "retire" | "revoke" => {
             let Some(device) = roles::find(&devices, &first) else {
                 proceed();
@@ -617,6 +656,7 @@ fn change(fleet: &Fleet, devices: &Devices, name: &str, m: &crate::args::Matches
         eprintln!("请用 --add 或 --remove 指定角色");
         return Ok(Outcome::Code(2));
     }
+    guard_grant(fleet, add.iter())?;
     let catalog = role_catalog::load()?;
     let mut workspace: Option<Map<String, Value>> = None;
     if let Some(text) = m.value("workspace").filter(|t| !t.is_empty()) {

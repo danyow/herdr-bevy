@@ -111,8 +111,18 @@ agent 角色要求 `claude`、`codex`、`agy`、`dsh` 装在当前用户能写�
 
 `temp-controller` 用于短期顶替，例如长期控制端正在重装。它能登录全部机器，但不得持有 age 私钥。
 
-- 在 `[role_params.<名>.temp-controller]` 写明 `reason`（原因）和 `retire_when`（什么时候撤掉）。角色还在时，看板总览会一直提醒。
-- 用完后执行 `hb role retire <名> temp-controller`，预览后加 `--apply`。`hb` 会先确认还有健康的长期控制端。
+```bash
+hb role temp ls                                                      # 有哪些临时控制端、为什么开着
+hb role temp on laptop --reason "vps-a 重装" --until "vps-a 恢复"    # 预览；加 --apply 执行
+hb role temp off laptop                                              # 预览；加 --apply 执行
+```
+
+看板的机器页按 `t` 也能切换。
+
+- 只有长期控制端能操作，有 SSH 授权策略时要在运维端执行。临时控制端不能给自己续期，也不能打开别的机器。这项检查在命令里；能直接改配置仓库的人不受它限制。
+- 打开时必须写原因和撤除条件，存在 `[role_params.<名>.temp-controller]` 的 `reason` 和 `retire_when`。没有关闭时，看板总览会一直提醒。
+- 关闭前 `hb` 会确认还有健康的长期控制端。关闭会移除角色，收回 SSH 授权、控制端公钥和 Deploy Key，再到设备上取消控制端并回读确认。
+- 设备离线时不能打开。关闭时先收回授权，设备上的步骤会报告为未完成；等它上线后再执行一次 `off`。
 
 ## 参数
 

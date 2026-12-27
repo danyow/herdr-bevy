@@ -170,6 +170,14 @@ impl Runner<'_> {
             "upgrade" if !m.is_empty() => self.hf(&with(&["fleet", "upgrade"], &m), &[], ""),
             "upgrade" => self.hf(&with(&["fleet", "upgrade"], ""), &[("HB_FLEET_LOCAL", "1")], ""),
             "promote" | "demote" => self.hf(&with(&["fleet", kind], &m), if m.is_empty() { &[("HB_FLEET_LOCAL", "1")] } else { &[] }, ""),
+            // 临时控制端开关：检查与步骤都在 hb role temp 里，看板只负责确认和传参。
+            "temp" => {
+                let mut argv: Vec<String> = ["role", "temp", if flag("want") { "on" } else { "off" }, &text("node"), "--apply"].map(String::from).to_vec();
+                if flag("want") {
+                    argv.extend([format!("--reason={}", text("reason")), format!("--until={}", text("until"))]);
+                }
+                self.hf(&argv, &[], "")
+            }
             "maintenance" => {
                 let (n, want) = (text("node"), flag("want"));
                 crate::config_cmd::set_value(&format!("nodes.{n}.maintenance"), if want { Some("on") } else { None })?;

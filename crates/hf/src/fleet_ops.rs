@@ -234,7 +234,7 @@ fn trust_policy(fleet: &Fleet, log: Log) -> Result<bool, String> {
 }
 
 /// 控制端集合变化后更新互信。
-fn step_trust(intended: Option<&str>, log: Log) -> Result<bool, String> {
+pub(crate) fn step_trust(intended: Option<&str>, log: Log) -> Result<bool, String> {
     log("▶ 更新控制端之间的 ssh 互信");
     let ok = trust(intended, &|line: &str| log(&format!("  {line}")))?;
     log(&format!("{} 更新控制端之间的 ssh 互信", if ok { "✔" } else { "✘" }));
@@ -254,6 +254,9 @@ pub(crate) fn step_github_keys(machine: &str, intended: Option<bool>, log: Log) 
 
 /// 把指定机器设为控制端或取消控制端。
 pub fn promote_remote(machine: &str, promote: bool, log: Log) -> Result<bool, String> {
+    if promote && crate::temp_control::local_is_temporary(&config::load_fleet()?) {
+        return Err(crate::temp_control::TEMPORARY.into());
+    }
     let ok = if promote {
         provision::step("提权为控制端", machine, &format!("{} promote", provision::CLI), 600, None)?
     } else {

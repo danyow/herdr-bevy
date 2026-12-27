@@ -774,7 +774,7 @@
    ],
    [
     "home/entries/boxy/src/alpha/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# alpha 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/alpha`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- alpha 的开发仓库在 `box:src/alpha`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/alpha -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# alpha 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/alpha`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- alpha 的开发仓库在 `box:src/alpha`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/alpha -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/CLAUDE.md",
@@ -790,7 +790,7 @@
    ],
    [
     "home/entries/boxy/src/gamma/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# gamma 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/gamma`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- gamma 的开发仓库在 `box:src/gamma`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/gamma -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# gamma 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/gamma`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- gamma 的开发仓库在 `box:src/gamma`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/gamma -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gamma/CLAUDE.md",
@@ -866,7 +866,7 @@
    ],
    [
     "home/entries/boxy/src/alpha/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# alpha 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/alpha`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- alpha 的开发仓库在 `box:src/alpha`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/alpha -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# alpha 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/alpha`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- alpha 的开发仓库在 `box:src/alpha`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/alpha -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/CLAUDE.md",
@@ -882,7 +882,7 @@
    ],
    [
     "home/entries/boxy/src/gamma/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# gamma 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/gamma`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- gamma 的开发仓库在 `box:src/gamma`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/gamma -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# gamma 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/gamma`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- gamma 的开发仓库在 `box:src/gamma`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/gamma -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gamma/CLAUDE.md",
@@ -1034,7 +1034,7 @@
    ],
    [
     "home/entries/boxy/src/alpha/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# alpha 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/alpha`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- alpha 的开发仓库在 `box:src/alpha`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/alpha -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# alpha 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/alpha`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- alpha 的开发仓库在 `box:src/alpha`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/alpha -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/CLAUDE.md",
@@ -1050,7 +1050,7 @@
    ],
    [
     "home/entries/boxy/src/gamma/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# gamma 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/gamma`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- gamma 的开发仓库在 `box:src/gamma`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/gamma -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# gamma 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/gamma`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- gamma 的开发仓库在 `box:src/gamma`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/gamma -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gamma/CLAUDE.md",

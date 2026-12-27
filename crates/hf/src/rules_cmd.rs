@@ -38,7 +38,7 @@ const TEMP_CONTROLLER_WARNING: &str = "## 警告：{alias} 是临时控制端（
 
 - {alias} 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。{detail}
 - 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。
-- 用户执行 `hb role retire {name} temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。";
+- 用户执行 `hb role temp off {name} --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。";
 
 #[derive(Clone, Debug)]
 struct Item {

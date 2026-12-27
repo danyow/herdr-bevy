@@ -149,10 +149,7 @@ fn temp_controller_issues(fleet: &Fleet) -> Vec<Issue> {
         if !crate::roles::declared_roles(&node.raw).iter().any(|r| r == "temp-controller") {
             continue;
         }
-        let entry = fleet.raw.get("role_params").and_then(Value::as_object).and_then(|p| p.get(&node.name)).and_then(Value::as_object);
-        let cfg = entry.and_then(|e| e.get("temp-controller")).and_then(Value::as_object);
-        let field = |k: &str| cfg.and_then(|c| c.get(k)).filter(|v| truthy(v)).map(py_str).unwrap_or_default().trim().to_string();
-        let (reason, retire) = (field("reason"), field("retire_when"));
+        let (reason, retire) = (crate::temp_control::param(fleet, &node.name, "reason"), crate::temp_control::param(fleet, &node.name, "retire_when"));
         let mut parts = vec!["能免密登录全舰队，经它工作时工作区隔离不生效".to_string()];
         if !reason.is_empty() {
             parts.push(format!("原因：{reason}"));
@@ -165,7 +162,7 @@ fn temp_controller_issues(fleet: &Fleet) -> Vec<Issue> {
             format!("待办：{} 仍是临时控制端", node.display_name()),
             parts.join("；"),
             "roles-matrix",
-            format!("hb role retire {} temp-controller", node.name),
+            format!("hb role temp off {}", node.name),
         ));
     }
     out

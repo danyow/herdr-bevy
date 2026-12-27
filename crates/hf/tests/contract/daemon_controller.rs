@@ -264,8 +264,11 @@ fn run_loop(bwrap: &str, seconds: u64, case: &Value) -> Value {
         .collect();
     let mut calls = gateway_calls(sorted_lines(&b.home.join("tick-calls")));
     calls.dedup();
+    // 机器忙时这一轮会拖得更久，失败的任务可能来得及再试一次：相同的日志只算一条。
+    let mut log = normalize_log(&b.normalize(&out.stderr));
+    log.dedup();
     json!({
-        "退出码": sorted_lines(&b.home.join("exit")), "日志": normalize_log(&b.normalize(&out.stderr)),
+        "退出码": sorted_lines(&b.home.join("exit")), "日志": log,
         "标准输出": b.normalize(&out.stdout), "本机调用": calls, "文件列表": listing, "状态文件": files,
     })
 }

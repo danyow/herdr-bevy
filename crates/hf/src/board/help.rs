@@ -19,7 +19,7 @@ pub const PAGE_KEYS: &[(&str, &str)] = &[
     ("desktops", super::desktops::KEYS),
     ("work-trees", "↑↓ 选择  Enter 详情  / 搜索  c 预览清理  C 一键回收  o 批量询问  s 排序  r 采集  y 复制行  Y 复制全部  Esc 返回"),
     ("work-sessions", "↑↓ 选择  Enter 跳转或恢复  / 搜索  m 查询 MR 状态  o 批量询问  r 采集  y 复制行  Y 复制全部  Esc 返回"),
-    ("machines", "↑↓ 选择  Enter 机器设置  v 选线路  a 接入/更新  c 控制端  u 升级  A 添加机器  n 新建 agent  x 结束终端"),
+    ("machines", "↑↓ 选择  Enter 机器设置  v 选线路  a 接入/更新  c 控制端  t 临时控制端  u 升级  A 添加机器  n 新建 agent  x 结束终端"),
     ("roles-matrix", "↑↓ 选择  Enter 变更角色  s 只读扫描  y 复制行  Esc 返回"),
     ("roles-map", "↑↓ 选择  s 只读扫描  y 复制行  Esc 返回"),
     ("roles-residue", "↑↓ 选择  f 筛选  s 只读扫描  y 复制行  Esc 返回"),

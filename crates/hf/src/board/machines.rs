@@ -31,7 +31,7 @@ use super::ui::{self, put};
 use crate::config::{self, Fleet, Node, truthy};
 use crate::pyos::py_str;
 
-pub const KEYS: &str = "↑↓ 选择  Enter 机器设置  v 选线路  a 接入/更新  c 控制端  u 升级  A 添加机器  n 新建 agent  x 结束终端";
+pub const KEYS: &str = "↑↓ 选择  Enter 机器设置  v 选线路  a 接入/更新  c 控制端  t 临时控制端  u 升级  A 添加机器  n 新建 agent  x 结束终端";
 const LOC_W: usize = 52;
 
 // ---- 显示工具 ----
@@ -510,6 +510,13 @@ struct NewAgent {
     input: ui::Input,
 }
 
+/// 打开临时控制端前依次询问原因与撤除条件。
+struct TempAsk {
+    node: String,
+    reason: Option<String>,
+    input: ui::Input,
+}
+
 pub struct MachinesPage {
     pub tree: Tree<Data>,
     machines: Vec<Value>,
@@ -536,6 +543,7 @@ pub struct MachinesPage {
     queue: Queue,
     fetching: Option<(String, Bg<Inv>)>,
     ask: Option<NewAgent>,
+    temp_ask: Option<TempAsk>,
     new_agent: Option<Bg<Result<String, String>>>,
     ssh: Option<Bg<Result<(String, String), String>>>,
     tree_area: Rect,
@@ -581,6 +589,7 @@ impl MachinesPage {
             queue: Rc::new(RefCell::new(Vec::new())),
             fetching: None,
             ask: None,
+            temp_ask: None,
             new_agent: None,
             ssh: None,
             tree_area: Rect::default(),
@@ -794,6 +803,70 @@ impl MachinesPage {
         }
     }
 
+    /// 临时控制端开关：已声明的关闭，没有声明的先问原因与撤除条件再打开。
+    fn temp_switch(&mut self, cx: &mut Cx) {
+        let Some(machine) = self.machine() else { return };
+        let fleet = match config::load_fleet() {
+            Ok(f) => f,
+            Err(e) => return cx.error(e.to_string()),
+        };
+        let node = if machine.is_empty() { fleet.node(&me()) } else { fleet.node_by_hc(&machine) };
+        let Some(node) = node else {
+            cx.warn(format!("{} 还没有接入舰队，先按 a 接入", if machine.is_empty() { "本机" } else { &machine }));
+            return;
+        };
+        let roles = crate::roles::declared_roles(&node.raw);
+        let name = node.name.clone();
+        if roles.iter().any(|r| r == "controller") {
+            cx.warn(format!("{name} 是长期控制端，不能用这个开关"));
+        } else if roles.iter().any(|r| r == crate::temp_control::ROLE) {
+            let steps = ["移除临时控制端角色", "收回它的 SSH 授权、控制端公钥和 Deploy Key", "在设备上取消控制端（设备离线时要等它上线后再关一次）", "回读确认已生效"].map(String::from).to_vec();
+            self.ask(
+                format!("关闭临时控制端 {name}"),
+                Box::new(move |_| steps.clone()),
+                vec![],
+                Box::new(move |_| Cmd::RunOp { title: format!("关闭临时控制端 {name}"), label: "temp".into(), ops: vec![json!({"kind": "temp", "node": name, "want": false})] }),
+                cx,
+            );
+        } else {
+            self.temp_ask = Some(TempAsk { node: name, reason: None, input: ui::Input::default() });
+        }
+    }
+
+    /// 两个问题都答完后列出步骤，确认才打开。
+    fn submit_temp(&mut self, cx: &mut Cx) {
+        let Some(mut ask) = self.temp_ask.take() else { return };
+        let answer = ask.input.value.trim().to_string();
+        if answer.is_empty() {
+            cx.warn("不能留空；按 Esc 取消");
+            self.temp_ask = Some(ask);
+            return;
+        }
+        let Some(reason) = ask.reason.take() else {
+            self.temp_ask = Some(TempAsk { node: ask.node, reason: Some(answer), input: ui::Input::default() });
+            return;
+        };
+        let (name, until) = (ask.node, answer);
+        let steps = vec![
+            "警告：打开后它能免密登录全舰队，经它工作时工作区隔离不生效".to_string(),
+            format!("原因：{reason}"),
+            format!("撤除条件：{until}"),
+            "写入临时控制端角色并更新 SSH 授权".to_string(),
+            "在设备上提权：守护进程、Herdr 集成、hc 网格".to_string(),
+        ];
+        self.ask(
+            format!("打开临时控制端 {name}"),
+            Box::new(move |_| steps.clone()),
+            vec![],
+            Box::new(move |_| Cmd::RunOp {
+                title: format!("打开临时控制端 {name}"),
+                label: "temp".into(),
+                ops: vec![json!({"kind": "temp", "node": name, "want": true, "reason": reason, "until": until})],
+            }),
+            cx,
+        );
+    }
+
     fn install_herdr(&mut self, cx: &mut Cx) {
         let Some(machine) = self.machine() else { return };
         let Some(inv) = self.inv(&machine, cx) else { return };
@@ -1004,6 +1077,12 @@ impl Layer for MachinesPage {
             let machine = ask.machine.clone().unwrap_or_else(|| "本机".into());
             ask.input.draw(buf, Rect { x: area.x, y: bottom, width: area.width, height: h }, &format!("在 {machine} 上启动：<agent> [目录]，例如 codex ~/code/app"));
         }
+        if let Some(ask) = &self.temp_ask {
+            let h = 3.min(bottom.saturating_sub(area.y + 1));
+            bottom -= h;
+            let title = if ask.reason.is_none() { "打开的原因" } else { "撤除条件：什么时候关闭" };
+            ask.input.draw(buf, Rect { x: area.x, y: bottom, width: area.width, height: h }, &format!("把 {} 打开为临时控制端 · {title}", ask.node));
+        }
         if self.log_shown {
             let h = 10.min(bottom.saturating_sub(area.y + 3));
             if h >= 2 {
@@ -1042,6 +1121,16 @@ impl Layer for MachinesPage {
             }
             return true;
         }
+        if let Some(ask) = self.temp_ask.as_mut() {
+            match k.code {
+                KeyCode::Enter => self.submit_temp(cx),
+                KeyCode::Esc => self.temp_ask = None,
+                _ => {
+                    ask.input.key(k);
+                }
+            }
+            return true;
+        }
         let before = self.tree.cursor.clone();
         let handled = match k.code {
             KeyCode::Enter | KeyCode::Right | KeyCode::Char('l') => {
@@ -1066,6 +1155,10 @@ impl Layer for MachinesPage {
             }
             KeyCode::Char('c') => {
                 self.control(cx);
+                true
+            }
+            KeyCode::Char('t') => {
+                self.temp_switch(cx);
                 true
             }
             KeyCode::Char('H') => {
@@ -1236,7 +1329,7 @@ impl Layer for MachinesPage {
     }
 
     fn typing(&self) -> bool {
-        self.ask.is_some()
+        self.ask.is_some() || self.temp_ask.is_some()
     }
 }
 

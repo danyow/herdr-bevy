@@ -91,7 +91,7 @@
   "user": "alice",
   "uv": "uv 0.5.0"
  },
- "machines_keys": "↑↓ 选择  Enter 机器设置  v 选线路  a 接入/更新  c 控制端  u 升级  A 添加机器  n 新建 agent  x 结束终端",
+ "machines_keys": "↑↓ 选择  Enter 机器设置  v 选线路  a 接入/更新  c 控制端  t 临时控制端  u 升级  A 添加机器  n 新建 agent  x 结束终端",
  "machines_tree": [
   "▼ 🟢 ctl（本机） 未接入 跳板 1 个终端",
   "├── ▼ 🔴 box-mnt（容器） 不可用 跳板 1 个终端",

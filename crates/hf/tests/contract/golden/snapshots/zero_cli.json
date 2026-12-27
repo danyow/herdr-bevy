@@ -278,11 +278,11 @@
    ],
    [
     "home/entries/boxy/src/alpha/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nalpha|a|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nalpha|a|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nalpha|a|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nalpha|a|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/mine.txt",
@@ -294,11 +294,11 @@
    ],
    [
     "home/entries/boxy/src/gamma/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\ngamma|g|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\ngamma|g|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gamma/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\ngamma|g|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\ngamma|g|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gone/AGENTS.md",
@@ -314,11 +314,11 @@
    ],
    [
     "home/entries/boxy/src/z​ é　😀͸/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nz​ é　😀͸|z|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nz​ é　😀͸|z|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/z​ é　😀͸/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nz​ é　😀͸|z|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nz​ é　😀͸|z|    ctl\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/flat/AGENTS.md",
@@ -362,11 +362,11 @@
    ],
    [
     "home/entries/boxy/src/alpha/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'alpha'|'alpha'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'alpha'|'alpha'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'alpha'|'alpha'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'alpha'|'alpha'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/mine.txt",
@@ -378,11 +378,11 @@
    ],
    [
     "home/entries/boxy/src/gamma/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'gamma'|'gamma'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'gamma'|'gamma'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gamma/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'gamma'|'gamma'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'gamma'|'gamma'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gone/AGENTS.md",
@@ -398,11 +398,11 @@
    ],
    [
     "home/entries/boxy/src/z​ é　😀͸/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'z\\u200b\\xa0é\\u3000😀\\u0378'|'z\\u200b\\xa0e\\u0301\\u3000\\U0001f600\\u0378'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'z\\u200b\\xa0é\\u3000😀\\u0378'|'z\\u200b\\xa0e\\u0301\\u3000\\U0001f600\\u0378'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/z​ é　😀͸/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'z\\u200b\\xa0é\\u3000😀\\u0378'|'z\\u200b\\xa0e\\u0301\\u3000\\U0001f600\\u0378'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n'z\\u200b\\xa0é\\u3000😀\\u0378'|'z\\u200b\\xa0e\\u0301\\u3000\\U0001f600\\u0378'|'box'\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/flat/AGENTS.md",
@@ -446,11 +446,11 @@
    ],
    [
     "home/entries/boxy/src/alpha/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
    ],
    [
     "home/entries/boxy/src/alpha/mine.txt",
@@ -462,11 +462,11 @@
    ],
    [
     "home/entries/boxy/src/gamma/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gamma/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/gone/AGENTS.md",
@@ -482,11 +482,11 @@
    ],
    [
     "home/entries/boxy/src/z​ é　😀͸/AGENTS.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/boxy/src/z​ é　😀͸/CLAUDE.md",
-    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>|   <class 'str'>|<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role temp off box-mnt --apply` 关闭、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- z​ é　😀͸ 位于 src/z​ é　😀͸，未知 {unknown}，字面 {x}。\n"
    ],
    [
     "home/entries/flat/AGENTS.md",

@@ -3204,7 +3204,7 @@
  "role 无效操作": [
   2,
   "",
-  "usage: hb role [-h] <操作> ...\nhb role: error: argument <操作>: invalid choice: 'bogus' (choose from ls, show, check, plan, audit, patrol, set, add, rm, map, catalog, residue, change, sync, clean, ignore, hooks, init, retire, revoke)\n",
+  "usage: hb role [-h] <操作> ...\nhb role: error: argument <操作>: invalid choice: 'bogus' (choose from ls, show, check, plan, audit, patrol, set, add, rm, map, catalog, residue, change, sync, clean, ignore, hooks, init, retire, revoke, temp)\n",
   [
    [
     "config/fleet/fleet.toml",
