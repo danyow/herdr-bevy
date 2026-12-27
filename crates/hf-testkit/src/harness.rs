@@ -179,12 +179,17 @@ extern "C" fn cleanup_system_path() {
     let _ = fs::remove_dir_all(root);
 }
 
-/// 沙盒 PATH 里的系统目录。宿主系统目录里装了 agent 时，改用一份去掉 agent 命令的符号链接目录（每个测试进程建一次）。
+/// 不让沙盒看到的系统命令：agent 命令，以及 age（有的用例要求没有 age，需要它的用例自己把它放进沙盒）。
+fn hidden_command(name: &str) -> bool {
+    AGENT_COMMANDS.contains(&name) || ["age", "age-keygen"].contains(&name)
+}
+
+/// 沙盒 PATH 里的系统目录。宿主系统目录里装了这些命令时，改用一份去掉它们的符号链接目录（每个测试进程建一次）。
 pub fn system_path() -> String {
     static PATH: OnceLock<String> = OnceLock::new();
     PATH.get_or_init(|| {
         let hidden = std::env::var_os("HB_CONTRACT_FORCE_SYS_FILTER").is_some() || SYSTEM_DIRS.iter().any(|d| {
-            AGENT_COMMANDS.iter().any(|c| !STUBS.contains(c) && fs::symlink_metadata(format!("{d}/{c}")).is_ok())
+            AGENT_COMMANDS.iter().chain(&["age", "age-keygen"]).any(|c| !STUBS.contains(c) && fs::symlink_metadata(format!("{d}/{c}")).is_ok())
         });
         if !hidden {
             return SYSTEM_DIRS.join(":");
@@ -211,7 +216,7 @@ pub fn system_path() -> String {
             fs::create_dir_all(&target).unwrap();
             for e in fs::read_dir(d).unwrap().flatten() {
                 let name = e.file_name();
-                if !AGENT_COMMANDS.contains(&name.to_string_lossy().as_ref()) {
+                if !hidden_command(name.to_string_lossy().as_ref()) {
                     let _ = symlink(e.path(), target.join(&name));
                 }
             }

@@ -45,7 +45,8 @@ echo "exit $?" > "$HOME/exit"
 pub fn run_isolated(bwrap: &str, b: &Sandbox, binary: &str, env: &[(&str, String)], timeout: Duration) -> Output {
     let script = b.write("run.sh", RUN);
     let mut c = Command::new(bwrap);
-    c.args(["--dev-bind", "/", "/", "--unshare-pid", "--proc", "/proc", "--die-with-parent", "/bin/sh"])
+    // 残留扫描会统计 /opt 的大小，宿主的 /opt 可能很大（GitHub 的 Runner 上有几十 GB），用空目录盖住。
+    c.args(["--dev-bind", "/", "/", "--tmpfs", "/opt", "--unshare-pid", "--proc", "/proc", "--die-with-parent", "/bin/sh"])
         .arg(&script)
         .arg(binary)
         .env_clear()

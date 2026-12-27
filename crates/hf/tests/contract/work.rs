@@ -435,6 +435,15 @@ struct Work {
     home0: PathBuf,
 }
 
+/// 只统计文件占用的 du 桩：目录本身在 tmpfs 上不占空间，在 ext4 上每个占 4 KiB，快照不能随 /tmp 的文件系统变化。
+const DU: &str = r#"#!/bin/sh
+depth=1
+for path; do [ "$path" = -s ] && depth=0; done
+size() { printf '%s\t%s\n' "$(find "$1" ! -type d -printf '%i %b\n' | sort -u | awk '{ s += $2 * 512 } END { printf "%d", s }')" "$1"; }
+if [ "$depth" = 1 ]; then for dir in "$path"/* "$path"/.[!.]*; do [ -d "$dir" ] && [ ! -L "$dir" ] && size "$dir"; done; fi
+[ -d "$path" ] && size "$path"
+"#;
+
 impl Work {
     fn setup() -> Self {
         let start = now();
@@ -447,6 +456,9 @@ impl Work {
         seed_sessions(&b, &work);
         // hc 可用且没有终端时，清理才不会因为“hc 不可访问”被阻止。
         b.write("bin/hc", "#!/bin/sh\n[ \"$1\" = ls ] && { echo '{\"terminals\": []}'; exit 0; }\nexit 1\n");
+        if cfg!(target_os = "linux") {
+            crate::harness::write_exec(&b.bin.join("du"), DU);
+        }
         copy_tree(&work, &template);
         copy_tree(&b.state, &b.root.join("state0"));
         let home0 = b.root.join("home0");
