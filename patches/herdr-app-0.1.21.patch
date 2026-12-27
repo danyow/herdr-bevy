@@ -1,0 +1,209 @@
+herdr-app v0.1.21（https://github.com/herdrdev/herdr-app，提交 4e6c8b3b3a146925aeae9069d4c06d328c2c44a1）的修改，2026 年由 herdr-bevy 作出，上游没有收录。
+修改的文件：src/mirror.rs、src/mirror_sync.rs、src/window.rs。原文件与本补丁按 Apache-2.0 授权，全文见 THIRD-PARTY-NOTICES.md。
+
+diff --git a/src/mirror.rs b/src/mirror.rs
+index 8756abc..e9f2395 100644
+--- a/src/mirror.rs
++++ b/src/mirror.rs
+@@ -94,4 +94,82 @@ fn map_node(node: &mut Node, map: &impl Fn(&str) -> String) {
+
+ impl Document {
++    /// 另一窗口刚提交时，只重放该窗口实际改过的字段。不能借此复活、移除或换绑终端。
++    pub fn replay(&self, base: &Self, local: &Self) -> Option<Self> {
++        fn reorder<T>(items: &mut [T], old: &[T], edited: &[T], id: impl Fn(&T) -> &str) {
++            if items.len() == edited.len() && old.len() == edited.len()
++                && !old.iter().map(&id).eq(edited.iter().map(&id))
++                && items.iter().all(|v| edited.iter().any(|e| id(e) == id(v))) {
++                items.sort_by_key(|v| edited.iter().position(|e| id(e) == id(v)));
++            }
++        }
++        let mut next = self.clone();
++        reorder(&mut next.spaces, &base.spaces, &local.spaces, |s| &s.id);
++        for space in &mut next.spaces {
++            let Some(old) = base.spaces.iter().find(|s| s.id == space.id) else { continue };
++            let Some(edit) = local.spaces.iter().find(|s| s.id == space.id) else { continue };
++            if edit.name != old.name { space.name.clone_from(&edit.name); }
++            reorder(&mut space.tabs, &old.tabs, &edit.tabs, |t| &t.id);
++            for tab in &mut space.tabs {
++                let Some(before) = old.tabs.iter().find(|t| t.id == tab.id) else { continue };
++                let Some(after) = edit.tabs.iter().find(|t| t.id == tab.id) else { continue };
++                if after.name != before.name { tab.name.clone_from(&after.name); }
++                if after.root != before.root {
++                    let panes = |t: &SharedTab| t.root.terminals().into_iter()
++                        .map(|p| (p.id.clone(), p.terminal().unwrap_or_default().to_owned())).collect::<BTreeMap<_, _>>();
++                    if tab.root == before.root || panes(tab) == panes(after) && panes(after) == panes(before) {
++                        tab.root.clone_from(&after.root);
++                    }
++                }
++            }
++        }
++        (next != *self).then_some(next)
++    }
++
++    /// 只接收基于当前版本、仍有效且没有增删终端的布局差量。
++    pub fn layout_request(&self, board: &serde_json::Value, version: u64) -> Option<Self> {
++        use std::{collections::BTreeSet, time::SystemTime};
++        let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).ok()?.as_secs();
++        let request = &board["layout"];
++        if request["version"] != version || !board["request"].is_null() || now.abs_diff(board["checked"].as_u64()?) > 5 {
++            return None;
++        }
++        let mut spaces: BTreeMap<_, _> = self.spaces.iter().map(|s| (s.id.clone(), s.clone())).collect();
++        let changed: Self = serde_json::from_value(request.clone()).ok()?;
++        let mut updated = BTreeSet::new();
++        for space in changed.spaces {
++            if space.id.is_empty() || space.tabs.is_empty() || !updated.insert(space.id.clone()) { return None; }
++            for tab in &space.tabs {
++                if tab.id.is_empty() || tab.root.terminals().is_empty() { return None; }
++                for node in tab.root.walk() {
++                    if !node.floating.is_empty() || !matches!(node.kind, Kind::Row {..} | Kind::Column {..} | Kind::Block {content: Content::Terminal {..}}) {
++                        return None;
++                    }
++                }
++            }
++            spaces.insert(space.id.clone(), space);
++        }
++        let mut next = Self::default();
++        let mut tabs = BTreeSet::new();
++        for id in request["order"].as_array()? {
++            let space = spaces.remove(id.as_str()?)?;
++            if !space.tabs.iter().all(|t| tabs.insert(t.id.clone())) { return None; }
++            next.spaces.push(space);
++        }
++        let panes = |doc: &Self| {
++            let mut own = BTreeMap::new();
++            for tab in doc.spaces.iter().flat_map(|s| &s.tabs) {
++                for pane in tab.root.terminals() {
++                    if own.insert(pane.terminal()?.to_owned(), pane.id.clone()).is_some() { return None; }
++                }
++            }
++            Some(own)
++        };
++        if self.spaces.iter().filter(|s| updated.contains(&s.id) || spaces.contains_key(&s.id)).any(|s| s.tabs.iter().any(|t|
++            t.root.walk().iter().any(|n| !n.floating.is_empty() || matches!(n.kind, Kind::Stack {..}) ||
++                (matches!(n.kind, Kind::Block {..}) && n.terminal().is_none()))))
++            || panes(&next)? != panes(self)? || next == *self { return None; }
++        Some(next)
++    }
++
+     pub fn capture(model: &Model, machine: Option<&str>) -> Self {
+         let map = |s: &str| local(s, machine).to_owned();
+@@ -235,4 +313,33 @@ mod tests {
+     }
+     #[test]
++    fn replay_keeps_remote_splits_and_local_name() {
++        let base = Document::capture(&model(), None);
++        let mut local = base.clone();
++        local.spaces[0].tabs[0].name = "改名".into();
++        let mut remote = model();
++        remote.split("p", Axis::Row, "p2", "t2");
++        let remote = Document::capture(&remote, None);
++        let merged = remote.replay(&base, &local).unwrap();
++        assert_eq!(merged.spaces[0].tabs[0].name, "改名");
++        assert_eq!(merged.spaces[0].tabs[0].root, remote.spaces[0].tabs[0].root);
++        assert!(remote.replay(&base, &base).is_none());
++    }
++    #[test]
++    fn mirror_checks_version_expiry_and_pane_identity() {
++        use std::time::SystemTime;
++        let doc = Document::capture(&model(), None);
++        let mut changed = doc.clone();
++        changed.spaces[0].name = "新名字".into();
++        let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap().as_secs();
++        let mut board = serde_json::json!({"checked":now,"layout":{"version":3,"order":["s"],"spaces":changed.spaces}});
++        assert_eq!(doc.layout_request(&board, 3), Some(changed));
++        assert!(doc.layout_request(&board, 4).is_none());
++        board["checked"] = 0.into();
++        assert!(doc.layout_request(&board, 3).is_none());
++        board["checked"] = now.into();
++        board["layout"]["order"] = serde_json::json!([]);
++        assert!(doc.layout_request(&board, 3).is_none());
++    }
++    #[test]
+     fn focus_zoom_and_settle_are_private() {
+         let mut m = model();
+diff --git a/src/mirror_sync.rs b/src/mirror_sync.rs
+index 305c455..8a9f550 100644
+--- a/src/mirror_sync.rs
++++ b/src/mirror_sync.rs
+@@ -10,4 +10,5 @@ use std::{sync::mpsc, time::Duration};
+ pub struct Slot {
+     pub document: Option<Document>,
++    pub proposal: Option<Document>,
+     pub version: u64,
+     pub available: bool,
+@@ -57,5 +58,5 @@ pub struct Work {
+
+ pub enum Outcome {
+-    Read(Document, u64),
++    Read(Document, u64, Option<Document>),
+     Written(Document, u64),
+     Conflict(Document, u64),
+@@ -105,5 +106,9 @@ pub fn round_timeout(core: &Core, work: Work, timeout: Duration) -> (String, Out
+         },
+         None => match read(core, &work.machine, timeout) {
+-            Ok((d, v)) => Outcome::Read(d, v),
++            Ok((d, v)) => {
++                let edit = core.call_timeout("doc.get", json!({"name":"hf-mirror","on":on}), deadline.saturating_duration_since(std::time::Instant::now()))
++                    .ok().and_then(|b| d.layout_request(&b["value"], v));
++                Outcome::Read(d, v, edit)
++            }
+             Err(e) => e,
+         },
+diff --git a/src/window.rs b/src/window.rs
+index 6a83add..82620e1 100644
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -2303,5 +2303,8 @@ impl AppWindow {
+                     let result = this.documents.get_mut(&machine).and_then(|s| s.pending.take()).and_then(|rx| rx.try_recv().ok());
+                     if let Some(result) = result
+-                        && this.documents_updated(None, vec![(machine, result)], window, cx) { this.sync(window, cx); }
++                        && this.documents_updated(None, vec![(machine, result)], window, cx) {
++                        this.sync(window, cx);
++                        this.flush_documents(false, window, cx);
++                    }
+                 });
+             }).detach();
+@@ -2367,11 +2370,16 @@ impl AppWindow {
+             let first = slot.document.is_none();
+             slot.read_attempted = true;
++            let mut edit = None;
+             let (document, version, replace, conflict) = match result {
+-                Outcome::Read(d, v) => {
++                Outcome::Read(d, v, proposed) => {
+                     let replace = !slot.available || slot.version != v || slot.document.is_none();
+                     let projection = crate::mirror::Document::capture(&self.model, (!machine.is_empty()).then_some(machine.as_str()));
+                     let unsent = slot.document.as_ref().is_some_and(|old| old != &projection);
+                     let conflict = replace && unsent && projection != d;
+-                    (d, v, replace, conflict)
++                    // 拖动中和本机有未提交操作时，优先完成当前操作。
++                    if !unsent && self.drag.is_none() && !self.draining && slot.connected {
++                        edit = proposed;
++                    }
++                    (d, v, replace || edit.is_some(), conflict)
+                 }
+                 Outcome::Written(d, v) => (d, v, false, false),
+@@ -2399,4 +2407,11 @@ impl AppWindow {
+                 }
+             };
++            let proposal = slot.proposal.take();
++            if conflict && let Some(base) = proposal.as_ref().or(slot.document.as_ref()) {
++                let local = crate::mirror::Document::capture(&self.model, (!machine.is_empty()).then_some(machine.as_str()));
++                edit = document.replay(base, &local);
++            } else {
++                slot.proposal = edit.clone();
++            }
+             slot.version = version;
+             slot.available = slot.connected;
+@@ -2406,9 +2421,9 @@ impl AppWindow {
+             if replace {
+                 let on = (!machine.is_empty()).then_some(machine.as_str());
+-                document.replace(&mut self.model, on);
++                edit.as_ref().unwrap_or(&document).replace(&mut self.model, on);
+                 if first && let Some(view) = &self.initial_view { view.apply_machine(&mut self.model, on); }
+                 changed = true;
+             }
+-            if conflict {
++            if conflict && edit.is_none() {
+                 self.layout_notice("Layout changed elsewhere", "The other screen's layout is shown.", window, cx);
+             }

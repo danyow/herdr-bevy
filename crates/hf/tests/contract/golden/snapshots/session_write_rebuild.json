@@ -1,0 +1,15 @@
+{
+ "线路变化时重建": [
+  [
+   0,
+   "SSH 网页：http://127.0.0.1:<LP3>/\n",
+   ""
+  ],
+  "echo:hi",
+  true,
+  true,
+  "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<LP3>:127.0.0.1:<ECHO> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1\nssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<LP3>:127.0.0.1:<ECHO> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2322 bob@127.0.0.1\n",
+  "<T> INFO hb: 转发 ssh-node/web → 127.0.0.1:<LP3> 经 lan\n<T> INFO hb: ssh-node/web：选路变化，重建转发\n<T> INFO hb: 转发 ssh-node/web → 127.0.0.1:<LP3> 经 lan2\n",
+  true
+ ]
+}

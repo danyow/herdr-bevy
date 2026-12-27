@@ -1,0 +1,343 @@
+{
+ "01 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  0,
+  "SSH 网页：http://127.0.0.1:<lp1>/ui/\n",
+  "",
+  {
+   "ssh-node/web": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "02 转发": [
+  "转发",
+  "echo:hi"
+ ],
+ "03 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  0,
+  "SSH 网页：http://127.0.0.1:<lp1>/ui/\n",
+  "",
+  {
+   "ssh-node/web": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "04 open sn/web --stop": [
+  [
+   "open",
+   "sn/web",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "05 停止后": [
+  "停止后",
+  true
+ ],
+ "06 open sn/web --no-browser --route tailscale": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "tailscale"
+  ],
+  0,
+  "SSH 网页（经 Tailscale）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb#tailscale": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "07 open sn/web --route tailscale --stop": [
+  [
+   "open",
+   "sn/web",
+   "--route",
+   "tailscale",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "08 open sn/web --no-browser --via jb": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "jb"
+  ],
+  1,
+  "",
+  "hb: 跳板 jb 尚未获准转发到 127.0.0.1:<PORT>\n",
+  {}
+ ],
+ "09 open sn/web --via jb --stop": [
+  [
+   "open",
+   "sn/web",
+   "--via",
+   "jb",
+   "--stop"
+  ],
+  0,
+  "没有运行中的转发\n",
+  "",
+  {}
+ ],
+ "10 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  0,
+  "SSH 网页：http://127.0.0.1:<lp1>/ui/\n",
+  "<T> INFO hb: 替换 SSH 策略启用前的转发 ssh-node/web（PID <PID>）\n",
+  {
+   "ssh-node/web": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "11 旧转发": [
+  "旧转发",
+  "吻合",
+  true
+ ],
+ "12 open sn/web --stop": [
+  [
+   "open",
+   "sn/web",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "13 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  1,
+  "",
+  "hb: ssh-node/web 有一个 SSH 策略启用前建立的转发（PID <PID>），无法确认它仍是 hb 的转发；确认后运行 hb open ssh-node/web --stop 再打开\n",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "14 旧转发": [
+  "旧转发",
+  "不符",
+  false
+ ],
+ "15 open sn/web --stop": [
+  [
+   "open",
+   "sn/web",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "16 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  1,
+  "",
+  "hb: ssh-node 已隔离\n",
+  null
+ ],
+ "17 forward sn/web": [
+  [
+   "forward",
+   "sn/web"
+  ],
+  1,
+  "",
+  "hb: ssh-node 已隔离\n",
+  null
+ ],
+ "18 open sn/chromium --no-browser": [
+  [
+   "open",
+   "sn/chromium",
+   "--no-browser"
+  ],
+  0,
+  "Chromium：http://127.0.0.1:<lp2>/\n",
+  "",
+  {
+   "ssh-node/chromium": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<lp2>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "19 open sn/chromium --stop": [
+  [
+   "open",
+   "sn/chromium",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "20 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  0,
+  "SSH 网页：http://127.0.0.1:<lp1>/ui/\n",
+  "",
+  {
+   "ssh-node/web": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "21 open sn/chromium --no-browser --via jb": [
+  [
+   "open",
+   "sn/chromium",
+   "--no-browser",
+   "--via",
+   "jb"
+  ],
+  1,
+  "",
+  "hb: SSH ctl-linux → ssh-node：默认拒绝\n",
+  {
+   "ssh-node/web": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "22 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  1,
+  "",
+  "hb: SSH 策略签名无效\n",
+  {
+   "ssh-node/web": {
+    "nodes": [
+     "ctl-linux",
+     "ssh-node"
+    ],
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "23 文件": {
+  "home/docker.log": null,
+  "home/remmina.log": null,
+  "home/ssh.log": [
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp1>:127.0.0.1:<echo> -F /dev/null -i <SANDBOX>/home/.ssh/hf-keys/<CTL_FP> -o IdentitiesOnly=yes -o IdentityAgent=none -o ForwardAgent=no -o ControlPath=none -o PreferredAuthentications=publickey -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no -T -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<SANDBOX>/state/known_hosts -o HostKeyAlias=ssh-node bob@127.0.0.1",
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp1>:127.0.0.1:<echo> -F /dev/null -i <SANDBOX>/home/.ssh/hf-keys/<CTL_FP> -o IdentitiesOnly=yes -o IdentityAgent=none -o ForwardAgent=no -o ControlPath=none -o PreferredAuthentications=publickey -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no -T -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<SANDBOX>/state/known_hosts -o HostKeyAlias=ssh-node bob@127.0.0.1",
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp1>:127.0.0.1:<echo> -F /dev/null -i <SANDBOX>/home/.ssh/hf-keys/<CTL_FP> -o IdentitiesOnly=yes -o IdentityAgent=none -o ForwardAgent=no -o ControlPath=none -o PreferredAuthentications=publickey -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no -T -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<SANDBOX>/state/known_hosts -o HostKeyAlias=ssh-node bob@127.0.0.1",
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp2>:127.0.0.1:<echo> -F /dev/null -i <SANDBOX>/home/.ssh/hf-keys/<CTL_FP> -o IdentitiesOnly=yes -o IdentityAgent=none -o ForwardAgent=no -o ControlPath=none -o PreferredAuthentications=publickey -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no -T -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<SANDBOX>/state/known_hosts -o HostKeyAlias=ssh-node bob@127.0.0.1",
+   "ssh -S none -o PermitLocalCommand=yes -o LocalCommand=echo hf-ssh-ready -o ProxyCommand=none -o ProxyJump=none -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<PORT>:127.0.0.1:<echo> -F /dev/null -i <SANDBOX>/home/.ssh/hf-keys/<CTL_FP> -o IdentitiesOnly=yes -o IdentityAgent=none -o ForwardAgent=no -o ControlPath=none -o PreferredAuthentications=publickey -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no -T -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2224 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=<SANDBOX>/state/known_hosts -o HostKeyAlias=ssh-node bob@127.0.0.9"
+  ],
+  "ssh-sessions": [
+   "{\"group\":false,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":false,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":false,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":false,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":true,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":true,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":true,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":true,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}",
+   "{\"group\":true,\"nodes\":[\"ctl-linux\",\"ssh-node\"],\"pid\":\"<PID>\",\"stamp\":\"<STAMP>\"}"
+  ]
+ }
+}

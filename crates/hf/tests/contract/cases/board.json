@@ -1,0 +1,233 @@
+{
+ "desktop_tree": [
+  "▼ ctl（本机）",
+  "└── Chromium 桌面 ctl/chromium 端口 3000",
+  "▼ cmd",
+  "├── 桌面 cmd/desk 端口 3010 运行中 · 按需",
+  "├── 单元桌面 cmd/unit 端口 3011 运行中 · 常驻",
+  "└── 普通 cmd/plain 端口 3012",
+  "▼ vps",
+  "└── chromium vps/chromium 端口 3001 未知 · 常驻"
+ ],
+ "fake_wl_copy": "#!/bin/sh\ncat > \"$HB_STATE_DIR/clipboard.txt\"\n",
+ "git_env": {
+  "GIT_AUTHOR_DATE": "2026-01-02T03:04:05Z",
+  "GIT_AUTHOR_EMAIL": "t@x",
+  "GIT_AUTHOR_NAME": "t",
+  "GIT_COMMITTER_DATE": "2026-01-02T03:04:05Z",
+  "GIT_COMMITTER_EMAIL": "t@x",
+  "GIT_COMMITTER_NAME": "t",
+  "GIT_CONFIG_GLOBAL": "/dev/null",
+  "GIT_CONFIG_NOSYSTEM": "1"
+ },
+ "machines_events": {
+  "terminals": [
+   {
+    "address": "t-1",
+    "cwd": "/home/a",
+    "foreground": {
+     "name": "bash"
+    },
+    "labels": {},
+    "state": "live",
+    "title": "local shell"
+   },
+   {
+    "address": "mac-arm/t-2",
+    "cwd": "/Users/a/proj",
+    "labels": {},
+    "state": "live",
+    "status": {
+     "app": "claude-code",
+     "state": "working"
+    },
+    "title": ""
+   },
+   {
+    "address": "mac-arm/t-3",
+    "cwd": "/",
+    "labels": {
+     "hf.keep": "x"
+    },
+    "state": "live",
+    "status": {
+     "app": "codex",
+     "state": "blocked"
+    },
+    "title": "bg"
+   },
+   {
+    "address": "box-mnt/t-4",
+    "cwd": "/srv/work",
+    "labels": {},
+    "state": "live",
+    "status": {
+     "app": "claude",
+     "state": "idle"
+    },
+    "title": "wk"
+   },
+   {
+    "address": "mac-arm/t-5",
+    "cwd": "/",
+    "labels": {},
+    "state": "exited",
+    "title": "gone"
+   }
+  ]
+ },
+ "machines_hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HB_STATE_DIR/hc.log\"\ncase \"$1\" in\nmachine) echo '{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"box-mnt\", \"state\": \"offline\"}, {\"name\": \"stray\", \"state\": \"connected\"}]}';;\nevents) cat \"$HB_STATE_DIR/events.json\"; sleep 30;;\nexec) case \"$*\" in *\"session list\"*) echo '[]'; exit 0;; esac\n  f=\"$HB_STATE_DIR/inv-$3.json\"; if [ -f \"$f\" ]; then cat \"$f\"; else echo \"连接失败\" >&2; exit 1; fi;;\nget) echo '{\"address\": \"'\"$2\"'\", \"title\": \"标题\", \"cwd\": \"/srv\", \"foreground\": {\"argv\": [\"claude\"], \"cwd\": \"/srv/x\"}, \"labels\": {\"hf.agent\": \"claude\"}}';;\nrun) echo '{\"address\": \"box-mnt/t-9\"}';;\nkill|send|attach) exit 0;;\n*) exit 1;;\nesac\n",
+ "machines_inv": {
+  "arch": "arm64",
+  "controller": "false",
+  "curl": "yes",
+  "git": "git 2.4",
+  "hc": "hc 1.2.0",
+  "herdr": "herdr 0.9.5",
+  "hf": "hb 0.1.100",
+  "home": "/Users/alice",
+  "node": "mac-arm",
+  "os": "Darwin",
+  "user": "alice",
+  "uv": "uv 0.5.0"
+ },
+ "machines_keys": "↑↓ 选择  Enter 机器设置  v 选线路  a 接入/更新  c 控制端  u 升级  A 添加机器  n 新建 agent  x 结束终端",
+ "machines_tree": [
+  "▼ 🟢 ctl（本机） 未接入 跳板 1 个终端",
+  "├── ▼ 🔴 box-mnt（容器） 不可用 跳板 1 个终端",
+  "│ └── 空闲 claude wk t-4",
+  "└── bash local shell t-1",
+  "▼ 🟢 mac 跳板 1 个终端（另有 1 个后台）",
+  "└── 工作 claude /Users/a/proj t-2",
+  "▼ 🟢 stray 不可用 0 个终端",
+  "▼ ⚪ cmd-node 跳板 0 个终端",
+  "vps SSH 跳板"
+ ],
+ "overview_hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HB_STATE_DIR/hc.log\"\ncase \"$1\" in\nmachine) echo '{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"box-mnt\", \"state\": \"unreachable\"}, {\"name\": \"stray\", \"state\": \"connected\"}]}';;\nevents) echo '{\"terminals\": [{\"address\": \"mac-arm/t1\", \"state\": \"live\", \"status\": {\"app\": \"claude\", \"state\": \"blocked\"}, \"cwd\": \"/w\"}, {\"address\": \"mac-arm/t2\", \"state\": \"live\", \"status\": {\"app\": \"codex\", \"state\": \"idle\"}}]}'; sleep 5;;\nls) echo '{\"terminals\": []}';;\n*) echo \"nope\" >&2; exit 3;;\nesac\n",
+ "overview_head": "舰队在线 2/4 待处理 错误 3 · 警告 6",
+ "overview_rows": [
+  "错误 mac 的 claude 在等你处理 mac-arm/t1 · /w 打开这个终端",
+  "错误 mac 超出角色权限 多出 docker 组 hb role check mac-arm",
+  "错误 mac 资源告警 磁盘 / 已用 97%，剩余 3.0GB 在“用量 › 资源”查看占用",
+  "警告 box-mnt 资源需要关注 可回收或残留合计 2.0GB 在“机器 › 残留盘点”查看",
+  "警告 box-mnt 未连接 hc 状态：unreachable 检查设备和线路",
+  "警告 cmd-node 未接入 hc 舰队已登记，本机 hc 没有它 hb fleet sync",
+  "警告 mac-arm 读取机器信息失败 nope 检查该设备",
+  "警告 stray 读取机器信息失败 nope 检查该设备",
+  "警告 没有配置异地备份 [backup].targets 为空 配置 rclone 目标",
+  "提示 hc 机器 stray 未登记到舰队 登记或移除",
+  "提示 还没有线路测量数据 按 S 扫描"
+ ],
+ "recording_hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HB_STATE_DIR/hc.log\"\ncase \"$1\" in\nls) echo '{\"terminals\": []}';;\nmachine) echo '{\"machines\": []}';;\nrun) echo '{\"address\": \"t-9\"}';;\n*) exit 1;;\nesac\n",
+ "residue_rows": [
+  {
+   "alerts": [],
+   "container_summary": {},
+   "device": "vps-a",
+   "disk_total": 0,
+   "disk_used": 0,
+   "docker": "ok",
+   "error": "",
+   "items": [
+    {
+     "category": "residue",
+     "device": "vps-a",
+     "memory": 0,
+     "note": "停止 30 天",
+     "owner": "",
+     "resource": "docker:container/old",
+     "size": 2048000,
+     "state": "exited"
+    },
+    {
+     "category": "reclaimable",
+     "device": "vps-a",
+     "memory": 1024,
+     "note": "",
+     "owner": "desktop",
+     "resource": "docker:image/x",
+     "size": 4096000,
+     "state": ""
+    },
+    {
+     "category": "active",
+     "device": "vps-a",
+     "memory": 0,
+     "note": "",
+     "owner": "",
+     "resource": "unit:a.service",
+     "size": 0,
+     "state": "active"
+    }
+   ],
+   "memory_total": 0,
+   "memory_used": 0
+  },
+  {
+   "alerts": [],
+   "container_summary": {},
+   "device": "mac-arm",
+   "disk_total": 0,
+   "disk_used": 0,
+   "docker": "",
+   "error": "离线",
+   "items": [],
+   "memory_total": 0,
+   "memory_used": 0
+  }
+ ],
+ "rules_files": {
+  "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+  "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+  "config/fleet/agent-rules/_common.md": "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n",
+  "config/fleet/agent-rules/alpha.md": "alpha 专属：{via_alias} {device_alias} {entry}\n",
+  "config/fleet/fleet.toml": "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n",
+  "home/entries/boxy/src/beta/AGENTS.md": "手写的规范\n",
+  "home/entries/boxy/src/gone/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+  "home/entries/boxy/src/kept/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+  "home/entries/boxy/src/kept/notes.txt": "保留\n",
+  "home/entries/flat/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+  "home/entries/oldalias/src/alpha/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+  "home/entries/oldalias/src/alpha/mine.txt": "随目录迁移\n",
+  "home/src/.hidden/.git/HEAD": "x\n",
+  "home/src/alpha/.git/HEAD": "x\n",
+  "home/src/beta/.git/HEAD": "x\n",
+  "home/src/gamma/.git/HEAD": "x\n",
+  "home/src/nogit/readme": "x\n",
+  "home/src/skipme/.git/HEAD": "x\n"
+ },
+ "session_files": {
+  "bin/hc": "#!/bin/sh\ncase \"$1 $2\" in\n\"machine ls\") echo '{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"box-mnt\", \"state\": \"offline\"}]}';;\n\"exec --on\") m=$3; shift 5; HB_FAKE_MACHINE=$m exec \"$@\";;\n*) exit 1;;\nesac\n",
+  "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ \"$HB_FAKE_MACHINE\" = mac-arm ]; then\n    echo '{\"sessions\": [{\"name\": \"dev\", \"socket_path\": \"/nope\", \"running\": true}, {\"name\": \"default\", \"socket_path\": \"/d\", \"running\": false}, {\"name\": \"old\", \"socket_path\": \"/o\", \"running\": false}]}'\n    exit 0\n  fi\n  sock=\"$HB_STATE_DIR/fake-herdr.sock\"\n  if [ -n \"$FAKE_SNAPSHOT\" ]; then\n    : # 应答快照的 unix socket 由 Rust 测试线程提供（见 board.rs 的 SnapshotServer）\n  fi\n  echo \"{\\\"sessions\\\": [{\\\"name\\\": \\\"main\\\", \\\"socket_path\\\": \\\"$sock\\\", \\\"running\\\": true}, {\\\"name\\\": \\\"default\\\", \\\"socket_path\\\": \\\"/d\\\", \\\"running\\\": false}, {\\\"name\\\": \\\"work\\\", \\\"socket_path\\\": \\\"/w\\\", \\\"running\\\": false}]}\";;\n\"api snapshot\") echo \"{\\\"result\\\": {\\\"snapshot\\\": $FAKE_SNAPSHOT}}\";;\n\"machine list\") echo '{\"machines\": [{\"id\": \"m1\", \"label\": \"mac/dev\", \"target\": \"mac-arm.hf\", \"session\": \"dev\", \"enabled\": true},'\\\n  ' {\"id\": \"m2\", \"label\": \"old\", \"target\": \"gone--direct.hf\", \"session\": \"s\", \"enabled\": false}]}';;\n*) exit 1;;\nesac\n",
+  "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\", \"box-mnt/data\", \"gone/x\", \"mac-arm/dev\", \"mac-arm/missing\", \"mac-arm/old\", \"vps-a/x\"]\nroutes = {\"mac-arm/dev\" = \"via:vps-a\", \"box-mnt/data\" = \"bogus\", \"mac-arm/missing\" = \"via:vps/direct/clash\", \"gone/x\" = \"direct\"}\n\n[sessions.work]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/w\", \"box-mnt/w2\"]\nroutes = {\"box-mnt/w2\" = \"tailscale\"}\n\n[sessions.theirs]\nnode = \"mac-arm\"\nmachines = [\"ctl-linux/b\"]\n\n[sessions.mixed]\nmachines = [\"mac-arm/dev\", \"ctl-linux/self\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n\"ctl-linux/main\" = \"主窗口\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n",
+  "state/herdr-clients/main/x": ""
+ },
+ "session_keys": "↑↓ 选择  Enter 打开  N 新建会话  m 挂载  e 重命名  s/S/R 启停重启  d 删除  v 选线路  n 新建 agent  . 默认会话  空格 折叠",
+ "session_tree": [
+  "▼ ctl（本机） 1/2 运行中",
+  "├── box-mnt（容器） 0/0 运行中",
+  "├── ▶ 主窗口 (main) 2 工作区 待办 1 工作 1 完成 1 空闲 1 ⇢ 6 挂载 8 处失效",
+  "└── ▶ work 未运行 ⇢ 2 挂载 1 处失效",
+  "▼ mac 1/2 运行中",
+  "├── ▶ 开发 (dev) 2 工作区 待办 1 工作 1 完成 1 空闲 1",
+  "└── old 未运行",
+  "cmd-node 0/0 运行中",
+  "▼ 未显示在任何会话中的终端 1 个",
+  "└── ▼ mac",
+  "└── 构建 claude idle mac-arm/t1"
+ ],
+ "sessions_hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HB_STATE_DIR/hc.log\"\ncase \"$1 $2\" in\n\"machine ls\") echo '{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"box-mnt\", \"state\": \"offline\"}]}';;\n\"exec --on\") m=$3; shift 5; HB_FAKE_MACHINE=$m exec \"$@\";;\n\"events --json\") echo '{\"terminals\": [{\"address\": \"mac-arm/t1\", \"state\": \"live\", \"title\": \"构建\", \"cwd\": \"/srv\", \"labels\": {}, \"status\": {\"app\": \"claude\", \"state\": \"idle\"}}]}'; sleep 3;;\n\"get mac-arm/t1\") echo '{\"address\": \"mac-arm/t1\", \"title\": \"构建\", \"cwd\": \"/srv\", \"labels\": {\"hf.agent\": \"claude\"}, \"foreground\": {\"cwd\": \"/srv/x\", \"argv\": [\"claude\", \"-c\"]}}';;\n\"run --bg\") echo '{\"address\": \"t-9\"}';;\nkill*|send*|attach*) echo '{}';;\n*) exit 1;;\nesac\n",
+ "sessions_herdr": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HB_STATE_DIR/herdr.log\"\ncase \"$1 $2\" in \"session stop\"|\"session delete\") exit 0;; esac\nexec \"$(dirname \"$0\")/herdr-fake\" \"$@\"\n",
+ "snapshot": "{\"workspaces\": [{\"workspace_id\": \"w1\", \"label\": \"a\"}, {\"workspace_id\": \"w2\"}], \"tabs\": [], \"panes\": [{\"workspace_id\": \"w1\", \"agent\": \"claude\", \"agent_status\": \"working\"}, {\"workspace_id\": \"w1\", \"agent\": \"codex\", \"agent_status\": \"blocked\"}, {\"workspace_id\": \"w2\", \"agent\": \"claude\", \"agent_status\": \"done\"}, {\"workspace_id\": \"w2\", \"agent\": \"\", \"agent_status\": \"idle\"}, {\"workspace_id\": \"w2\", \"agent\": \"x\", \"agent_status\": \"idle\"}]}",
+ "svc": {
+  "bin/curl": "#!/bin/sh\nexit 0\n",
+  "bin/docker": "#!/bin/sh\necho \"docker $*\" >> \"$HOME/docker.log\"\nst=\"$HOME/docker.state\"\ns=$(cat \"$st\" 2>/dev/null || echo running)\ncase \"$1\" in\ninspect)\n  if [ -n \"$FAKE_DOCKER_MISSING\" ]; then echo \"Error: No such object: $4\" >&2; exit 1; fi\n  case \"$3\" in\n  \"{{.State.Status}}\") echo \"$s\";;\n  \"{{if\"*) echo \"${FAKE_DOCKER_HEALTH:--}\";;\n  *) printf '%s\\t%s\\n' \"$s\" \"${FAKE_DOCKER_HEALTH:--}\";;\n  esac;;\nstart|restart) echo running > \"$st\";;\nstop) if [ -n \"$FAKE_DOCKER_STOP_FAIL\" ]; then echo \"stop boom\" >&2; exit 1; fi; echo exited > \"$st\";;\nlogs) echo \"log line\";;\nesac\n",
+  "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+  "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+  "bin/sudo": "#!/bin/sh\nshift\nexec \"$@\"\n",
+  "bin/systemctl": "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/systemctl.log\"\n[ \"$1\" = --user ] && shift\ncase \"$1\" in\nshow)\n  if [ \"$4\" = \"--value\" ]; then echo \"${FAKE_UNIT:-active}\"; exit 0; fi\n  echo \"LoadState=${FAKE_LOAD:-loaded}\"\n  echo \"ActiveState=${FAKE_UNIT:-active}\";;\nstart|stop|restart) exit 0;;\nesac\n",
+  "bin/tailscale": "#!/bin/sh\necho \"serve $*\"\n[ -z \"$FAKE_TS_FAIL\" ]\n",
+  "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\npath = \"/vnc/\"\n\n[nodes.ctl-linux.services.share]\nlabel = \"主桌面\"\nkind = \"rdp\"\nport = 3390\n\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[nodes.cmd-node.services.desk]\nlabel = \"桌面\"\nport = 3010\ndocker_container = \"chromium\"\nlifecycle = \"on_demand\"\n\n[nodes.cmd-node.services.unit]\nlabel = \"单元桌面\"\nport = 3011\nsystemd_unit = \"desk.service\"\nlifecycle = \"always\"\npath = \"/app/\"\n\n[nodes.cmd-node.services.plain]\nlabel = \"普通\"\nport = 3012\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\ndocker_container = \"c\"\nlifecycle = \"always\"\n\n[ssh_hosts.jump-b]\nuser = \"root\"\n\n[[ssh_hosts.jump-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[node_aliases]\ncmd-node = \"cmd\"\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n"
+ },
+ "work_fleet": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\n\n[work]\nroots = [\"{work}\"]\nretain_registries = [\"{work}/registry.json\"]\nreclaim_hours = 0\nactive_minutes = 0\nbuild_processes = [\"Xcode\"]\nrequirements = [{{prefix = \"TASK\", short = \"t\", side = \"T\"}}]\n"
+}

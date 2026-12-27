@@ -1,0 +1,11 @@
+{
+ "exit": 0,
+ "mode": "shape",
+ "stdout": [
+  {
+   "device": "str",
+   "error": "str",
+   "keys": []
+  }
+ ]
+}

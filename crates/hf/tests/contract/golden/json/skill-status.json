@@ -1,0 +1,27 @@
+{
+ "exit": 1,
+ "mode": "exact",
+ "stdout": {
+  "changed": [],
+  "entries": [
+   {
+    "agents": [
+     "claude"
+    ],
+    "path": "<SANDBOX>/home/.claude/skills/hb/SKILL.md",
+    "state": "missing",
+    "version": ""
+   },
+   {
+    "agents": [
+     "codex"
+    ],
+    "path": "<SANDBOX>/home/.codex/skills/hb/SKILL.md",
+    "state": "missing",
+    "version": ""
+   }
+  ],
+  "fallback": [],
+  "ok": false
+ }
+}

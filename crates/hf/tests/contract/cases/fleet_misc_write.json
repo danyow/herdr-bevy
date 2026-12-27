@@ -1,0 +1,631 @@
+{
+ "consts": {
+  "SSH_KEYGEN": "#!/bin/sh\ncomment=hb; file=; mode=gen\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in -C) comment=$2; shift;; -f) file=$2; shift;; -lf) mode=list; file=$2; shift;; -y) mode=pub;; -t|-N) shift;; esac\n  shift\ndone\nif [ $mode = list ]; then\n  while read -r host type key rest; do echo \"256 SHA256:$key $host ($type)\"; done < \"$file\"; exit 0\nfi\nbody=$(printf %s \"$comment\" | od -An -tx1 | tr -d ' \\n')\nif [ $mode = pub ]; then echo \"ssh-ed25519 AAAAC3$body\"; exit 0; fi\nprintf 'PRIVATE %s\\n' \"$comment\" > \"$file\"\nprintf 'ssh-ed25519 AAAAC3%s %s\\n' \"$body\" \"$comment\" > \"$file.pub\"\n",
+  "GH": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nprintf 'gh %s\\n' \"$*\" >> \"$root/hc.log\"\ncase \"$*\" in\n*\"--paginate repos/\"*) f=\"$root/gh/$(echo \"$3\" | tr / _).json\"; if [ -f \"$f\" ]; then cat \"$f\"; exit 0; fi\n  echo \"HTTP 404: Not Found (https://api.github.com/$3)\" >&2; exit 1;;\n*\"-X POST\"*title=hf-source-mac-arm*) echo \"HTTP 422: key is already in use\" >&2; exit 1;;\n*\"-X POST\"*) echo '{}'; exit 0;;\n*\"-X DELETE\"*keys/9*) echo \"HTTP 403: Forbidden\" >&2; exit 1;;\n*\"-X DELETE\"*) exit 0;;\nesac\necho \"gh: unknown $*\" >&2\nexit 1\n",
+  "REMOTE_HF": "#!/bin/sh\ncfg=\"$HOME/.config/hb/node.toml\"\ncase \"$1 $2\" in\n\"--version \") echo \"hb 0.1.175\";;\n\"promote \") sed -i 's/^controller = .*/controller = true/' \"$cfg\"; echo \"已提权 $(cat \"$cfg\" | tr '\\n' ' ')\";;\n\"demote \") sed -i 's/^controller = .*/controller = false/' \"$cfg\"; echo \"已取消控制端\";;\n\"fleet sync\") echo \"已添加 hc 机器 ctl-linux\"; echo \"无法连接 box-mnt\";;\n\"config receive\")\n  t=$(mktemp); base64 -d > \"$t\"; git bundle list-heads \"$t\" | sed 's/^[0-9a-f]* /<SHA> /'; rm -f \"$t\"\n  d=\"${HB_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/hb}\"; mkdir -p \"$d\"\n  case \"$HOME\" in */bad-head) printf '{\"head\": \"0000\"}' > \"$d/applied.json\"; echo \"与本机配置冲突\" >&2;;\n  *) printf '{\"head\": \"%s\"}' \"$HB_RECEIVE_HEAD\" > \"$d/applied.json\";; esac;;\n*) echo \"未知 $*\" >&2; exit 2;;\nesac\n",
+  "SSH_HOSTKEY": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nkh=; alias=\nfor a in \"$@\"; do case \"$a\" in UserKnownHostsFile=*) kh=${a#UserKnownHostsFile=};; HostKeyAlias=*) alias=${a#HostKeyAlias=};; esac; done\nprintf 'ssh alias=%s 最后参数=%s\\n' \"$alias\" \"$(eval echo \\${$#})\" >> \"$root/hc.log\"\nif [ \"$alias\" != box-mnt ] && [ -n \"$kh\" ]; then\n  printf '%s ssh-ed25519 AAAAHOST1\\n%s ssh-rsa AAAAHOST2 extra\\n\\n%s ssh-ed25519 AAAAHOST1\\n' \"$alias\" \"$alias\" \"$alias\" > \"$kh\"\nfi\necho \"Permission denied (none).\" >&2\nexit 255\n",
+  "DOCKER": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\ndb=\"$root/docker.db\"\nprintf 'docker %s\\n' \"$*\" >> \"$root/hc.log\"\ncase \"$1\" in\nversion) echo x; exit 0;;\nsystem) [ -f \"$db\" ] && while read -r n s i; do printf '{\"Containers\":[{\"Names\":\"%s\",\"Image\":\"%s\",\"Size\":\"0B\",\"Status\":\"%s\"}]}\\n' \"$n\" \"$i\" \"$s\"; done < \"$db\"; exit 0;;\nps) [ -f \"$db\" ] && awk '{print \"id-\" $1}' \"$db\"; exit 0;;\ninspect)\n  if [ \"$3\" = '{{.State.Status}}' ]; then awk -v n=\"$4\" '$1==n {print $2; f=1} END {exit !f}' \"$db\"; exit $?; fi\n  while read -r n s i; do printf 'inspect\\t/%s\\t%s\\t2020-01-01T00:00:00Z\\t%s\\t\\n' \"$n\" \"$s\" \"$i\"; done < \"$db\"; exit 0;;\nstats) exit 0;;\nrm) awk -v n=\"$2\" '$1!=n' \"$db\" > \"$db.t\"; mv \"$db.t\" \"$db\"; exit 0;;\nimage|volume|builder) exit 0;;\nesac\nexit 1\n",
+  "GITHUB_FLEET": "\n[fleet]\nsource = \"git+ssh://git@github.com/team/herdr-bevy.git\"\nconfig_source = \"git@github.com:team/fleet-common.git\"\n",
+  "MONITOR_HC": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nprintf 'hc %s\\n' \"$1 $2 $3\" >> \"$root/hc.log\"\ncase \"$1 $2\" in \"machine ls\") cat \"$root/machines.json\"; exit 0;; esac\nif [ \"$1\" = exec ] && [ -f \"$root/samples/$3\" ]; then cat \"$root/samples/$3\"; exit 0; fi\necho \"连不上 $3\" >&2\nexit 1\n",
+  "MAC_SAMPLE": "os\tDarwin\ncores\t8\ncpuidle\t87.65\nload\t1.5 2.25 3.0\nmemory\t17179869184\t8589934592\nproc\t 12.5  3.1 /Applications/Foo.app/Contents/MacOS/Foo Helper  \nproc\tbroken\ndf\t/dev/disk3s1s1\t482797652\t10000000\t300000000\t4%\t/\ndf\t/dev/disk3s5\t482797652\t200000000\t300000000\t40%\t/System/Volumes/Data\ndf\t/dev/disk4\t9000000\t100\t200\t1%\t/Volumes/USB Stick\ndf\tmap auto_home\t0\t0\t0\t100%\t/System/Volumes/Data/home\ncores\tx\n",
+  "BOX_SAMPLE": "os\tLinux\ncores\t4\ncpustat\t1000 500\t1400 600\ncgcpu\t100000\t250000\t200000 100000\ncgmem\t1073741824\t2147483648\t100000\nload\t0.5 0.4 0.3\nmemory\t16000000000\t8000000000\nproc\t 50.0  1.0 python3\ndf\toverlay\t100000000\t50000000\t50000000\t50%\t/\ndf\t/dev/sda1\t200000000\t150000000\t50000000\t75%\t/data/sub\ndf\t/dev/sda1\t200000000\t150000000\t50000000\t75%\t/data\ndf\t/dev/loop3\t200000000\t150000000\t50000000\t75%\t/snap/x\ndf\ttmpfs\t1000\t0\t1000\t0%\t/dev/shm\n",
+  "LINUX_SAMPLE": "os\tLinux\ncores\t2\ncpustat\t1000 500\t1000 500\ncgcpu\tx\t1\tmax 100000\nload\t9.5 9.0 8.0\nmemory\t4000000000\t3900000000\ndf\t/dev/vda1\t10000000\t9800000\t200000\t98%\t/\n"
+ },
+ "cases": [
+  {
+   "title": "trust 默认桩",
+   "argv": [
+    "fleet",
+    "trust"
+   ],
+   "env": {},
+   "setup": [
+    "stubs"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "trust 舰队",
+   "argv": [
+    "fleet",
+    "trust"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "mac_declared",
+    "mac_controller",
+    "trust_nodes",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "trust 自报但没有声明的控制端",
+   "argv": [
+    "fleet",
+    "trust"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "mac_controller",
+    "trust_nodes",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "trust 已声明的控制端连不上",
+   "argv": [
+    "fleet",
+    "trust"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "mac_declared",
+    "mac_offline",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "trust 被控端",
+   "argv": [
+    "fleet",
+    "trust"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "trust_nodes",
+    "git_repo",
+    "ctl_node_toml"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "promote 远端",
+   "argv": [
+    "fleet",
+    "promote",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "demote 远端",
+   "argv": [
+    "fleet",
+    "demote",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "mac_controller",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "promote 离线",
+   "argv": [
+    "fleet",
+    "promote",
+    "box-mnt"
+   ],
+   "env": {},
+   "setup": [
+    "world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "promote 远端 GitHub",
+   "argv": [
+    "fleet",
+    "promote",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "github_fleet",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "github-keys 非 GitHub",
+   "argv": [
+    "fleet",
+    "github-keys"
+   ],
+   "env": {},
+   "setup": [
+    "stubs"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "github-keys 计划",
+   "argv": [
+    "fleet",
+    "github-keys"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "github_fleet",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "github-keys 执行",
+   "argv": [
+    "fleet",
+    "github-keys",
+    "--apply"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "github_fleet",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "github-keys 执行吊销",
+   "argv": [
+    "fleet",
+    "github-keys",
+    "--apply",
+    "--revoke"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "github_fleet",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "github-keys 指定节点",
+   "argv": [
+    "fleet",
+    "github-keys",
+    "mac-arm",
+    "--apply"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "github_fleet",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "github-keys 未知节点",
+   "argv": [
+    "fleet",
+    "github-keys",
+    "nope"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "github_fleet"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "github-keys 读 GitHub 失败",
+   "argv": [
+    "fleet",
+    "github-keys"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "github_fleet",
+    "no_gh_lists"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "distribute 无仓库",
+   "argv": [
+    "fleet",
+    "distribute"
+   ],
+   "env": {},
+   "setup": [
+    "stubs"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "distribute 无在线节点",
+   "argv": [
+    "fleet",
+    "distribute"
+   ],
+   "env": {},
+   "setup": [
+    "stubs",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "distribute 舰队",
+   "argv": [
+    "fleet",
+    "distribute"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "bad_head",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "demote Herdr",
+   "argv": [
+    "demote"
+   ],
+   "env": {},
+   "setup": [
+    "stubs",
+    "bridge_daemon"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "demote Herdr 舰队",
+   "argv": [
+    "demote"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "herdr_config",
+    "bridge_daemon"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "join 克隆",
+   "argv": [
+    "join",
+    "--repo",
+    "../origin.git",
+    "--tag",
+    "t"
+   ],
+   "env": {},
+   "setup": [
+    "stubs",
+    "origin_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "join 克隆失败",
+   "argv": [
+    "join",
+    "--repo",
+    "../missing.git"
+   ],
+   "env": {},
+   "setup": [
+    "stubs",
+    "no_fleet_dir"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "join 克隆失败 备份",
+   "argv": [
+    "join",
+    "--repo",
+    "../missing.git"
+   ],
+   "env": {
+    "HB_BACKUP": "r2:hb"
+   },
+   "setup": [
+    "stubs",
+    "no_fleet_dir"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "hostkey 确认",
+   "argv": [
+    "fleet",
+    "hostkey",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "hostkey_ssh",
+    "git_repo"
+   ],
+   "stdin": "YES\n"
+  },
+  {
+   "title": "hostkey 取消",
+   "argv": [
+    "fleet",
+    "hostkey",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "hostkey_ssh"
+   ],
+   "stdin": "no\n"
+  },
+  {
+   "title": "hostkey 取不到",
+   "argv": [
+    "fleet",
+    "hostkey",
+    "box-mnt"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "hostkey_ssh"
+   ],
+   "stdin": "yes\n"
+  },
+  {
+   "title": "hostkey 经代理",
+   "argv": [
+    "fleet",
+    "hostkey",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "hostkey_ssh",
+    "mac_proxy"
+   ],
+   "stdin": "yes\n"
+  },
+  {
+   "title": "role 巡检",
+   "argv": [
+    "role",
+    "patrol"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 巡检 json 漂移",
+   "argv": [
+    "role",
+    "patrol",
+    "--json"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "git_repo",
+    "drift_world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 巡检 已知问题",
+   "argv": [
+    "role",
+    "patrol",
+    "mac"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "git_repo",
+    "drift_world",
+    "patrol_state"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 巡检 草案",
+   "argv": [
+    "role",
+    "patrol",
+    "--draft",
+    "nope.toml"
+   ],
+   "env": {},
+   "setup": [
+    "world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 收回被阻止",
+   "argv": [
+    "role",
+    "revoke",
+    "mac-arm",
+    "--apply"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "mac_controller",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 收回执行",
+   "argv": [
+    "role",
+    "revoke",
+    "mac-arm",
+    "--apply"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "healthy_controllers",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 退役执行",
+   "argv": [
+    "role",
+    "retire",
+    "ctl-linux",
+    "controller",
+    "--apply"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "healthy_controllers",
+    "mac_declared",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 退役预览",
+   "argv": [
+    "role",
+    "retire",
+    "ctl-linux",
+    "controller"
+   ],
+   "env": {},
+   "setup": [
+    "world",
+    "healthy_controllers",
+    "mac_declared",
+    "git_repo"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 清理执行",
+   "argv": [
+    "role",
+    "clean",
+    "ctl-linux",
+    "container:old-junk",
+    "--apply"
+   ],
+   "env": {},
+   "setup": [
+    "stubs",
+    "docker_world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 清理拒绝",
+   "argv": [
+    "role",
+    "clean",
+    "ctl-linux",
+    "container:old-junk",
+    "container:live-one",
+    "--apply"
+   ],
+   "env": {},
+   "setup": [
+    "stubs",
+    "docker_world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "role 清理 purge 未确认",
+   "argv": [
+    "role",
+    "clean",
+    "ctl-linux",
+    "container:old-junk",
+    "--apply",
+    "--purge"
+   ],
+   "env": {},
+   "setup": [
+    "stubs",
+    "docker_world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "monitor 立即采样",
+   "argv": [
+    "monitor",
+    "--now"
+   ],
+   "env": {
+    "HB_NODE": "nobody"
+   },
+   "setup": [
+    "monitor_world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "monitor 立即采样 json",
+   "argv": [
+    "monitor",
+    "--now",
+    "--json"
+   ],
+   "env": {
+    "HB_NODE": "nobody"
+   },
+   "setup": [
+    "monitor_world"
+   ],
+   "stdin": null
+  },
+  {
+   "title": "monitor 立即采样 默认桩",
+   "argv": [
+    "monitor",
+    "--now"
+   ],
+   "env": {
+    "HB_NODE": "nobody"
+   },
+   "setup": [],
+   "stdin": null
+  }
+ ]
+}

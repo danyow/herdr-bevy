@@ -1,0 +1,44 @@
+[package]
+name = "hf"
+description = "herdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# 可执行文件与库同名：库的内容见 src/lib.rs，入口只有 src/main.rs。
+[lib]
+name = "hf"
+path = "src/lib.rs"
+doctest = false
+
+[[bin]]
+name = "hb"
+path = "src/main.rs"
+
+[dependencies]
+hf-ext-sdk = { path = "../hf-ext-sdk" }
+hf-tui = { path = "../hf-tui" }
+base64 = "0.22"
+flate2 = "1"
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
+unicode-width = "0.2"
+libc = "0.2"
+regex = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+toml_edit = "0.23"
+rusqlite = { version = "0.41", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+socket2 = { version = "0.6", features = ["all"] }
+sha2 = "0.10"
+toml = { version = "0.9", features = ["preserve_order"] }
+
+[dev-dependencies]
+hf-testkit = { path = "../hf-testkit" }
+
+# 发布的 Linux 版是 musl 静态链接；musl 自带的分配器回收不了看板、守护进程反复在线程里做的大块临时分配，
+# 长期运行的进程内存持续上涨。musl 目标改用 mimalloc，glibc 与 macOS 仍用系统分配器。
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { version = "0.1", default-features = false }

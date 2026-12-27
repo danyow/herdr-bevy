@@ -1,0 +1,369 @@
+{
+ "ensure systemd": [
+  0,
+  "服务已确认；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ],
+   [
+    "home/calls",
+    "systemctl --user start herdr-bevy.service\n"
+   ]
+  ]
+ ],
+ "ensure 无 systemd 已在运行": [
+  0,
+  "服务已确认；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start scope-1\n"
+   ],
+   [
+    "home/start-orphan",
+    ""
+   ]
+  ]
+ ],
+ "ensure 无 systemd 找不到 hb": [
+  1,
+  "",
+  "hb: [Errno 2] No such file or directory: '<SANDBOX>/home/.local/bin/hb'\n",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "ensure 无 systemd 拉起": [
+  0,
+  "服务已确认；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start 无作用域\n"
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "ensure 跳过服务并刷新 skill": [
+  0,
+  "HB_NO_SERVICE：跳过服务启动；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ],
+   [
+    "home/prep-skill",
+    ""
+   ],
+   [
+    "home/skill-stale",
+    "0\n0\n"
+   ]
+  ]
+ ],
+ "ensure 非控制端拉起桥接": [
+  0,
+  "已启动桥接守护进程\n",
+  "",
+  [
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"\n"
+   ],
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start 无作用域\n"
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "ensure 非控制端未接入": [
+  0,
+  "本机不是控制端，也没有进入 hc 的 Herdr 窗格\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ]
+  ]
+ ],
+ "ensure 非控制端桥接已运行": [
+  0,
+  "桥接守护进程已在运行\n",
+  "",
+  [
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"\n"
+   ],
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start scope-1\n"
+   ],
+   [
+    "home/start-orphan",
+    ""
+   ]
+  ]
+ ],
+ "restart systemd": [
+  0,
+  "服务已重启；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ],
+   [
+    "home/calls",
+    "systemctl --user restart herdr-bevy.service\n"
+   ]
+  ]
+ ],
+ "restart systemd 失败": [
+  0,
+  "服务重启失败：Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ],
+   [
+    "home/calls",
+    "systemctl --user restart herdr-bevy.service\n"
+   ],
+   [
+    "home/systemctl-fail",
+    ""
+   ]
+  ]
+ ],
+ "restart 无 systemd 受监管": [
+  0,
+  "服务已重启；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start scope-1\nterm\nstart scope-1\n"
+   ],
+   [
+    "home/start-supervised",
+    ""
+   ]
+  ]
+ ],
+ "restart 无 systemd 孤儿进程": [
+  0,
+  "服务已重启；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start scope-1\nterm\nstart 无作用域\n"
+   ],
+   [
+    "home/start-orphan",
+    ""
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "restart 无 systemd 新进程立即退出": [
+  0,
+  "服务重启失败：旧进程没有退出，或新进程没有启动；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ],
+   [
+    "home/daemon-log",
+    "start 无作用域\n"
+   ],
+   [
+    "home/quick-exit",
+    ""
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "restart 无 systemd 无旧进程": [
+  0,
+  "服务已重启；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start 无作用域\n"
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "restart 跳过服务": [
+  0,
+  "HB_NO_SERVICE：跳过服务重启；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ]
+  ]
+ ],
+ "restart 非控制端不理 SIGTERM": [
+  0,
+  "桥接守护进程已重启\n",
+  "<时间> WARNING hb: 守护进程 4 在 10 秒内没有退出，强制结束\n",
+  [
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start scope-1\nstart 无作用域\n"
+   ],
+   [
+    "home/start-orphan",
+    ""
+   ],
+   [
+    "home/stubborn",
+    ""
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "restart 非控制端接入无旧进程": [
+  0,
+  "桥接守护进程已重启\n",
+  "",
+  [
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"\n"
+   ],
+   [
+    "home/alive",
+    "1\n"
+   ],
+   [
+    "home/daemon-log",
+    "start 无作用域\n"
+   ],
+   [
+    "state/daemon.out",
+    ""
+   ]
+  ]
+ ],
+ "restart 非控制端未接入": [
+  0,
+  "本机不是控制端，也没有进入 hc 的 Herdr 窗格\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ]
+  ]
+ ],
+ "多余参数": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ]
+  ]
+ ],
+ "帮助": [
+  0,
+  "usage: hb daemon [-h] [{run,ensure,restart}]\n\npositional arguments:\n  {run,ensure,restart}\n\noptions:\n  -h, --help            show this help message and exit\n",
+  "",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ]
+  ]
+ ],
+ "未知操作": [
+  2,
+  "",
+  "usage: hb daemon [-h] [{run,ensure,restart}]\nhb daemon: error: argument action: invalid choice: 'bogus' (choose from run, ensure, restart)\n",
+  [
+   [
+    "home/alive",
+    "0\n"
+   ]
+  ]
+ ]
+}

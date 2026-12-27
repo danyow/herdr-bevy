@@ -1,0 +1,887 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": [
+  {
+   "board": [
+    "总览",
+    "机器"
+   ],
+   "commands": [
+    "join",
+    "node",
+    "config",
+    "set",
+    "status",
+    "doctor",
+    "shell",
+    "shell-path",
+    "hook",
+    "keep",
+    "route",
+    "gh"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "hb、hc 与节点配置",
+     "name": "hf-core",
+     "resources": [
+      "bin:hb",
+      "bin:hc",
+      "path:~/.config/hb",
+      "path:~/.local/state/hb",
+      "block:shell-rc",
+      "block:shell-path"
+     ]
+    },
+    {
+     "data": [
+      "path:~/.ssh/hf-config-deploy",
+      "path:~/.ssh/hf-github-deploy"
+     ],
+     "label": "GitHub 专用 Deploy Key（配置仓库与源码仓库只读）",
+     "name": "github-access",
+     "resources": []
+    }
+   ],
+   "install": "have",
+   "on_remove": "基础角色，不可单独删除，退出舰队另走流程",
+   "remove": "missing",
+   "role": "member"
+  },
+  {
+   "board": [],
+   "commands": [
+    "route",
+    "open"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "主机公钥与路由登记",
+     "name": "host-registration",
+     "resources": []
+    }
+   ],
+   "install": "manual",
+   "on_remove": "基础角色，不可单独删除",
+   "remove": "manual",
+   "role": "ssh-target"
+  },
+  {
+   "board": [
+    "总览",
+    "机器",
+    "网络 › 线路",
+    "SSH"
+   ],
+   "commands": [
+    "promote",
+    "demote",
+    "fleet",
+    "board",
+    "daemon",
+    "traffic"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "控制端守护进程、Herdr 插件与互信",
+     "name": "controller-runtime",
+     "resources": [
+      "unit:herdr-bevy.service",
+      "unit:herdr-bevy-local-project.service"
+     ]
+    },
+    {
+     "data": [],
+     "label": "Herdr 与会话集成",
+     "name": "herdr",
+     "resources": [
+      "bin:herdr"
+     ]
+    },
+    {
+     "data": [],
+     "label": "配置仓库写权限（控制端的配置 Deploy Key 可写）",
+     "name": "config-writer",
+     "resources": []
+    }
+   ],
+   "install": "have",
+   "on_remove": "执行 demote，先确认还有其他健康控制端",
+   "remove": "have",
+   "role": "controller"
+  },
+  {
+   "board": [
+    "总览",
+    "机器",
+    "网络 › 线路",
+    "SSH"
+   ],
+   "commands": [
+    "promote",
+    "demote",
+    "fleet",
+    "board",
+    "daemon"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "控制端守护进程、Herdr 插件与互信",
+     "name": "controller-runtime",
+     "resources": [
+      "unit:herdr-bevy.service",
+      "unit:herdr-bevy-local-project.service"
+     ]
+    },
+    {
+     "data": [],
+     "label": "Herdr 与会话集成",
+     "name": "herdr",
+     "resources": [
+      "bin:herdr"
+     ]
+    },
+    {
+     "data": [],
+     "label": "配置仓库写权限（控制端的配置 Deploy Key 可写）",
+     "name": "config-writer",
+     "resources": []
+    }
+   ],
+   "install": "have",
+   "on_remove": "执行 demote，先确认还有其他健康控制端",
+   "remove": "have",
+   "role": "temp-controller"
+  },
+  {
+   "board": [],
+   "commands": [
+    "secret"
+   ],
+   "components": [
+    {
+     "data": [
+      "path:~/.config/hb/age.key"
+     ],
+     "label": "age 私钥",
+     "name": "age-identity",
+     "resources": []
+    }
+   ],
+   "install": "manual",
+   "on_remove": "报告并要求轮换 age 身份",
+   "remove": "manual",
+   "role": "secrets"
+  },
+  {
+   "board": [],
+   "commands": [
+    "backup"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "配置备份",
+     "name": "backup-job",
+     "resources": [
+      "bin:rclone"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "保留已有备份，备份目标是舰队级配置，需手动停用",
+   "remove": "partial",
+   "role": "backup"
+  },
+  {
+   "board": [
+    "会话"
+   ],
+   "commands": [
+    "herdr",
+    "session",
+    "session-picker",
+    "session-machines",
+    "session-route",
+    "naming",
+    "restore",
+    "board-popup",
+    "pane-shell",
+    "work"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "Herdr 与会话集成",
+     "name": "herdr",
+     "resources": [
+      "bin:herdr"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "移除 HB 集成，保留 Herdr 程序和会话数据",
+   "remove": "have",
+   "role": "workstation"
+  },
+  {
+   "board": [],
+   "commands": [],
+   "components": [],
+   "install": "declare",
+   "on_remove": "用 hb ssh external remove 撤销该外部发起端",
+   "remove": "declare",
+   "role": "mobile"
+  },
+  {
+   "board": [],
+   "commands": [],
+   "components": [
+    {
+     "data": [],
+     "label": "项目目录",
+     "name": "workspace-dir",
+     "resources": []
+    }
+   ],
+   "install": "manual",
+   "on_remove": "有消费方时阻止，不删除目录",
+   "remove": "declare",
+   "role": "workspace"
+  },
+  {
+   "board": [],
+   "commands": [
+    "claude",
+    "codex"
+   ],
+   "components": [
+    {
+     "data": [
+      "path:~/.claude"
+     ],
+     "label": "Claude CLI",
+     "name": "claude-cli",
+     "resources": [
+      "bin:claude"
+     ]
+    },
+    {
+     "data": [
+      "path:~/.codex"
+     ],
+     "label": "Codex CLI",
+     "name": "codex-cli",
+     "resources": [
+      "bin:codex"
+     ]
+    },
+    {
+     "data": [
+      "path:~/.gemini"
+     ],
+     "label": "Antigravity CLI",
+     "name": "agy-cli",
+     "resources": [
+      "bin:agy"
+     ]
+    },
+    {
+     "data": [
+      "path:~/.dsh"
+     ],
+     "label": "DeepSeek Harness CLI",
+     "name": "dsh-cli",
+     "resources": [
+      "bin:dsh"
+     ]
+    },
+    {
+     "data": [],
+     "label": "Agent 会话 hook",
+     "name": "agent-hooks",
+     "resources": []
+    }
+   ],
+   "install": "have",
+   "on_remove": "移除 hook，保留 CLI 和登录态",
+   "remove": "have",
+   "role": "agent-sub"
+  },
+  {
+   "board": [],
+   "commands": [
+    "claude",
+    "codex"
+   ],
+   "components": [
+    {
+     "data": [
+      "path:~/.claude"
+     ],
+     "label": "Claude CLI",
+     "name": "claude-cli",
+     "resources": [
+      "bin:claude"
+     ]
+    },
+    {
+     "data": [
+      "path:~/.codex"
+     ],
+     "label": "Codex CLI",
+     "name": "codex-cli",
+     "resources": [
+      "bin:codex"
+     ]
+    },
+    {
+     "data": [
+      "path:~/.gemini"
+     ],
+     "label": "Antigravity CLI",
+     "name": "agy-cli",
+     "resources": [
+      "bin:agy"
+     ]
+    },
+    {
+     "data": [
+      "path:~/.dsh"
+     ],
+     "label": "DeepSeek Harness CLI",
+     "name": "dsh-cli",
+     "resources": [
+      "bin:dsh"
+     ]
+    },
+    {
+     "data": [],
+     "label": "Agent 会话 hook",
+     "name": "agent-hooks",
+     "resources": []
+    }
+   ],
+   "install": "have",
+   "on_remove": "移除 hook，保留 CLI 和自管接入配置",
+   "remove": "have",
+   "role": "agent-custom"
+  },
+  {
+   "board": [],
+   "commands": [],
+   "components": [
+    {
+     "data": [],
+     "label": "工作区挂载",
+     "name": "workspace-mount",
+     "resources": [
+      "bin:sshfs",
+      "unit:herdr-bevy-project-sshfs.service"
+     ]
+    }
+   ],
+   "install": "partial",
+   "on_remove": "卸载挂载，不动来源数据",
+   "remove": "partial",
+   "role": "workspace-mount"
+  },
+  {
+   "board": [],
+   "commands": [],
+   "components": [
+    {
+     "data": [],
+     "label": "到工作区的 hc 连接",
+     "name": "workspace-hc",
+     "resources": []
+    }
+   ],
+   "install": "have",
+   "on_remove": "移除这条 hc machine",
+   "remove": "have",
+   "role": "workspace-hc"
+  },
+  {
+   "board": [
+    "网络 › 组网密钥"
+   ],
+   "commands": [
+    "tailscale",
+    "expose",
+    "punch-guard"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "Tailscale",
+     "name": "tailscale",
+     "resources": [
+      "bin:tailscale",
+      "unit:tailscaled.service",
+      "unit:herdr-tailscale-*.service"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "是唯一管理路径时阻止，否则 logout 并保留程序",
+   "remove": "have",
+   "role": "tailnet"
+  },
+  {
+   "board": [],
+   "commands": [],
+   "components": [
+    {
+     "data": [],
+     "label": "App Connector 绑定",
+     "name": "tailnet-connector",
+     "resources": []
+    }
+   ],
+   "install": "manual",
+   "on_remove": "有网络绑定时阻止",
+   "remove": "manual",
+   "role": "tailnet-connector"
+  },
+  {
+   "board": [
+    "网络 › 线路"
+   ],
+   "commands": [
+    "route"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "WireGuard 隧道配置",
+     "name": "wg-tunnel",
+     "resources": []
+    }
+   ],
+   "install": "manual",
+   "on_remove": "只改声明，不删除隧道配置；要求这个角色的线路在这台设备上不再是候选",
+   "remove": "declare",
+   "role": "wg-peer"
+  },
+  {
+   "board": [
+    "网络 › 订阅"
+   ],
+   "commands": [
+    "clash"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "受管 Clash profile",
+     "name": "clash-profile",
+     "resources": [
+      "unit:clash-verge-service.service"
+     ]
+    },
+    {
+     "data": [],
+     "label": "Clash Verge 服务开机恢复内核所需的运行目录",
+     "name": "clash-verge-runtime",
+     "resources": [
+      "path:/etc/tmpfiles.d/hf-clash-verge.conf"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "回退到应用前配置，保留客户端",
+   "remove": "have",
+   "role": "clash-client"
+  },
+  {
+   "board": [],
+   "commands": [
+    "jump-relay",
+    "forward"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "跳板策略与转发授权",
+     "name": "jump-policy",
+     "resources": [
+      "block:jump-forward"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "有转发授权时阻止，需先从 fleet.toml 移除经它的跳板线路，再用 hb ssh sync --apply 撤销",
+   "remove": "partial",
+   "role": "jump"
+  },
+  {
+   "board": [],
+   "commands": [
+    "forward"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "跳板策略与转发授权",
+     "name": "jump-policy",
+     "resources": [
+      "block:jump-forward"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "有转发授权时阻止，需先从 fleet.toml 移除经它的跳板线路，再用 hb ssh sync --apply 撤销",
+   "remove": "partial",
+   "role": "transit"
+  },
+  {
+   "board": [
+    "网络 › 线路"
+   ],
+   "commands": [
+    "latency",
+    "latency-auth",
+    "latency-worker",
+    "latency-target"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "延迟探测授权",
+     "name": "latency-auth",
+     "resources": [
+      "block:latency-auth"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "执行 latency revoke",
+   "remove": "have",
+   "role": "latency-probe"
+  },
+  {
+   "board": [],
+   "commands": [
+    "service"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "Docker 与 Compose",
+     "name": "docker",
+     "resources": [
+      "bin:docker",
+      "unit:docker.service",
+      "path:/opt/containerd"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "有容器时阻止，不卸载 Docker",
+   "remove": "manual",
+   "role": "docker-host"
+  },
+  {
+   "board": [
+    "会话 › 桌面"
+   ],
+   "commands": [
+    "open"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "桌面专用访问密钥",
+     "name": "desktop-access",
+     "resources": [
+      "path:~/.ssh/hf-desktop-client"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "从各桌面宿主机撤销专用公钥，并删除本机专用密钥",
+   "remove": "have",
+   "role": "desktop-client"
+  },
+  {
+   "board": [
+    "会话 › 桌面"
+   ],
+   "commands": [
+    "service"
+   ],
+   "components": [
+    {
+     "data": [
+      "volume:chromium-config",
+      "volume:chromium_config",
+      "volume:*-herdr-desktop",
+      "path:/opt/*-herdr"
+     ],
+     "label": "Chromium 工作桌面",
+     "name": "chromium",
+     "resources": [
+      "container:chromium",
+      "path:/opt/chromium"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "停止并移除容器，保留卷和 agent HOME",
+   "remove": "have",
+   "role": "desktop"
+  },
+  {
+   "board": [
+    "会话 › 桌面"
+   ],
+   "commands": [
+    "open"
+   ],
+   "components": [],
+   "install": "declare",
+   "on_remove": "",
+   "remove": "declare",
+   "role": "desktop-tools"
+  },
+  {
+   "board": [
+    "会话 › 桌面"
+   ],
+   "commands": [
+    "open"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "网页终端专用访问密钥",
+     "name": "desktop-terminal-access",
+     "resources": [
+      "path:~/.ssh/hf-desktop-terminal-client"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "从桌面宿主机撤销终端专用公钥，并删除本机专用密钥",
+   "remove": "have",
+   "role": "desktop-terminal-client"
+  },
+  {
+   "board": [
+    "会话 › 桌面"
+   ],
+   "commands": [
+    "service"
+   ],
+   "components": [
+    {
+     "data": [
+      "path:/var/lib/waydroid",
+      "path:/var/lib/*-android"
+     ],
+     "label": "Waydroid 安卓桌面",
+     "name": "waydroid",
+     "resources": [
+      "unit:*-waydroid.service",
+      "unit:waydroid-container.service",
+      "container:android"
+     ]
+    },
+    {
+     "data": [],
+     "label": "安卓按需启动的 systemd drop-in",
+     "name": "waydroid-on-demand",
+     "resources": [
+      "path:/etc/systemd/system/waydroid-container.service.d/hf-on-demand.conf"
+     ]
+    }
+   ],
+   "install": "manual",
+   "on_remove": "停止服务，保留数据",
+   "remove": "missing",
+   "role": "android"
+  },
+  {
+   "board": [],
+   "commands": [],
+   "components": [
+    {
+     "data": [],
+     "label": "磁盘维护（日志上限、每周清理）",
+     "name": "disk-care",
+     "resources": [
+      "path:/etc/systemd/journald.conf.d/hf-size.conf",
+      "unit:hf-disk-care.timer",
+      "path:/opt/hf-disk-care"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "停用定时器，删除日志上限，日志恢复系统默认",
+   "remove": "have",
+   "role": "disk-care"
+  },
+  {
+   "board": [
+    "网络 › 订阅"
+   ],
+   "commands": [
+    "clash publish"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "局域网 Tailnet 网关",
+     "name": "tailnet-gateway",
+     "resources": [
+      "container:hf-tailnet-gw",
+      "path:~/.local/share/hf/tailnet-gw"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "停止并删除网关容器，删除登记，机密保留；之后重新发布手机设备订阅",
+   "remove": "have",
+   "role": "tailnet-gateway"
+  },
+  {
+   "board": [],
+   "commands": [
+    "derp"
+   ],
+   "components": [
+    {
+     "data": [
+      "path:/var/lib/hf-derp"
+     ],
+     "label": "自建 DERP 中转、STUN 与舰队准入",
+     "name": "tailnet-derp",
+     "resources": [
+      "unit:hf-derper.service",
+      "unit:hf-derp-admit.service",
+      "path:/opt/hf-derp",
+      "path:/etc/hf-derp"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "停止 derper 与准入服务并撤下放行规则，保留密钥和证书；derpMap 区域需在 Tailscale 后台删除",
+   "remove": "have",
+   "role": "tailnet-derp"
+  },
+  {
+   "board": [],
+   "commands": [
+    "easytier"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "EasyTier 备用组网（成员网卡或发现节点）",
+     "name": "easytier",
+     "resources": [
+      "unit:hf-easytier.service",
+      "path:/opt/hf-easytier",
+      "path:/etc/hf-easytier"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "停止 EasyTier 并删除程序与密钥文件，发现节点同时撤下放行规则；网络密钥仍保留在舰队机密中",
+   "remove": "have",
+   "role": "easytier"
+  },
+  {
+   "board": [
+    "网络 › 订阅"
+   ],
+   "commands": [
+    "clash publish"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "内网出口",
+     "name": "mesh-exit",
+     "resources": [
+      "path:~/.local/share/hf/mesh-exit",
+      "path:~/Library/LaunchAgents/com.hf.mesh-exit.plist"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "停止并删除出口服务，机密保留；之后重新发布电脑的 Clash 订阅",
+   "remove": "have",
+   "role": "mesh-exit"
+  },
+  {
+   "board": [],
+   "commands": [
+    "skill",
+    "spawn"
+   ],
+   "components": [
+    {
+     "data": [],
+     "label": "Agent 技能手册（hb、hc、herdr，按 agent 表的 skill 目录安装）",
+     "name": "agent-skills",
+     "resources": [
+      "path:~/.claude/skills/hb",
+      "path:~/.codex/skills/hb",
+      "path:~/.gemini/config/skills/hb"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "删除 hb 下发的 skill，保留手写的 skill",
+   "remove": "have",
+   "role": "agent-skills"
+  },
+  {
+   "board": [],
+   "commands": [
+    "rules"
+   ],
+   "components": [
+    {
+     "data": [
+      "path:~/*/AGENTS.md"
+     ],
+     "label": "工作区项目入口目录与定制 AGENTS.md",
+     "name": "agent-rules",
+     "resources": []
+    }
+   ],
+   "install": "have",
+   "on_remove": "停止同步，保留入口目录和 AGENTS.md；源端消失的项目只列为残留，不删除",
+   "remove": "partial",
+   "role": "agent-rules"
+  },
+  {
+   "board": [],
+   "commands": [],
+   "components": [
+    {
+     "data": [
+      "path:~/.config/gh"
+     ],
+     "label": "GitHub CLI（gh），登录由人完成",
+     "name": "gh-cli",
+     "resources": [
+      "bin:gh"
+     ]
+    }
+   ],
+   "install": "have",
+   "on_remove": "只停止检查，保留 gh 和登录态",
+   "remove": "declare",
+   "role": "github-cli"
+  }
+ ]
+}

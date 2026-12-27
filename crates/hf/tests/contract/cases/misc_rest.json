@@ -1,0 +1,200 @@
+{
+ "tomlkit": [
+  {
+   "title": "rename --apply 节点表被隔开",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "new-a",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n\n[nodes.box.services.extra]\nport = 9000\n\n[nodes.ctl-linux.services.web]\nport = 8000\n"
+   }
+  },
+  {
+   "title": "rename --apply 改名 box",
+   "argv": [
+    "fleet",
+    "rename",
+    "box",
+    "box2",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n\n[nodes.box.services.extra]\nport = 9000\n\n[nodes.ctl-linux.services.web]\nport = 8000\n"
+   }
+  },
+  {
+   "title": "rename --apply 被改名节点也被隔开",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "new-a",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[nodes.old-a]\nuser = \"alice\"\nparent = \"ctl-linux\"\n\n[[nodes.old-a.routes]]\nname = \"j\"\ntype = \"ssh\"\nhost = \"old-a\"\njump = \"old-a.hf\"\n\n[nodes.box]\nuser = \"agent\"\nparent = \"old-a\"\n\n[nodes.box.workspace]\nsource = \"old-a\"\nsources = [{source = \"old-a\", via = \"old-a\", paths = [\"/srv\"]}, {source = \"ctl-linux\", paths = [\"/x\"]}]\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"\n\n[node_aliases]\nold-a = \"new-a\"\nbox = \"B\"\n\n[container_hosts]\nbox = \"old-a\"\n\n[role_params.old-a]\nx = 1\n\n[sessions.main]\nnode = \"old-a\"\nmachines = [\"old-a/dev\", \"vps\", \"old-a\"]\n\n[sessions.main.routes]\n\"old-a/dev\" = \"via:old-a/auto/system\"\n\"vps\" = \"via:old-a\"\n\n[sessions.side]\nmachines = [\"vps\"]\n\n[session_aliases]\n\"old-a/dev\" = \"开发\"\n\"box/x\" = \"y\"\n\n[nodes.old-a.services.more]\nport = 7000\n"
+   }
+  },
+  {
+   "title": "rename --apply 引用",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "new-a",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[nodes.old-a]\nuser = \"alice\"\nparent = \"ctl-linux\"\n\n[[nodes.old-a.routes]]\nname = \"j\"\ntype = \"ssh\"\nhost = \"old-a\"\njump = \"old-a.hf\"\n\n[nodes.box]\nuser = \"agent\"\nparent = \"old-a\"\n\n[nodes.box.workspace]\nsource = \"old-a\"\nsources = [{source = \"old-a\", via = \"old-a\", paths = [\"/srv\"]}, {source = \"ctl-linux\", paths = [\"/x\"]}]\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"\n\n[node_aliases]\nold-a = \"new-a\"\nbox = \"B\"\n\n[container_hosts]\nbox = \"old-a\"\n\n[role_params.old-a]\nx = 1\n\n[sessions.main]\nnode = \"old-a\"\nmachines = [\"old-a/dev\", \"vps\", \"old-a\"]\n\n[sessions.main.routes]\n\"old-a/dev\" = \"via:old-a/auto/system\"\n\"vps\" = \"via:old-a\"\n\n[sessions.side]\nmachines = [\"vps\"]\n\n[session_aliases]\n\"old-a/dev\" = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 多种写法",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "new-a",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 用别名",
+   "argv": [
+    "fleet",
+    "rename",
+    "A",
+    "n2",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 新名是自己的别名",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "A",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 示例舰队",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "macx",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   }
+  },
+  {
+   "title": "rename --apply ssh_hosts",
+   "argv": [
+    "fleet",
+    "rename",
+    "vps",
+    "vps2",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 本机",
+   "argv": [
+    "fleet",
+    "rename",
+    "ctl-linux",
+    "c2",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 已有",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "box",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 新名无效",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "a b",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 无此节点",
+   "argv": [
+    "fleet",
+    "rename",
+    "nope",
+    "x",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   }
+  },
+  {
+   "title": "rename --apply 简单的乱序表",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "new-a",
+    "--apply"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[defaults]\nyolo = true\n\n[nodes.old-a]\nuser = \"alice\"\n"
+   }
+  }
+ ]
+}

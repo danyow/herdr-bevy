@@ -1,0 +1,1606 @@
+{
+ "text_cases": [
+  {
+   "name": "clash",
+   "text": "# Clash 配置\nmixed-port: 7897\nallow-lan: false\nmode: rule\nlog-level: info\nipv6: true\nexternal-controller: 127.0.0.1:9097\nsecret: ''\nunified-delay: true\ntcp-concurrent: yes\ngeodata-mode: on\ndns:\n  enable: true\n  listen: 0.0.0.0:1053\n  enhanced-mode: fake-ip\n  fake-ip-range: 198.18.0.1/16\n  fake-ip-filter:\n    - '*.lan'\n    - +.local\n    - localhost.ptlogin2.qq.com\n  nameserver:\n    - https://doh.pub/dns-query\n    - tls://223.5.5.5:853\n  nameserver-policy:\n    'geosite:cn': [223.5.5.5, 119.29.29.29]\n    \"+.corp.example\": 10.0.0.53#tailscale0\nhosts:\n  'router.lan': 192.168.1.1\n  example.test: [1.2.3.4, ::1]\nproxies:\n  - {name: \"香港 01 | 1x\", type: ss, server: hk1.example.com, port: 443, cipher: aes-256-gcm, password: \"p@ss:w#rd\", udp: true}\n  - name: 日本 02\n    type: vmess\n    server: jp.example.com\n    port: 8443\n    uuid: 2f5c1b8e-1111-2222-3333-444455556666\n    alterId: 0\n    cipher: auto\n    tls: true\n    skip-cert-verify: false\n    network: ws\n    ws-opts:\n      path: \"/ws?ed=2048\"\n      headers:\n        Host: cdn.example.com\n  - name: trojan-x\n    type: trojan\n    server: 1.2.3.4\n    port: 443\n    password: 012345\n    sni: a.example\n    alpn: [h2, http/1.1]\n  - name: hy2\n    type: hysteria2\n    server: '[2001:db8::1]'\n    port: 0x1BB\n    up: 50 Mbps\n    down: \"100\"\n    obfs-password: ~\nproxy-groups:\n  - name: 节点选择\n    type: select\n    proxies: [自动选择, 香港 01 | 1x, 日本 02, DIRECT]\n  - name: 自动选择\n    type: url-test\n    url: http://www.gstatic.com/generate_204\n    interval: 300\n    tolerance: 50\n    lazy: off\n    proxies:\n    - 香港 01 | 1x\n    - 日本 02\nrule-providers:\n  reject:\n    type: http\n    behavior: domain\n    url: \"https://cdn.jsdelivr.net/gh/x/y@release/reject.txt\"\n    path: ./ruleset/reject.yaml\n    interval: 86400\nrules:\n  - DOMAIN-SUFFIX,local,DIRECT\n  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve\n  - RULE-SET,reject,REJECT\n  - GEOIP,CN,DIRECT\n  - MATCH,节点选择\n",
+   "str": {
+    "yaml_error": "while parsing a flow node\nexpected the node content, but found ':'\n  in \"<unicode string>\", line 29, column 27:\n      example.test: [1.2.3.4, ::1]\n                              ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a flow node\nexpected the node content, but found ':'\n  in \"<unicode string>\", line 29, column 27:\n      example.test: [1.2.3.4, ::1]\n                              ^"
+   }
+  },
+  {
+   "name": "empty",
+   "text": "",
+   "str": {
+    "ok": "null"
+   },
+   "shared": {
+    "ok": "null"
+   }
+  },
+  {
+   "name": "comment-only",
+   "text": "# nothing\n",
+   "str": {
+    "ok": "null"
+   },
+   "shared": {
+    "ok": "null"
+   }
+  },
+  {
+   "name": "doc-start-only",
+   "text": "---\n",
+   "str": {
+    "ok": "null"
+   },
+   "shared": {
+    "ok": "null"
+   }
+  },
+  {
+   "name": "doc-start-end",
+   "text": "--- \n...\n",
+   "str": {
+    "ok": "null"
+   },
+   "shared": {
+    "ok": "null"
+   }
+  },
+  {
+   "name": "explicit-doc",
+   "text": "%YAML 1.1\n---\na: 1\n...\n",
+   "str": {
+    "ok": "{\"a\": 1}"
+   },
+   "shared": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "name": "tag-directive",
+   "text": "%TAG !e! tag:yaml.org,2002:\n---\na: !e!str 12\n",
+   "str": {
+    "ok": "{\"a\": \"12\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"12\"}"
+   }
+  },
+  {
+   "name": "two-docs",
+   "text": "a: 1\n---\nb: 2\n",
+   "str": {
+    "yaml_error": "expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    a: 1\n    ^\nbut found another document\n  in \"<unicode string>\", line 2, column 1:\n    ---\n    ^"
+   },
+   "shared": {
+    "yaml_error": "expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    a: 1\n    ^\nbut found another document\n  in \"<unicode string>\", line 2, column 1:\n    ---\n    ^"
+   }
+  },
+  {
+   "name": "yaml-2",
+   "text": "%YAML 2.0\n---\na: 1\n",
+   "str": {
+    "yaml_error": "found incompatible YAML document (version 1.* is required)\n  in \"<unicode string>\", line 1, column 1:\n    %YAML 2.0\n    ^"
+   },
+   "shared": {
+    "yaml_error": "found incompatible YAML document (version 1.* is required)\n  in \"<unicode string>\", line 1, column 1:\n    %YAML 2.0\n    ^"
+   }
+  },
+  {
+   "name": "bools",
+   "text": "a: [yes, Yes, YES, no, No, NO, true, True, TRUE, false, False, FALSE, on, On, ON, off, Off, OFF, y, n, tRUE]\n",
+   "str": {
+    "ok": "{\"a\": [true, true, true, false, false, false, true, true, true, false, false, false, true, true, true, false, false, false, \"y\", \"n\", \"tRUE\"]}"
+   },
+   "shared": {
+    "ok": "{\"a\": [true, true, true, false, false, false, true, true, true, false, false, false, true, true, true, false, false, false, \"y\", \"n\", \"tRUE\"]}"
+   }
+  },
+  {
+   "name": "nulls",
+   "text": "a: [~, null, Null, NULL, nUll, \"\"]\nb:\nc: !!null x\n",
+   "str": {
+    "ok": "{\"a\": [null, null, null, null, \"nUll\", \"\"], \"b\": null, \"c\": null}"
+   },
+   "shared": {
+    "ok": "{\"a\": [null, null, null, null, \"nUll\", \"\"], \"b\": null, \"c\": null}"
+   }
+  },
+  {
+   "name": "ints",
+   "text": "a: [0, -0, +0, 1_000, 0b1010, -0b11, 0x1F, -0xff, 017, 0_7, 08, 09, 1:30, -1:30:00, 190:20:30, 0o17, 1e3, 12345678901234567890]\n",
+   "str": {
+    "ok": "{\"a\": [0, 0, 0, 1000, 10, -3, 31, -255, 15, 7, \"08\", \"09\", 90, -5400, 685230, \"0o17\", \"1e3\", 12345678901234567890]}"
+   },
+   "shared": {
+    "ok": "{\"a\": [0, 0, 0, 1000, 10, -3, 31, -255, 15, 7, \"08\", \"09\", 90, -5400, 685230, \"0o17\", \"1e3\", 12345678901234567890]}"
+   }
+  },
+  {
+   "name": "bigints",
+   "text": "a: 99999999999999999999999\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "negbig",
+   "text": "a: -9223372036854775808\nb: -9223372036854775809\nc: 18446744073709551615\nd: 18446744073709551616\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "floats",
+   "text": "a: [1.5, -1.5, +1.5, 1., .5, -.5, 1.0e+5, 1.0e5, 1.5E-3, 1_000.5, 190:20:30.15, -0.0, 0.1, 3.14159265358979, 1e5, 1.e+3]\n",
+   "str": {
+    "ok": "{\"a\": [1.5, -1.5, 1.5, 1.0, 0.5, \"-.5\", 100000.0, \"1.0e5\", 0.0015, 1000.5, 685230.15, -0.0, 0.1, 3.14159265358979, \"1e5\", 1000.0]}"
+   },
+   "shared": {
+    "ok": "{\"a\": [1.5, -1.5, 1.5, 1.0, 0.5, \"-.5\", 100000.0, \"1.0e5\", 0.0015, 1000.5, 685230.15, -0.0, 0.1, 3.14159265358979, \"1e5\", 1000.0]}"
+   }
+  },
+  {
+   "name": "inf",
+   "text": "a: .inf\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "nan",
+   "text": "a: .NaN\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "timestamp",
+   "text": "a: 2001-12-14\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "timestamp2",
+   "text": "a: 2001-12-14t21:59:43.10-05:00\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "timestamp-like",
+   "text": "a: 2001-1-1\nb: \"2001-12-14\"\n",
+   "str": {
+    "ok": "{\"a\": \"2001-1-1\", \"b\": \"2001-12-14\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"2001-1-1\", \"b\": \"2001-12-14\"}"
+   }
+  },
+  {
+   "name": "merge",
+   "text": "base: &b {type: select, interval: 300}\ng:\n  <<: *b\n  name: x\n  type: url-test\n",
+   "str": {
+    "ok": "{\"base\": {\"type\": \"select\", \"interval\": 300}, \"g\": {\"type\": \"url-test\", \"interval\": 300, \"name\": \"x\"}}"
+   },
+   "shared": {
+    "ok": "{\"base\": {\"type\": \"select\", \"interval\": 300}, \"g\": {\"type\": \"url-test\", \"interval\": 300, \"name\": \"x\"}}"
+   }
+  },
+  {
+   "name": "merge-list",
+   "text": "a: &a {xx: 1, y: 1}\nb: &b {xx: 2, y: 2, z: 2}\nc: {<<: [*a, *b], w: 0}\n",
+   "str": {
+    "ok": "{\"a\": {\"xx\": 1, \"y\": 1}, \"b\": {\"xx\": 2, \"y\": 2, \"z\": 2}, \"c\": {\"xx\": 2, \"y\": 1, \"z\": 2, \"w\": 0}}"
+   },
+   "shared": {
+    "ok": "{\"a\": {\"xx\": 1, \"y\": 1}, \"b\": {\"xx\": 2, \"y\": 2, \"z\": 2}, \"c\": {\"xx\": 2, \"y\": 1, \"z\": 2, \"w\": 0}}"
+   }
+  },
+  {
+   "name": "merge-shared",
+   "text": "pr: &pr {type: select, proxies: [a, b]}\ng: {name: X, <<: *pr}\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "ok": "{\"pr\": {\"type\": \"select\", \"proxies\": [\"a\", \"b\"]}, \"g\": {\"type\": \"select\", \"proxies\": [\"a\", \"b\"], \"name\": \"X\"}}"
+   }
+  },
+  {
+   "name": "merge-scalar",
+   "text": "a: &a 1\nb: {<<: *a}\n",
+   "str": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 2, column 4:\n    b: {<<: *a}\n       ^\nexpected a mapping or list of mappings for merging, but found scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: &a 1\n       ^"
+   },
+   "shared": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 2, column 4:\n    b: {<<: *a}\n       ^\nexpected a mapping or list of mappings for merging, but found scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: &a 1\n       ^"
+   }
+  },
+  {
+   "name": "merge-bad-list",
+   "text": "a: &a 1\nb: {<<: [*a]}\n",
+   "str": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 2, column 4:\n    b: {<<: [*a]}\n       ^\nexpected a mapping for merging, but found scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: &a 1\n       ^"
+   },
+   "shared": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 2, column 4:\n    b: {<<: [*a]}\n       ^\nexpected a mapping for merging, but found scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: &a 1\n       ^"
+   }
+  },
+  {
+   "name": "merge-value",
+   "text": "a: <<\n",
+   "str": {
+    "yaml_error": "could not determine a constructor for the tag 'tag:yaml.org,2002:merge'\n  in \"<unicode string>\", line 1, column 4:\n    a: <<\n       ^"
+   },
+   "shared": {
+    "yaml_error": "could not determine a constructor for the tag 'tag:yaml.org,2002:merge'\n  in \"<unicode string>\", line 1, column 4:\n    a: <<\n       ^"
+   }
+  },
+  {
+   "name": "value-key",
+   "text": "=: 1\nb: 2\n",
+   "str": {
+    "ok": "{\"=\": 1, \"b\": 2}"
+   },
+   "shared": {
+    "ok": "{\"=\": 1, \"b\": 2}"
+   }
+  },
+  {
+   "name": "value-scalar",
+   "text": "a: =\n",
+   "str": {
+    "yaml_error": "could not determine a constructor for the tag 'tag:yaml.org,2002:value'\n  in \"<unicode string>\", line 1, column 4:\n    a: =\n       ^"
+   },
+   "shared": {
+    "yaml_error": "could not determine a constructor for the tag 'tag:yaml.org,2002:value'\n  in \"<unicode string>\", line 1, column 4:\n    a: =\n       ^"
+   }
+  },
+  {
+   "name": "anchors-scalar",
+   "text": "a: &x hello\nb: *x\nc: &y 3\nd: [*y, *x]\n",
+   "str": {
+    "ok": "{\"a\": \"hello\", \"b\": \"hello\", \"c\": 3, \"d\": [3, \"hello\"]}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"hello\", \"b\": \"hello\", \"c\": 3, \"d\": [3, \"hello\"]}"
+   }
+  },
+  {
+   "name": "alias-shared",
+   "text": "a: &x [1, 2]\nb: *x\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "ok": "{\"a\": [1, 2], \"b\": [1, 2]}"
+   }
+  },
+  {
+   "name": "alias-undefined",
+   "text": "a: *nope\n",
+   "str": {
+    "yaml_error": "found undefined alias 'nope'\n  in \"<unicode string>\", line 1, column 4:\n    a: *nope\n       ^"
+   },
+   "shared": {
+    "yaml_error": "found undefined alias 'nope'\n  in \"<unicode string>\", line 1, column 4:\n    a: *nope\n       ^"
+   }
+  },
+  {
+   "name": "anchor-dup",
+   "text": "a: &x 1\nb: &x 2\n",
+   "str": {
+    "yaml_error": "found duplicate anchor 'x'; first occurrence\n  in \"<unicode string>\", line 1, column 4:\n    a: &x 1\n       ^\nsecond occurrence\n  in \"<unicode string>\", line 2, column 4:\n    b: &x 2\n       ^"
+   },
+   "shared": {
+    "yaml_error": "found duplicate anchor 'x'; first occurrence\n  in \"<unicode string>\", line 1, column 4:\n    a: &x 1\n       ^\nsecond occurrence\n  in \"<unicode string>\", line 2, column 4:\n    b: &x 2\n       ^"
+   }
+  },
+  {
+   "name": "recursive",
+   "text": "a: &x [*x]\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "block-literal",
+   "text": "a: |\n  line1\n   line2\n\n  line3\nb: x\n",
+   "str": {
+    "ok": "{\"a\": \"line1\\n line2\\n\\nline3\\n\", \"b\": \"x\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"line1\\n line2\\n\\nline3\\n\", \"b\": \"x\"}"
+   }
+  },
+  {
+   "name": "block-folded",
+   "text": "a: >\n  one\n  two\n\n  three\n    indented\n  four\nb: x\n",
+   "str": {
+    "ok": "{\"a\": \"one two\\nthree\\n  indented\\nfour\\n\", \"b\": \"x\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"one two\\nthree\\n  indented\\nfour\\n\", \"b\": \"x\"}"
+   }
+  },
+  {
+   "name": "block-chomp",
+   "text": "a: |-\n  x\n\nb: |+\n  y\n\nc: >2\n   z\nd: |1-\n  w\n",
+   "str": {
+    "ok": "{\"a\": \"x\", \"b\": \"y\\n\\n\", \"c\": \" z\\n\", \"d\": \" w\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"x\", \"b\": \"y\\n\\n\", \"c\": \" z\\n\", \"d\": \" w\"}"
+   }
+  },
+  {
+   "name": "block-keep-end",
+   "text": "a: |+\n  y\n\n\n",
+   "str": {
+    "ok": "{\"a\": \"y\\n\\n\\n\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"y\\n\\n\\n\"}"
+   }
+  },
+  {
+   "name": "block-zero",
+   "text": "a: |0\n  x\n",
+   "str": {
+    "yaml_error": "while scanning a block scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: |0\n       ^\nexpected indentation indicator in the range 1-9, but found 0\n  in \"<unicode string>\", line 1, column 5:\n    a: |0\n        ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning a block scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: |0\n       ^\nexpected indentation indicator in the range 1-9, but found 0\n  in \"<unicode string>\", line 1, column 5:\n    a: |0\n        ^"
+   }
+  },
+  {
+   "name": "block-bad-indicator",
+   "text": "a: |x\n  y\n",
+   "str": {
+    "yaml_error": "while scanning a block scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: |x\n       ^\nexpected chomping or indentation indicators, but found 'x'\n  in \"<unicode string>\", line 1, column 5:\n    a: |x\n        ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning a block scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: |x\n       ^\nexpected chomping or indentation indicators, but found 'x'\n  in \"<unicode string>\", line 1, column 5:\n    a: |x\n        ^"
+   }
+  },
+  {
+   "name": "multiline-plain",
+   "text": "a: this is\n  a long\n\n  value\nb: - x\n",
+   "str": {
+    "yaml_error": "sequence entries are not allowed here\n  in \"<unicode string>\", line 5, column 4:\n    b: - x\n       ^"
+   },
+   "shared": {
+    "yaml_error": "sequence entries are not allowed here\n  in \"<unicode string>\", line 5, column 4:\n    b: - x\n       ^"
+   }
+  },
+  {
+   "name": "multiline-quoted",
+   "text": "a: \"one\n  two\\\n  three\"\nb: 'x\n\n  y'\n",
+   "str": {
+    "ok": "{\"a\": \"one twothree\", \"b\": \"x\\ny\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"one twothree\", \"b\": \"x\\ny\"}"
+   }
+  },
+  {
+   "name": "quoted-escapes",
+   "text": "a: \"\\x41\\u4e2d\\U0001F600\\t\\n\\\\\\\"\\/\\0\\a\\e\\N\\_\\L\\P\\ \"\nb: 'it''s'\n",
+   "str": {
+    "ok": "{\"a\": \"A中😀\\t\\n\\\\\\\"/\\u0000\\u0007\\u001b    \", \"b\": \"it's\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"A中😀\\t\\n\\\\\\\"/\\u0000\\u0007\\u001b    \", \"b\": \"it's\"}"
+   }
+  },
+  {
+   "name": "quoted-bad-escape",
+   "text": "a: \"\\q\"\n",
+   "str": {
+    "yaml_error": "while scanning a double-quoted scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: \"\\q\"\n       ^\nfound unknown escape character 'q'\n  in \"<unicode string>\", line 1, column 6:\n    a: \"\\q\"\n         ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning a double-quoted scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: \"\\q\"\n       ^\nfound unknown escape character 'q'\n  in \"<unicode string>\", line 1, column 6:\n    a: \"\\q\"\n         ^"
+   }
+  },
+  {
+   "name": "quoted-bad-hex",
+   "text": "a: \"\\x4\"\n",
+   "str": {
+    "yaml_error": "while scanning a double-quoted scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: \"\\x4\"\n       ^\nexpected escape sequence of 2 hexadecimal numbers, but found '\"'\n  in \"<unicode string>\", line 1, column 7:\n    a: \"\\x4\"\n          ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning a double-quoted scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: \"\\x4\"\n       ^\nexpected escape sequence of 2 hexadecimal numbers, but found '\"'\n  in \"<unicode string>\", line 1, column 7:\n    a: \"\\x4\"\n          ^"
+   }
+  },
+  {
+   "name": "quoted-unclosed",
+   "text": "a: \"abc\n",
+   "str": {
+    "yaml_error": "while scanning a quoted scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: \"abc\n       ^\nfound unexpected end of stream\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning a quoted scalar\n  in \"<unicode string>\", line 1, column 4:\n    a: \"abc\n       ^\nfound unexpected end of stream\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   }
+  },
+  {
+   "name": "flow",
+   "text": "a: {b: [1, 2, {c: d}], e: f, g: }\nh: [a, b, ]\ni: {}\nj: []\nk: [a: b, c]\n",
+   "str": {
+    "ok": "{\"a\": {\"b\": [1, 2, {\"c\": \"d\"}], \"e\": \"f\", \"g\": null}, \"h\": [\"a\", \"b\"], \"i\": {}, \"j\": [], \"k\": [{\"a\": \"b\"}, \"c\"]}"
+   },
+   "shared": {
+    "ok": "{\"a\": {\"b\": [1, 2, {\"c\": \"d\"}], \"e\": \"f\", \"g\": null}, \"h\": [\"a\", \"b\"], \"i\": {}, \"j\": [], \"k\": [{\"a\": \"b\"}, \"c\"]}"
+   }
+  },
+  {
+   "name": "flow-qmark",
+   "text": "{path: /ws?ed=2048}\n",
+   "str": {
+    "yaml_error": "while parsing a flow mapping\n  in \"<unicode string>\", line 1, column 1:\n    {path: /ws?ed=2048}\n    ^\nexpected ',' or '}', but got '?'\n  in \"<unicode string>\", line 1, column 11:\n    {path: /ws?ed=2048}\n              ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a flow mapping\n  in \"<unicode string>\", line 1, column 1:\n    {path: /ws?ed=2048}\n    ^\nexpected ',' or '}', but got '?'\n  in \"<unicode string>\", line 1, column 11:\n    {path: /ws?ed=2048}\n              ^"
+   }
+  },
+  {
+   "name": "flow-colon",
+   "text": "{a: b:c, d: e}\n",
+   "str": {
+    "ok": "{\"a\": \"b:c\", \"d\": \"e\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"b:c\", \"d\": \"e\"}"
+   }
+  },
+  {
+   "name": "flow-seq-colon",
+   "text": "[a:b, \"c\":d]\n",
+   "str": {
+    "ok": "[\"a:b\", {\"c\": \"d\"}]"
+   },
+   "shared": {
+    "ok": "[\"a:b\", {\"c\": \"d\"}]"
+   }
+  },
+  {
+   "name": "flow-multiline",
+   "text": "a: [one,\n  two,\n  three]\nb: {x: 1,\n  y: 2}\n",
+   "str": {
+    "ok": "{\"a\": [\"one\", \"two\", \"three\"], \"b\": {\"x\": 1, \"y\": 2}}"
+   },
+   "shared": {
+    "ok": "{\"a\": [\"one\", \"two\", \"three\"], \"b\": {\"x\": 1, \"y\": 2}}"
+   }
+  },
+  {
+   "name": "flow-unclosed",
+   "text": "a: [1, 2\n",
+   "str": {
+    "yaml_error": "while parsing a flow sequence\n  in \"<unicode string>\", line 1, column 4:\n    a: [1, 2\n       ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a flow sequence\n  in \"<unicode string>\", line 1, column 4:\n    a: [1, 2\n       ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   }
+  },
+  {
+   "name": "explicit-key",
+   "text": "? a\n: 1\n? [b, c]\n: 2\n",
+   "str": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 1, column 1:\n    ? a\n    ^\nfound unhashable key\n  in \"<unicode string>\", line 3, column 3:\n    ? [b, c]\n      ^"
+   },
+   "shared": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 1, column 1:\n    ? a\n    ^\nfound unhashable key\n  in \"<unicode string>\", line 3, column 3:\n    ? [b, c]\n      ^"
+   }
+  },
+  {
+   "name": "complex-key-map",
+   "text": "? {a: 1}\n: x\n",
+   "str": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 1, column 1:\n    ? {a: 1}\n    ^\nfound unhashable key\n  in \"<unicode string>\", line 1, column 3:\n    ? {a: 1}\n      ^"
+   },
+   "shared": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 1, column 1:\n    ? {a: 1}\n    ^\nfound unhashable key\n  in \"<unicode string>\", line 1, column 3:\n    ? {a: 1}\n      ^"
+   }
+  },
+  {
+   "name": "int-key",
+   "text": "1: a\n2: b\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "bool-key",
+   "text": "on: push\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "null-key",
+   "text": "~: x\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "empty-key",
+   "text": ": x\n",
+   "str": {
+    "yaml_error": "while parsing a block mapping\nexpected <block end>, but found ':'\n  in \"<unicode string>\", line 1, column 1:\n    : x\n    ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a block mapping\nexpected <block end>, but found ':'\n  in \"<unicode string>\", line 1, column 1:\n    : x\n    ^"
+   }
+  },
+  {
+   "name": "dup-keys",
+   "text": "a: 1\nb: 2\na: 3\n",
+   "str": {
+    "ok": "{\"a\": 3, \"b\": 2}"
+   },
+   "shared": {
+    "ok": "{\"a\": 3, \"b\": 2}"
+   }
+  },
+  {
+   "name": "tags",
+   "text": "a: !!str 12\nb: !!int \"0x1f\"\nc: !!float 1\nd: !!bool yes\ne: !!null \"\"\nf: ! 12\ng: ! \"12\"\nh: !!str\ni: !<tag:yaml.org,2002:str> 5\n",
+   "str": {
+    "ok": "{\"a\": \"12\", \"b\": 31, \"c\": 1.0, \"d\": true, \"e\": null, \"f\": 12, \"g\": 12, \"h\": \"\", \"i\": \"5\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"12\", \"b\": 31, \"c\": 1.0, \"d\": true, \"e\": null, \"f\": 12, \"g\": 12, \"h\": \"\", \"i\": \"5\"}"
+   }
+  },
+  {
+   "name": "tag-seq-map",
+   "text": "a: !!seq [1]\nb: !!map {x: 1}\n",
+   "str": {
+    "ok": "{\"a\": [1], \"b\": {\"x\": 1}}"
+   },
+   "shared": {
+    "ok": "{\"a\": [1], \"b\": {\"x\": 1}}"
+   }
+  },
+  {
+   "name": "tag-mismatch",
+   "text": "a: !!map [1]\n",
+   "str": {
+    "yaml_error": "expected a mapping node, but found sequence\n  in \"<unicode string>\", line 1, column 4:\n    a: !!map [1]\n       ^"
+   },
+   "shared": {
+    "yaml_error": "expected a mapping node, but found sequence\n  in \"<unicode string>\", line 1, column 4:\n    a: !!map [1]\n       ^"
+   }
+  },
+  {
+   "name": "tag-str-on-map",
+   "text": "a: !!str {x: 1}\n",
+   "str": {
+    "yaml_error": "expected a scalar node, but found mapping\n  in \"<unicode string>\", line 1, column 4:\n    a: !!str {x: 1}\n       ^"
+   },
+   "shared": {
+    "yaml_error": "expected a scalar node, but found mapping\n  in \"<unicode string>\", line 1, column 4:\n    a: !!str {x: 1}\n       ^"
+   }
+  },
+  {
+   "name": "tag-unknown",
+   "text": "a: !custom x\n",
+   "str": {
+    "yaml_error": "could not determine a constructor for the tag '!custom'\n  in \"<unicode string>\", line 1, column 4:\n    a: !custom x\n       ^"
+   },
+   "shared": {
+    "yaml_error": "could not determine a constructor for the tag '!custom'\n  in \"<unicode string>\", line 1, column 4:\n    a: !custom x\n       ^"
+   }
+  },
+  {
+   "name": "tag-python",
+   "text": "a: !!python/tuple [1, 2]\n",
+   "str": {
+    "yaml_error": "could not determine a constructor for the tag 'tag:yaml.org,2002:python/tuple'\n  in \"<unicode string>\", line 1, column 4:\n    a: !!python/tuple [1, 2]\n       ^"
+   },
+   "shared": {
+    "yaml_error": "could not determine a constructor for the tag 'tag:yaml.org,2002:python/tuple'\n  in \"<unicode string>\", line 1, column 4:\n    a: !!python/tuple [1, 2]\n       ^"
+   }
+  },
+  {
+   "name": "tag-undefined-handle",
+   "text": "a: !x!y z\n",
+   "str": {
+    "yaml_error": "while parsing a node\nfound undefined tag handle '!x!'\n  in \"<unicode string>\", line 1, column 4:\n    a: !x!y z\n       ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a node\nfound undefined tag handle '!x!'\n  in \"<unicode string>\", line 1, column 4:\n    a: !x!y z\n       ^"
+   }
+  },
+  {
+   "name": "tag-binary",
+   "text": "a: !!binary aGVsbG8=\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "tag-set",
+   "text": "a: !!set {x, y}\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "tag-omap",
+   "text": "a: !!omap [x: 1, y: 2]\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "tag-bad-int",
+   "text": "a: !!int abc\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "tag-bad-bool",
+   "text": "a: !!bool maybe\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "tabs-value",
+   "text": "a:\tb\n",
+   "str": {
+    "yaml_error": "while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"<unicode string>\", line 1, column 3:\n    a:\tb\n      ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"<unicode string>\", line 1, column 3:\n    a:\tb\n      ^"
+   }
+  },
+  {
+   "name": "tabs-trailing",
+   "text": "a: b\t\n",
+   "str": {
+    "yaml_error": "while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"<unicode string>\", line 1, column 5:\n    a: b\t\n        ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"<unicode string>\", line 1, column 5:\n    a: b\t\n        ^"
+   }
+  },
+  {
+   "name": "tabs-indent",
+   "text": "a:\n\tb: 1\n",
+   "str": {
+    "yaml_error": "while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"<unicode string>\", line 2, column 1:\n    \tb: 1\n    ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"<unicode string>\", line 2, column 1:\n    \tb: 1\n    ^"
+   }
+  },
+  {
+   "name": "tabs-in-quoted",
+   "text": "a: \"x\ty\"\n",
+   "str": {
+    "ok": "{\"a\": \"x\\ty\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"x\\ty\"}"
+   }
+  },
+  {
+   "name": "crlf",
+   "text": "a: 1\r\nb: |\r\n  x\r\n  y\r\nc: \"p\r\n  q\"\r\n",
+   "str": {
+    "ok": "{\"a\": 1, \"b\": \"x\\ny\\n\", \"c\": \"p q\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": 1, \"b\": \"x\\ny\\n\", \"c\": \"p q\"}"
+   }
+  },
+  {
+   "name": "cr-only",
+   "text": "a: 1\rb: 2\r",
+   "str": {
+    "ok": "{\"a\": 1, \"b\": 2}"
+   },
+   "shared": {
+    "ok": "{\"a\": 1, \"b\": 2}"
+   }
+  },
+  {
+   "name": "bom",
+   "text": "﻿a: 1\n",
+   "str": {
+    "ok": "{\"a\": 1}"
+   },
+   "shared": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "name": "bom-middle",
+   "text": "a: \"﻿\"\nb: 1\n",
+   "str": {
+    "ok": "{\"a\": \"﻿\", \"b\": 1}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"﻿\", \"b\": 1}"
+   }
+  },
+  {
+   "name": "nel",
+   "text": "a: xb: y\n",
+   "str": {
+    "ok": "{\"a\": \"x\", \"b\": \"y\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"x\", \"b\": \"y\"}"
+   }
+  },
+  {
+   "name": "ls",
+   "text": "a: \"x y\"\n",
+   "str": {
+    "ok": "{\"a\": \"x y\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"x y\"}"
+   }
+  },
+  {
+   "name": "nonprintable",
+   "text": "a: \u0001\n",
+   "str": {
+    "yaml_error": "unacceptable character #x0001: special characters are not allowed\n  in \"<unicode string>\", position 3"
+   },
+   "shared": {
+    "yaml_error": "unacceptable character #x0001: special characters are not allowed\n  in \"<unicode string>\", position 3"
+   }
+  },
+  {
+   "name": "nonprintable-quoted",
+   "text": "a: \"\"\n",
+   "str": {
+    "yaml_error": "unacceptable character #x007f: special characters are not allowed\n  in \"<unicode string>\", position 4"
+   },
+   "shared": {
+    "yaml_error": "unacceptable character #x007f: special characters are not allowed\n  in \"<unicode string>\", position 4"
+   }
+  },
+  {
+   "name": "indent-error",
+   "text": "a: 1\n b: 2\n",
+   "str": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 2, column 3:\n     b: 2\n      ^"
+   },
+   "shared": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 2, column 3:\n     b: 2\n      ^"
+   }
+  },
+  {
+   "name": "indent-error2",
+   "text": "a:\n  b: 1\n c: 2\n",
+   "str": {
+    "yaml_error": "while parsing a block mapping\n  in \"<unicode string>\", line 1, column 1:\n    a:\n    ^\nexpected <block end>, but found '<block mapping start>'\n  in \"<unicode string>\", line 3, column 2:\n     c: 2\n     ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a block mapping\n  in \"<unicode string>\", line 1, column 1:\n    a:\n    ^\nexpected <block end>, but found '<block mapping start>'\n  in \"<unicode string>\", line 3, column 2:\n     c: 2\n     ^"
+   }
+  },
+  {
+   "name": "seq-in-map-same-indent",
+   "text": "a:\n- 1\n- 2\nb: x\n",
+   "str": {
+    "ok": "{\"a\": [1, 2], \"b\": \"x\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": [1, 2], \"b\": \"x\"}"
+   }
+  },
+  {
+   "name": "seq-compact",
+   "text": "- a: 1\n  b: 2\n- - x\n  - y\n-\n- ~\n",
+   "str": {
+    "ok": "[{\"a\": 1, \"b\": 2}, [\"x\", \"y\"], null, null]"
+   },
+   "shared": {
+    "ok": "[{\"a\": 1, \"b\": 2}, [\"x\", \"y\"], null, null]"
+   }
+  },
+  {
+   "name": "top-seq",
+   "text": "- 1\n- two\n",
+   "str": {
+    "ok": "[1, \"two\"]"
+   },
+   "shared": {
+    "ok": "[1, \"two\"]"
+   }
+  },
+  {
+   "name": "top-scalar",
+   "text": "just text\n",
+   "str": {
+    "ok": "\"just text\""
+   },
+   "shared": {
+    "ok": "\"just text\""
+   }
+  },
+  {
+   "name": "top-scalar-multi",
+   "text": "just\ntext\n",
+   "str": {
+    "ok": "\"just text\""
+   },
+   "shared": {
+    "ok": "\"just text\""
+   }
+  },
+  {
+   "name": "colon-in-plain",
+   "text": "url: http://a.b:80/x # note\nt: a:b\nu: a : b\n",
+   "str": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 3, column 6:\n    u: a : b\n         ^"
+   },
+   "shared": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 3, column 6:\n    u: a : b\n         ^"
+   }
+  },
+  {
+   "name": "mapping-values-not-allowed",
+   "text": "a: b: c\n",
+   "str": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 1, column 5:\n    a: b: c\n        ^"
+   },
+   "shared": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 1, column 5:\n    a: b: c\n        ^"
+   }
+  },
+  {
+   "name": "seq-not-allowed",
+   "text": "a: - b\nc: d\n- e\n",
+   "str": {
+    "yaml_error": "sequence entries are not allowed here\n  in \"<unicode string>\", line 1, column 4:\n    a: - b\n       ^"
+   },
+   "shared": {
+    "yaml_error": "sequence entries are not allowed here\n  in \"<unicode string>\", line 1, column 4:\n    a: - b\n       ^"
+   }
+  },
+  {
+   "name": "could-not-find",
+   "text": "a\nb: 1\n",
+   "str": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 2, column 2:\n    b: 1\n     ^"
+   },
+   "shared": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 2, column 2:\n    b: 1\n     ^"
+   }
+  },
+  {
+   "name": "long-line-error",
+   "text": "key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx : yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nzz: [\n",
+   "str": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 1, column 107:\n     ... xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx : yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ... \n                                         ^"
+   },
+   "shared": {
+    "yaml_error": "mapping values are not allowed here\n  in \"<unicode string>\", line 1, column 107:\n     ... xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx : yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy ... \n                                         ^"
+   }
+  },
+  {
+   "name": "long-line-error2",
+   "text": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: {a: b, cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n",
+   "str": {
+    "yaml_error": "while parsing a flow mapping\n  in \"<unicode string>\", line 1, column 53:\n     ... kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: {a: b, ccccccccccccccccccccccccc ... \n                                         ^\nexpected ',' or '}', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a flow mapping\n  in \"<unicode string>\", line 1, column 53:\n     ... kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: {a: b, ccccccccccccccccccccccccc ... \n                                         ^\nexpected ',' or '}', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   }
+  },
+  {
+   "name": "unicode",
+   "text": "名称: 中文值\n\"引号键\": '单引号'\nemoji: 😀\n",
+   "str": {
+    "ok": "{\"名称\": \"中文值\", \"引号键\": \"单引号\", \"emoji\": \"😀\"}"
+   },
+   "shared": {
+    "ok": "{\"名称\": \"中文值\", \"引号键\": \"单引号\", \"emoji\": \"😀\"}"
+   }
+  },
+  {
+   "name": "unicode-error",
+   "text": "名称: [中文, 值\n",
+   "str": {
+    "yaml_error": "while parsing a flow sequence\n  in \"<unicode string>\", line 1, column 5:\n    名称: [中文, 值\n        ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a flow sequence\n  in \"<unicode string>\", line 1, column 5:\n    名称: [中文, 值\n        ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   }
+  },
+  {
+   "name": "comments",
+   "text": "a: 1 # c\n# full\nb: [1, # c\n  2]\nc: \"x\" # c\n",
+   "str": {
+    "ok": "{\"a\": 1, \"b\": [1, 2], \"c\": \"x\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": 1, \"b\": [1, 2], \"c\": \"x\"}"
+   }
+  },
+  {
+   "name": "special-plain",
+   "text": "a: -x\nb: ?y\nc: :z\nd: x#y\ne: x #y\nf: \"#\"\ng: @x\n",
+   "str": {
+    "yaml_error": "while scanning for the next token\nfound character '@' that cannot start any token\n  in \"<unicode string>\", line 7, column 4:\n    g: @x\n       ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning for the next token\nfound character '@' that cannot start any token\n  in \"<unicode string>\", line 7, column 4:\n    g: @x\n       ^"
+   }
+  },
+  {
+   "name": "backtick",
+   "text": "a: `x`\n",
+   "str": {
+    "yaml_error": "while scanning for the next token\nfound character '`' that cannot start any token\n  in \"<unicode string>\", line 1, column 4:\n    a: `x`\n       ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning for the next token\nfound character '`' that cannot start any token\n  in \"<unicode string>\", line 1, column 4:\n    a: `x`\n       ^"
+   }
+  },
+  {
+   "name": "percent-plain",
+   "text": "a: 50%\n",
+   "str": {
+    "ok": "{\"a\": \"50%\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"50%\"}"
+   }
+  },
+  {
+   "name": "dash-dash",
+   "text": "--- a\n",
+   "str": {
+    "ok": "\"a\""
+   },
+   "shared": {
+    "ok": "\"a\""
+   }
+  },
+  {
+   "name": "doc-end-in-plain",
+   "text": "a: b\n...\n",
+   "str": {
+    "ok": "{\"a\": \"b\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"b\"}"
+   }
+  },
+  {
+   "name": "directive-after",
+   "text": "a: 1\n%YAML 1.1\n",
+   "str": {
+    "yaml_error": "expected '<document start>', but found '<stream end>'\n  in \"<unicode string>\", line 3, column 1:\n    \n    ^"
+   },
+   "shared": {
+    "yaml_error": "expected '<document start>', but found '<stream end>'\n  in \"<unicode string>\", line 3, column 1:\n    \n    ^"
+   }
+  },
+  {
+   "name": "duplicate-directive",
+   "text": "%YAML 1.1\n%YAML 1.1\n---\na\n",
+   "str": {
+    "yaml_error": "found duplicate YAML directive\n  in \"<unicode string>\", line 2, column 1:\n    %YAML 1.1\n    ^"
+   },
+   "shared": {
+    "yaml_error": "found duplicate YAML directive\n  in \"<unicode string>\", line 2, column 1:\n    %YAML 1.1\n    ^"
+   }
+  },
+  {
+   "name": "quoted-keys",
+   "text": "\"a b\": 1\n'c': 2\n\"\": 3\n",
+   "str": {
+    "ok": "{\"a b\": 1, \"c\": 2, \"\": 3}"
+   },
+   "shared": {
+    "ok": "{\"a b\": 1, \"c\": 2, \"\": 3}"
+   }
+  },
+  {
+   "name": "empty-values",
+   "text": "a:\nb: \nc: []\nd: {}\ne: \"\"\n",
+   "str": {
+    "ok": "{\"a\": null, \"b\": null, \"c\": [], \"d\": {}, \"e\": \"\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": null, \"b\": null, \"c\": [], \"d\": {}, \"e\": \"\"}"
+   }
+  },
+  {
+   "name": "anchor-on-empty",
+   "text": "a: &x\nb: *x\n",
+   "str": {
+    "ok": "{\"a\": null, \"b\": null}"
+   },
+   "shared": {
+    "ok": "{\"a\": null, \"b\": null}"
+   }
+  },
+  {
+   "name": "anchor-then-tag",
+   "text": "a: &x !!str 1\nb: !!int &y \"2\"\nc: [*x, *y]\n",
+   "str": {
+    "ok": "{\"a\": \"1\", \"b\": 2, \"c\": [\"1\", 2]}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"1\", \"b\": 2, \"c\": [\"1\", 2]}"
+   }
+  },
+  {
+   "name": "big-indent",
+   "text": "a:\n        b:\n                c: 1\n",
+   "str": {
+    "ok": "{\"a\": {\"b\": {\"c\": 1}}}"
+   },
+   "shared": {
+    "ok": "{\"a\": {\"b\": {\"c\": 1}}}"
+   }
+  },
+  {
+   "name": "payload",
+   "text": "payload:\n  - DOMAIN-SUFFIX,example.com\n  - DOMAIN,a.example.com\n  - IP-CIDR,10.0.0.0/8\n",
+   "str": {
+    "ok": "{\"payload\": [\"DOMAIN-SUFFIX,example.com\", \"DOMAIN,a.example.com\", \"IP-CIDR,10.0.0.0/8\"]}"
+   },
+   "shared": {
+    "ok": "{\"payload\": [\"DOMAIN-SUFFIX,example.com\", \"DOMAIN,a.example.com\", \"IP-CIDR,10.0.0.0/8\"]}"
+   }
+  },
+  {
+   "name": "payload-bad",
+   "text": "payload:\n  - DOMAIN-SUFFIX,example.com\n  - [x]\n",
+   "str": {
+    "ok": "{\"payload\": [\"DOMAIN-SUFFIX,example.com\", [\"x\"]]}"
+   },
+   "shared": {
+    "ok": "{\"payload\": [\"DOMAIN-SUFFIX,example.com\", [\"x\"]]}"
+   }
+  },
+  {
+   "name": "float-keys",
+   "text": "1.5: a\n",
+   "str": {
+    "unsupported": null
+   },
+   "shared": {
+    "unsupported": null
+   }
+  },
+  {
+   "name": "sexagesimal-float",
+   "text": "a: 1:20.5\nb: -1:00:00.0\n",
+   "str": {
+    "ok": "{\"a\": 80.5, \"b\": -3600.0}"
+   },
+   "shared": {
+    "ok": "{\"a\": 80.5, \"b\": -3600.0}"
+   }
+  },
+  {
+   "name": "plain-with-trailing-spaces",
+   "text": "a: b   \nc: d\n",
+   "str": {
+    "ok": "{\"a\": \"b\", \"c\": \"d\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"b\", \"c\": \"d\"}"
+   }
+  },
+  {
+   "name": "unclosed-flow-map",
+   "text": "{a: 1\n",
+   "str": {
+    "yaml_error": "while parsing a flow mapping\n  in \"<unicode string>\", line 1, column 1:\n    {a: 1\n    ^\nexpected ',' or '}', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a flow mapping\n  in \"<unicode string>\", line 1, column 1:\n    {a: 1\n    ^\nexpected ',' or '}', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 1:\n    \n    ^"
+   }
+  },
+  {
+   "name": "stray-close",
+   "text": "a: 1]\n",
+   "str": {
+    "ok": "{\"a\": \"1]\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"1]\"}"
+   }
+  },
+  {
+   "name": "stray-close2",
+   "text": "]\n",
+   "str": {
+    "yaml_error": "while parsing a block node\nexpected the node content, but found ']'\n  in \"<unicode string>\", line 1, column 1:\n    ]\n    ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a block node\nexpected the node content, but found ']'\n  in \"<unicode string>\", line 1, column 1:\n    ]\n    ^"
+   }
+  },
+  {
+   "name": "only-dash",
+   "text": "-\n",
+   "str": {
+    "ok": "[null]"
+   },
+   "shared": {
+    "ok": "[null]"
+   }
+  },
+  {
+   "name": "question-plain",
+   "text": "?x: 1\n",
+   "str": {
+    "ok": "{\"?x\": 1}"
+   },
+   "shared": {
+    "ok": "{\"?x\": 1}"
+   }
+  },
+  {
+   "name": "alias-key",
+   "text": "a: &k x\n*k : 1\n",
+   "str": {
+    "ok": "{\"a\": \"x\", \"x\": 1}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"x\", \"x\": 1}"
+   }
+  },
+  {
+   "name": "alias-as-map-key",
+   "text": "a: &k [1]\n? *k\n: 2\n",
+   "str": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 1, column 1:\n    a: &k [1]\n    ^\nfound unhashable key\n  in \"<unicode string>\", line 1, column 4:\n    a: &k [1]\n       ^"
+   },
+   "shared": {
+    "yaml_error": "while constructing a mapping\n  in \"<unicode string>\", line 1, column 1:\n    a: &k [1]\n    ^\nfound unhashable key\n  in \"<unicode string>\", line 1, column 4:\n    a: &k [1]\n       ^"
+   }
+  },
+  {
+   "name": "weird-anchor-char",
+   "text": "a: &x. 1\n",
+   "str": {
+    "yaml_error": "while scanning an anchor\n  in \"<unicode string>\", line 1, column 4:\n    a: &x. 1\n       ^\nexpected alphabetic or numeric character, but found '.'\n  in \"<unicode string>\", line 1, column 6:\n    a: &x. 1\n         ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning an anchor\n  in \"<unicode string>\", line 1, column 4:\n    a: &x. 1\n       ^\nexpected alphabetic or numeric character, but found '.'\n  in \"<unicode string>\", line 1, column 6:\n    a: &x. 1\n         ^"
+   }
+  },
+  {
+   "name": "block-in-flow",
+   "text": "a: [|\n  x]\n",
+   "str": {
+    "yaml_error": "while scanning for the next token\nfound character '|' that cannot start any token\n  in \"<unicode string>\", line 1, column 5:\n    a: [|\n        ^"
+   },
+   "shared": {
+    "yaml_error": "while scanning for the next token\nfound character '|' that cannot start any token\n  in \"<unicode string>\", line 1, column 5:\n    a: [|\n        ^"
+   }
+  },
+  {
+   "name": "folded-more-indented",
+   "text": "a: >\n  a\n   b\n  c\n\n  d\n",
+   "str": {
+    "ok": "{\"a\": \"a\\n b\\nc\\nd\\n\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"a\\n b\\nc\\nd\\n\"}"
+   }
+  },
+  {
+   "name": "literal-leading-blank",
+   "text": "a: |\n\n\n  x\n",
+   "str": {
+    "ok": "{\"a\": \"\\n\\nx\\n\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"\\n\\nx\\n\"}"
+   }
+  },
+  {
+   "name": "literal-indent-error",
+   "text": "a: |\n    x\n  y\n",
+   "str": {
+    "yaml_error": "while parsing a block mapping\n  in \"<unicode string>\", line 1, column 1:\n    a: |\n    ^\nexpected <block end>, but found '<scalar>'\n  in \"<unicode string>\", line 3, column 3:\n      y\n      ^"
+   },
+   "shared": {
+    "yaml_error": "while parsing a block mapping\n  in \"<unicode string>\", line 1, column 1:\n    a: |\n    ^\nexpected <block end>, but found '<scalar>'\n  in \"<unicode string>\", line 3, column 3:\n      y\n      ^"
+   }
+  },
+  {
+   "name": "ip-like",
+   "text": "a: 1.2.3.4\nb: 1.2\nc: 10.0\nd: 127.0.0.1:8080\n",
+   "str": {
+    "ok": "{\"a\": \"1.2.3.4\", \"b\": 1.2, \"c\": 10.0, \"d\": \"127.0.0.1:8080\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"1.2.3.4\", \"b\": 1.2, \"c\": 10.0, \"d\": \"127.0.0.1:8080\"}"
+   }
+  },
+  {
+   "name": "port-like",
+   "text": "a: 0777\nb: 0x\nc: 0b\n",
+   "str": {
+    "ok": "{\"a\": 511, \"b\": \"0x\", \"c\": \"0b\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": 511, \"b\": \"0x\", \"c\": \"0b\"}"
+   }
+  },
+  {
+   "name": "dashes",
+   "text": "a: ---\nb: ...\n",
+   "str": {
+    "ok": "{\"a\": \"---\", \"b\": \"...\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": \"---\", \"b\": \"...\"}"
+   }
+  },
+  {
+   "name": "version-like",
+   "text": "a: 1.10\nb: 1.10.0\n",
+   "str": {
+    "ok": "{\"a\": 1.1, \"b\": \"1.10.0\"}"
+   },
+   "shared": {
+    "ok": "{\"a\": 1.1, \"b\": \"1.10.0\"}"
+   }
+  },
+  {
+   "name": "ws-only",
+   "text": "   \n\n  \n",
+   "str": {
+    "ok": "null"
+   },
+   "shared": {
+    "ok": "null"
+   }
+  },
+  {
+   "name": "trailing-doc",
+   "text": "a: 1\n---\n",
+   "str": {
+    "yaml_error": "expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    a: 1\n    ^\nbut found another document\n  in \"<unicode string>\", line 2, column 1:\n    ---\n    ^"
+   },
+   "shared": {
+    "yaml_error": "expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    a: 1\n    ^\nbut found another document\n  in \"<unicode string>\", line 2, column 1:\n    ---\n    ^"
+   }
+  }
+ ],
+ "bytes_cases": [
+  {
+   "name": "utf8",
+   "data": {
+    "b64": "IyBDbGFzaCDphY3nva4KbWl4ZWQtcG9ydDogNzg5NwphbGxvdy1sYW46IGZhbHNlCm1vZGU6IHJ1bGUKbG9nLWxldmVsOiBpbmZvCmlwdjY6IHRydWUKZXh0ZXJuYWwtY29udHJvbGxlcjogMTI3LjAuMC4xOjkwOTcKc2VjcmV0OiAnJwp1bmlmaWVkLWRlbGF5OiB0cnVlCnRjcC1jb25jdXJyZW50OiB5ZXMKZ2VvZGF0YS1tb2RlOiBvbgpkbnM6CiAgZW5hYmxlOiB0cnVlCiAgbGlzdGVuOiAwLjAuMC4wOjEwNTMKICBlbmhhbmNlZC1tb2RlOiBmYWtlLWlwCiAgZmFrZS1pcC1yYW5nZTogMTk4LjE4LjAuMS8xNgogIGZha2UtaXAtZmlsdGVyOgogICAgLSAnKi5sYW4nCiAgICAtICsubG9jYWwKICAgIC0gbG9jYWxob3N0LnB0bG9naW4yLnFxLmNvbQogIG5hbWVzZXJ2ZXI6CiAgICAtIGh0dHBzOi8vZG9oLnB1Yi9kbnMtcXVlcnkKICAgIC0gdGxzOi8vMjIzLjUuNS41Ojg1MwogIG5hbWVzZXJ2ZXItcG9saWN5OgogICAgJ2dlb3NpdGU6Y24nOiBbMjIzLjUuNS41LCAxMTkuMjkuMjkuMjldCiAgICAiKy5jb3JwLmV4YW1wbGUiOiAxMC4wLjAuNTMjdGFpbHNjYWxlMApob3N0czoKICAncm91dGVyLmxhbic6IDE5Mi4xNjguMS4xCiAgZXhhbXBsZS50ZXN0OiBbMS4yLjMuNCwgOjoxXQpwcm94aWVzOgogIC0ge25hbWU6ICLpppnmuK8gMDEgfCAxeCIsIHR5cGU6IHNzLCBzZXJ2ZXI6IGhrMS5leGFtcGxlLmNvbSwgcG9ydDogNDQzLCBjaXBoZXI6IGFlcy0yNTYtZ2NtLCBwYXNzd29yZDogInBAc3M6dyNyZCIsIHVkcDogdHJ1ZX0KICAtIG5hbWU6IOaXpeacrCAwMgogICAgdHlwZTogdm1lc3MKICAgIHNlcnZlcjoganAuZXhhbXBsZS5jb20KICAgIHBvcnQ6IDg0NDMKICAgIHV1aWQ6IDJmNWMxYjhlLTExMTEtMjIyMi0zMzMzLTQ0NDQ1NTU1NjY2NgogICAgYWx0ZXJJZDogMAogICAgY2lwaGVyOiBhdXRvCiAgICB0bHM6IHRydWUKICAgIHNraXAtY2VydC12ZXJpZnk6IGZhbHNlCiAgICBuZXR3b3JrOiB3cwogICAgd3Mtb3B0czoKICAgICAgcGF0aDogIi93cz9lZD0yMDQ4IgogICAgICBoZWFkZXJzOgogICAgICAgIEhvc3Q6IGNkbi5leGFtcGxlLmNvbQogIC0gbmFtZTogdHJvamFuLXgKICAgIHR5cGU6IHRyb2phbgogICAgc2VydmVyOiAxLjIuMy40CiAgICBwb3J0OiA0NDMKICAgIHBhc3N3b3JkOiAwMTIzNDUKICAgIHNuaTogYS5leGFtcGxlCiAgICBhbHBuOiBbaDIsIGh0dHAvMS4xXQogIC0gbmFtZTogaHkyCiAgICB0eXBlOiBoeXN0ZXJpYTIKICAgIHNlcnZlcjogJ1syMDAxOmRiODo6MV0nCiAgICBwb3J0OiAweDFCQgogICAgdXA6IDUwIE1icHMKICAgIGRvd246ICIxMDAiCiAgICBvYmZzLXBhc3N3b3JkOiB+CnByb3h5LWdyb3VwczoKICAtIG5hbWU6IOiKgueCuemAieaLqQogICAgdHlwZTogc2VsZWN0CiAgICBwcm94aWVzOiBb6Ieq5Yqo6YCJ5oupLCDpppnmuK8gMDEgfCAxeCwg5pel5pysIDAyLCBESVJFQ1RdCiAgLSBuYW1lOiDoh6rliqjpgInmi6kKICAgIHR5cGU6IHVybC10ZXN0CiAgICB1cmw6IGh0dHA6Ly93d3cuZ3N0YXRpYy5jb20vZ2VuZXJhdGVfMjA0CiAgICBpbnRlcnZhbDogMzAwCiAgICB0b2xlcmFuY2U6IDUwCiAgICBsYXp5OiBvZmYKICAgIHByb3hpZXM6CiAgICAtIOmmmea4ryAwMSB8IDF4CiAgICAtIOaXpeacrCAwMgpydWxlLXByb3ZpZGVyczoKICByZWplY3Q6CiAgICB0eXBlOiBodHRwCiAgICBiZWhhdmlvcjogZG9tYWluCiAgICB1cmw6ICJodHRwczovL2Nkbi5qc2RlbGl2ci5uZXQvZ2gveC95QHJlbGVhc2UvcmVqZWN0LnR4dCIKICAgIHBhdGg6IC4vcnVsZXNldC9yZWplY3QueWFtbAogICAgaW50ZXJ2YWw6IDg2NDAwCnJ1bGVzOgogIC0gRE9NQUlOLVNVRkZJWCxsb2NhbCxESVJFQ1QKICAtIElQLUNJRFIsMTI3LjAuMC4wLzgsRElSRUNULG5vLXJlc29sdmUKICAtIFJVTEUtU0VULHJlamVjdCxSRUpFQ1QKICAtIEdFT0lQLENOLERJUkVDVAogIC0gTUFUQ0gs6IqC54K56YCJ5oupCg=="
+   },
+   "expected": {
+    "yaml_error": "while parsing a flow node\nexpected the node content, but found ':'\n  in \"<byte string>\", line 29, column 27:\n      example.test: [1.2.3.4, ::1]\n                              ^"
+   }
+  },
+  {
+   "name": "utf8-bom",
+   "data": {
+    "b64": "77u/YTogMQo="
+   },
+   "expected": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "name": "utf16le",
+   "data": {
+    "b64": "//5hADoAIAAtTodlCgA="
+   },
+   "expected": {
+    "ok": "{\"a\": \"中文\"}"
+   }
+  },
+  {
+   "name": "utf16be",
+   "data": {
+    "b64": "/v8AYQA6ACAAMQAK"
+   },
+   "expected": {
+    "ok": "{\"a\": 1}"
+   }
+  },
+  {
+   "name": "utf16le-odd",
+   "data": {
+    "b64": "//5hADoAIAAxAAoAeA=="
+   },
+   "expected": {
+    "yaml_error": "unacceptable character #x0078: truncated data\n  in \"<byte string>\", position 12"
+   }
+  },
+  {
+   "name": "bad-start",
+   "data": {
+    "b64": "YTog/wo="
+   },
+   "expected": {
+    "yaml_error": "unacceptable character #x00ff: invalid start byte\n  in \"<byte string>\", position 3"
+   }
+  },
+  {
+   "name": "bad-cont",
+   "data": {
+    "b64": "YTog5Lh4Cg=="
+   },
+   "expected": {
+    "yaml_error": "unacceptable character #x00e4: invalid continuation byte\n  in \"<byte string>\", position 3"
+   }
+  },
+  {
+   "name": "truncated",
+   "data": {
+    "b64": "YTog5Lg="
+   },
+   "expected": {
+    "yaml_error": "unacceptable character #x00e4: unexpected end of data\n  in \"<byte string>\", position 3"
+   }
+  },
+  {
+   "name": "crlf-bytes",
+   "data": {
+    "b64": "YTogMQ0KYjogIngNCiAgeSINCg=="
+   },
+   "expected": {
+    "ok": "{\"a\": 1, \"b\": \"x y\"}"
+   }
+  },
+  {
+   "name": "nonprintable-bytes",
+   "data": {
+    "b64": "YTogAAo="
+   },
+   "expected": {
+    "yaml_error": "unacceptable character #x0000: special characters are not allowed\n  in \"<byte string>\", position 3"
+   }
+  },
+  {
+   "name": "error-bytes",
+   "data": {
+    "b64": "YTogWzEK"
+   },
+   "expected": {
+    "yaml_error": "while parsing a flow sequence\n  in \"<byte string>\", line 1, column 4:\n    a: [1\n       ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<byte string>\", line 2, column 1:\n    \n    ^"
+   }
+  }
+ ],
+ "loose": [
+  "tag-binary",
+  "tag-set",
+  "tag-omap",
+  "tag-bad-int",
+  "tag-bad-bool"
+ ],
+ "shared_text": {
+  "b64": "cHI6ICZwciB7dHlwZTogc2VsZWN0LCBwcm94aWVzOiBbYSwgYl19Cmc6IHtuYW1lOiBYLCA8PDogKnByfQo="
+ },
+ "shared_expected": {
+  "ok": "{\"pr\": {\"type\": \"select\", \"proxies\": [\"a\", \"b\"]}, \"g\": {\"type\": \"select\", \"proxies\": [\"a\", \"b\"], \"name\": \"X\"}}"
+ },
+ "common": {
+  "bin/age": "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n",
+  "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+  "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+  "bin/tailscale": "#!/bin/sh\ncase \"$1 $2\" in\n\"status --json\") cat <<'EOF'\n{\"BackendState\": \"Running\", \"Self\": {\"TailscaleIPs\": [\"100.64.0.1\"]},\n \"Peer\": {\"k1\": {\"DNSName\": \"mac-arm.tail.ts.net.\", \"HostName\": \"mac\", \"Online\": true},\n          \"k2\": {\"ID\": \"nPEER2\", \"Online\": true, \"PrimaryRoutes\": [\"10.10.0.0/16\"]},\n          \"k3\": \"skip\"}}\nEOF\n;;\n\"appc-routes --all\") printf 'corp.example:\\n  192.0.2.5\\n  192.0.2.6\\n  192.0.2.5\\n';;\n*) exit 1;;\nesac\n",
+  "bin/ip": "#!/bin/sh\nif [ \"$1\" = \"-j\" ]; then\n  echo '[{\"ifname\": \"lo\", \"addr_info\": [{\"local\": \"127.0.0.1\", \"prefixlen\": 8}]},\n         {\"ifname\": \"eth0\", \"addr_info\": [{\"local\": \"192.168.70.20\", \"prefixlen\": 24}, {\"local\": \"fe80::1\", \"prefixlen\": 64}, {\"local\": \"x\"}]},\n         {\"ifname\": \"tailscale0\", \"addr_info\": [{\"local\": \"100.64.0.1\", \"prefixlen\": 32}]}]'\n  exit 0\nfi\ncase \"$4\" in\n  10.10.0.1) echo \"10.10.0.1 dev tailscale0 table 52 src 100.64.0.1 uid 1000\";;\n  *) echo \"$4 via 192.168.70.1 dev eth0 src 192.168.70.20 uid 1000\";;\nesac\n",
+  "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+ },
+ "imports": [
+  {
+   "title": "标量别名与合并键",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\nbase: &b {type: select, interval: 300}\ng:\n  <<: *b\n  name: x\nport: &p 7890\nmixed: *p\n"
+  },
+  {
+   "title": "块标量与多行标量",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: |\n  line1\n   line2\nb: >-\n  one\n  two\nc: this is\n  folded\nd: \"x\\ty\"\n"
+  },
+  {
+   "title": "YAML 1.1 隐式类型",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\nx: [yes, off, 0x1F, 017, 1:30, 1_000, .5, ~, 0b11, 1.0e+3]\n"
+  },
+  {
+   "title": "显式标签与文档标记",
+   "text": "--- !!map\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: !!str 12\nb: !!float 1\n...\n"
+  },
+  {
+   "title": "CRLF",
+   "text": "dns:\r\n  enable: true\r\n  fake-ip-range: 198.18.0.1/16\r\nrules:\r\n  - MATCH,DIRECT\r\na: |\r\n  x\r\n  y\r\n"
+  },
+  {
+   "title": "流式集合里的问号",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\np: {path: /ws?ed=2048}\n"
+  },
+  {
+   "title": "制表符",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na:\tb\n"
+  },
+  {
+   "title": "未闭合的流式序列",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: [1, 2\n"
+  },
+  {
+   "title": "重复锚点",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: &x 1\nb: &x 2\n"
+  },
+  {
+   "title": "未定义的别名",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: *nope\n"
+  },
+  {
+   "title": "多个文档",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\n---\nb: 2\n"
+  },
+  {
+   "title": "未知标签",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: !custom x\n"
+  },
+  {
+   "title": "合并键不是映射",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: &a 1\nb: {<<: *a}\n"
+  },
+  {
+   "title": "不可散列的键",
+   "text": "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\n? [a]\n: 1\n"
+  }
+ ],
+ "argparse": [
+  [
+   "clash",
+   "-x",
+   "status"
+  ],
+  [
+   "clash",
+   "-x"
+  ],
+  [
+   "clash",
+   "-x",
+   "bogus"
+  ],
+  [
+   "clash",
+   "--he",
+   "status"
+  ],
+  [
+   "clash",
+   "--json",
+   "status"
+  ],
+  [
+   "clash",
+   "-x",
+   "status",
+   "--bogus"
+  ],
+  [
+   "clash",
+   "status",
+   "--bogus",
+   "--json"
+  ],
+  [
+   "clash",
+   "-x",
+   "import",
+   "a"
+  ]
+ ],
+ "roles": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\", \"clash-client\", \"tailnet-connector\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n",
+ "full": {
+  "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n",
+  "bin/tailscale": "#!/bin/sh\ncase \"$1 $2\" in\n\"status --json\") cat <<'EOF'\n{\"BackendState\": \"Running\", \"Self\": {\"TailscaleIPs\": [\"100.64.0.1\"]},\n \"Peer\": {\"k1\": {\"DNSName\": \"mac-arm.tail.ts.net.\", \"HostName\": \"mac\", \"Online\": true},\n          \"k2\": {\"ID\": \"nPEER2\", \"Online\": true, \"PrimaryRoutes\": [\"10.10.0.0/16\"]},\n          \"k3\": \"skip\"}}\nEOF\n;;\n\"appc-routes --all\") printf 'corp.example:\\n  192.0.2.5\\n  192.0.2.6\\n  192.0.2.5\\n';;\n*) exit 1;;\nesac\n",
+  "bin/ip": "#!/bin/sh\nif [ \"$1\" = \"-j\" ]; then\n  echo '[{\"ifname\": \"lo\", \"addr_info\": [{\"local\": \"127.0.0.1\", \"prefixlen\": 8}]},\n         {\"ifname\": \"eth0\", \"addr_info\": [{\"local\": \"192.168.70.20\", \"prefixlen\": 24}, {\"local\": \"fe80::1\", \"prefixlen\": 64}, {\"local\": \"x\"}]},\n         {\"ifname\": \"tailscale0\", \"addr_info\": [{\"local\": \"100.64.0.1\", \"prefixlen\": 32}]}]'\n  exit 0\nfi\ncase \"$4\" in\n  10.10.0.1) echo \"10.10.0.1 dev tailscale0 table 52 src 100.64.0.1 uid 1000\";;\n  *) echo \"$4 via 192.168.70.1 dev eth0 src 192.168.70.20 uid 1000\";;\nesac\n",
+  "home/clash/a.yaml": "# Generated by Clash Verge\nmode: rule\nmixed-port: 7897\nallow-lan: false\nipv6: true\nexternal-controller: ''\nsecret: \"s\\u00e9cret\"\nratio: 1.50\nbig: 1_000\ndns:\n  enable: true\n  fake-ip-filter:\n  - '*.lan'\n  - +.hf\n  nameserver-policy: {'+.corp.example': udp://100.100.100.100:53, other: ~}\nproxies:\n  - name: 节点 A\n    type: ss\n    port: 8388\n    udp: yes\n  - {name: b, type: vmess, alpn: [h2, http/1.1]}\nrules:\n- DOMAIN-SUFFIX,corp.example,DIRECT\n- MATCH,DIRECT   # 兜底\n",
+  "home/clash/runtime.yaml": "# Generated by Clash Verge\nmode: rule\nmixed-port: 7898\nallow-lan: false\nipv6: true\nexternal-controller: ''\nsecret: \"s\\u00e9cret\"\nratio: 1.50\nbig: 1_000\ndns:\n  enable: true\n  fake-ip-filter:\n  - '*.lan'\n  - +.hf\n  nameserver-policy: {'+.corp.example': udp://100.100.100.100:53, other: ~}\nproxies:\n  - name: 节点 A\n    type: ss\n    port: 8388\n    udp: yes\n  - {name: b, type: vmess, alpn: [h2, http/1.1]}\nrules:\n- DOMAIN-SUFFIX,corp.example,DIRECT\n- MATCH,DIRECT   # 兜底\n",
+  "home/.local/share/io.github.clash-verge-rev.clash-verge-rev/clash-verge.yaml": "- a\n- b\n",
+  "state/clash/devices/ctl-linux.json": "{\"digest\": \"abc\", \"version\": \"0123456789abcdef\", \"applied_at\": 1700000000.5}",
+  "state/clash/devices/mac-arm.json": "[1, 2]",
+  "state/clash/subscriptions/main.json": "{\"refreshed_at\": 1700000000.25, \"profile\": \"home\"}",
+  "state/clash/backups/ctl-linux/1700000000000000000/index.json": "{}",
+  "state/clash/backups/ctl-linux/1600000000000000000/index.json": "{}",
+  "state/clash/backups/ctl-linux/notes/x": "",
+  "state/clash/drift/ctl-linux/0001.yaml": "old\n",
+  "state/clash/drift/ctl-linux/0002.yaml": "old\n",
+  "state/clash/drift/ctl-linux/0003.yaml": "old\n",
+  "state/clash/drift/ctl-linux/0004.yaml": "old\n",
+  "state/clash/drift/ctl-linux/0005.yaml": "old\n",
+  "state/clash/drift/ctl-linux/keep.txt": "x\n",
+  "config/fleet/clash/profiles/home.yaml.age": "age\n",
+  "config/fleet/clash/profiles/mac.yaml": "mode: rule\n"
+ },
+ "tick_layout": {
+  "config/node.toml": "name = \"ctl-linux\"\ncontroller = true\n",
+  "bin/hc": "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n",
+  "bin/sudo": "#!/bin/sh\nexit 1\n",
+  "bin/nmcli": "#!/bin/sh\nexit 1\n",
+  "bin/resolvectl": "#!/bin/sh\nexit 1\n",
+  "bin/pgrep": "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+ },
+ "guard_files": {
+  "config/fleet/fleet.toml": "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n",
+  "bin/nmcli": "#!/bin/sh\necho \"no:Other\"\necho \"yes:HomeWifi\"\n",
+  "state/clash/scenes/ctl-linux.json": "{\"scene\": \"home\", \"option\": \"外网\", \"failures\": 2}",
+  "state/clash/guard/ctl-linux.json": "{\"failures\": 1, \"next_attempt\": 0}",
+  "state/clash/devices/ctl-linux.json": "{\"version\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"digest\": \"d\", \"rules\": [\"IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\", \"IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve\"]}",
+  "home/clash/runtime.yaml": "mode: &m rule\nlog: *m\nnote: |\n  多行\n  说明\ntext: a\n  b\nmixed-port: 7897\nproxies:\n- name: a\n  type: ss\n  server: 192.0.2.1\n  port: 1\n  cipher: aes-128-gcm\n  password: x\nproxy-groups:\n- name: scene\n  type: select\n  proxies:\n  - a\nrules:\n- MATCH,scene\n"
+ },
+ "guard_shared_files": {
+  "config/fleet/fleet.toml": "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n",
+  "bin/nmcli": "#!/bin/sh\necho \"no:Other\"\necho \"yes:HomeWifi\"\n",
+  "state/clash/scenes/ctl-linux.json": "{\"scene\": \"home\", \"option\": \"外网\", \"failures\": 2}",
+  "state/clash/guard/ctl-linux.json": "{\"failures\": 1, \"next_attempt\": 0}",
+  "state/clash/devices/ctl-linux.json": "{\"version\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"digest\": \"d\", \"rules\": [\"IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\", \"IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve\"]}",
+  "home/clash/runtime.yaml": "mode: rule\nmixed-port: 7897\nproxies:\n- name: a\n  type: ss\n  server: 192.0.2.1\n  port: 1\n  cipher: aes-128-gcm\n  password: x\nproxy-groups:\n- name: scene\n  type: select\n  proxies:\n  - a\nrules:\n- MATCH,scene\nx: &l [1]\ny: *l\n"
+ },
+ "ref_tick": "\nimport sys\nfrom hf.util import setup_logging, log\nsetup_logging(len(sys.argv) > 2)\nname = sys.argv[1]\nif name == 'probe':\n    from hf.daemon import probe_routes\n    from hf.config import load_fleet\n    probe_routes(load_fleet())\nelif name == 'clash':\n    from hb import clash\n    for tick in (clash.auto_tick, clash.guard_tick):\n        try:\n            note = tick()\n        except Exception:\n            log.exception('Clash 定时任务失败')\n            continue\n        if note:\n            log.info('Clash %s', note)\nelif name == 'patrol':\n    from hb import patrol\n    patrol.tick()\nelif name == 'traffic':\n    from hb import traffic\n    traffic.tick()\nelif name == 'gateway':\n    from hb import tailnet_gateway\n    try:\n        note = tailnet_gateway.tick()\n    except Exception:\n        log.exception('局域网网关检查失败')\n    else:\n        if note:\n            log.info('局域网网关：%s', note)\n"
+}

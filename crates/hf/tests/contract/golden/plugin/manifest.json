@@ -1,0 +1,114 @@
+{
+ "actions": [
+  {
+   "command": [
+    "hb",
+    "board-popup"
+   ],
+   "contexts": [
+    "workspace"
+   ],
+   "id": "open"
+  },
+  {
+   "command": [
+    "herdr",
+    "plugin",
+    "pane",
+    "open",
+    "--plugin",
+    "herdr.bevy",
+    "--entrypoint",
+    "machines"
+   ],
+   "contexts": [
+    "workspace"
+   ],
+   "id": "machines"
+  },
+  {
+   "command": [
+    "herdr",
+    "plugin",
+    "pane",
+    "open",
+    "--plugin",
+    "herdr.bevy",
+    "--entrypoint",
+    "work"
+   ],
+   "contexts": [
+    "workspace"
+   ],
+   "id": "work"
+  },
+  {
+   "command": [
+    "herdr",
+    "plugin",
+    "pane",
+    "open",
+    "--plugin",
+    "herdr.bevy",
+    "--entrypoint",
+    "reclaim"
+   ],
+   "contexts": [
+    "workspace"
+   ],
+   "id": "reclaim"
+  }
+ ],
+ "id": "herdr.bevy",
+ "min_herdr_version": "0.9.5",
+ "panes": [
+  {
+   "command": [
+    "hb",
+    "session-picker"
+   ],
+   "id": "machines",
+   "placement": "overlay"
+  },
+  {
+   "command": [
+    "hb",
+    "board"
+   ],
+   "id": "board",
+   "placement": "overlay"
+  },
+  {
+   "command": [
+    "hb",
+    "board",
+    "--popup",
+    "--tab",
+    "work-trees"
+   ],
+   "id": "work",
+   "placement": "overlay"
+  },
+  {
+   "command": [
+    "hb",
+    "board",
+    "--popup",
+    "--reclaim"
+   ],
+   "id": "reclaim",
+   "placement": "overlay"
+  }
+ ],
+ "platforms": [
+  "linux",
+  "macos"
+ ],
+ "startup": [
+  [
+   "hb",
+   "daemon",
+   "ensure"
+  ]
+ ]
+}

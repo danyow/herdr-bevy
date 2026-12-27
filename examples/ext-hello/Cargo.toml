@@ -1,0 +1,17 @@
+[package]
+name = "ext-hello"
+description = "hb 扩展的示例：每个扩展点各一个最小实现"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "hb-x-hello"
+path = "src/main.rs"
+
+[dependencies]
+hf-ext-sdk = { path = "../../crates/hf-ext-sdk" }
+hf-tui = { path = "../../crates/hf-tui" }
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }

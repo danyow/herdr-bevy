@@ -1,0 +1,51 @@
+# 各台机器共用的桌面容器定义；节点差异只能通过环境变量改变。
+services:
+  chromium:
+    image: ${HF_CHROMIUM_IMAGE:?请设置带 manifest 摘要的固定镜像}
+    container_name: chromium
+    hostname: ${HF_CHROMIUM_HOSTNAME:?请设置节点主机名}
+    restart: ${HF_CHROMIUM_RESTART:?请设置常驻或按需策略}
+    read_only: true
+    mem_limit: ${HF_CHROMIUM_MEMORY:?请设置内存上限}
+    cpus: ${HF_CHROMIUM_CPUS:?请设置 CPU 上限}
+    pids_limit: 768
+    shm_size: 512m
+    security_opt:
+      - no-new-privileges:true
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: '1'
+    tmpfs:
+      - /run:exec,size=96m
+      - /tmp:exec,size=256m,mode=1777
+    ports:
+      - 127.0.0.1:22224:2222
+      - 127.0.0.1:3000:3000
+      - 127.0.0.1:3002:3002
+    environment:
+      DISABLE_IPV6: 'true'
+      SELKIES_AUDIO_ENABLED: 'false'
+      SELKIES_MICROPHONE_ENABLED: 'false'
+      SELKIES_UI_SIDEBAR_SHOW_AUDIO_SETTINGS: 'false'
+    volumes:
+      - ${HF_CHROMIUM_AGENT_HOME:?请设置 Agent 家目录}:/agent-home
+      - ${HF_CHROMIUM_HOSTKEYS:?请设置持久 SSH 主机密钥目录}:/run/hostkeys
+      - ${HF_CHROMIUM_AUTHORIZED:?请设置只读授权文件}:/run/keys/authorized_keys:ro
+      - chromium_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pgrep -x selkies >/dev/null && pgrep -x chromium >/dev/null && curl -fsS --max-time 5 -o /dev/null http://127.0.0.1:3000/
+      interval: 15s
+      timeout: 6s
+      retries: 4
+      start_period: 45s
+
+volumes:
+  chromium_config:
+    external: true
+    name: ${HF_CHROMIUM_CONFIG_VOLUME:?请设置浏览器配置卷}

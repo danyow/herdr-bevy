@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "controller": true,
+  "name": "ctl-linux"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "box-mnt": [],
+  "cmd-node": [],
+  "ctl-linux": [],
+  "mac-arm": []
+ }
+}

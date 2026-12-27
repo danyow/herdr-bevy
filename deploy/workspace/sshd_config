@@ -1,0 +1,23 @@
+# 以非 root 运行的 sshd：只允许 agent 用密钥登录，不提供任何转发。
+Port 2222
+ListenAddress 0.0.0.0
+HostKey /run/hostkeys/ssh_host_ed25519_key
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile /run/keys/authorized_keys
+AllowUsers agent
+AllowTcpForwarding no
+AllowStreamLocalForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+# 授权文件由宿主机只读挂载，属主不是 agent，因此关闭属主检查。
+StrictModes no
+UsePAM no
+PidFile none
+# 新建 SSH 会话可直接找到持久目录中的开发工具，临时文件写到持久盘。
+# sshd 只采用第一条 SetEnv，所有变量必须写在同一行。
+SetEnv PATH=/agent-home/.local/bin:/agent-home/.dotnet:/usr/local/bin:/usr/bin:/bin SHELL=/bin/bash DOTNET_ROOT=/agent-home/.dotnet TMPDIR=/agent-home/.cache/tmp CLAUDE_CODE_TMPDIR=/agent-home/.cache/claude-tmp
+Subsystem sftp internal-sftp

@@ -1,0 +1,711 @@
+{
+ "scripts": {
+  "run": "#!/bin/sh\nHF=\"$1\"; shift\n[ -f \"$HOME/prep-skill\" ] && { \"$HF\" skill install >/dev/null 2>&1; for f in $(find \"$HOME\" -name SKILL.md); do echo stale >> \"$f\"; done; }\n[ -f \"$HOME/start-orphan\" ] && ( \"$BOX_BIN/hb\" daemon >/dev/null 2>&1 & )\n[ -f \"$HOME/start-supervised\" ] && ( \"$BOX_BIN/supervisor\" >/dev/null 2>&1 & )\nif [ -f \"$HOME/start-orphan\" ] || [ -f \"$HOME/start-supervised\" ]; then\n  i=0; while [ ! -s \"$HOME/daemon-log\" ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done\nfi\n\"$HF\" \"$@\"\ncode=$?\nsleep 0.6\npgrep -fc '/bin/hb daemon$' > \"$HOME/alive\"\nfor f in $(find \"$HOME\" -name SKILL.md); do grep -c stale \"$f\" >> \"$HOME/skill-stale\"; done\nexit $code\n"
+ },
+ "cases": [
+  {
+   "title": "ensure 跳过服务并刷新 skill",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": true,
+   "env": {},
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "home/prep-skill",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "ensure systemd",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": true,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "ensure 无 systemd 拉起",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "ensure 无 systemd 已在运行",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "home/start-orphan",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "ensure 无 systemd 找不到 hb",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     null
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "ensure 非控制端未接入",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "ensure 非控制端拉起桥接",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "home/.config/herdr/config.toml",
+     "[terminal]\ndefault_shell = \"{root}/config/bin/hf-pane-shell\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "ensure 非控制端桥接已运行",
+   "argv": [
+    "daemon",
+    "ensure"
+   ],
+   "systemd": true,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "home/.config/herdr/config.toml",
+     "[terminal]\ndefault_shell = \"{root}/config/bin/hf-pane-shell\"\n"
+    ],
+    [
+     "home/start-orphan",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "restart 跳过服务",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": true,
+   "env": {},
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "restart systemd",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": true,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "restart systemd 失败",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": true,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "home/systemctl-fail",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "restart 无 systemd 无旧进程",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "restart 无 systemd 新进程立即退出",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "home/quick-exit",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "restart 无 systemd 孤儿进程",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "home/start-orphan",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "restart 无 systemd 受监管",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": false,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "home/start-supervised",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "restart 非控制端未接入",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": true,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "restart 非控制端接入无旧进程",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": true,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "home/.config/herdr/config.toml",
+     "[terminal]\ndefault_shell = \"{root}/config/bin/hf-pane-shell\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "restart 非控制端不理 SIGTERM",
+   "argv": [
+    "daemon",
+    "restart"
+   ],
+   "systemd": true,
+   "env": {
+    "HB_NO_SERVICE": "",
+    "HC_SCOPE": "scope-1",
+    "HC_TERMINAL_ID": "t1"
+   },
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "home/start-orphan",
+     ""
+    ],
+    [
+     "home/stubborn",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "帮助",
+   "argv": [
+    "daemon",
+    "-h"
+   ],
+   "systemd": true,
+   "env": {},
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "未知操作",
+   "argv": [
+    "daemon",
+    "bogus"
+   ],
+   "systemd": true,
+   "env": {},
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  },
+  {
+   "title": "多余参数",
+   "argv": [
+    "daemon",
+    "ensure",
+    "x"
+   ],
+   "systemd": true,
+   "env": {},
+   "files": [
+    [
+     "bin/hb",
+     "#!/bin/sh\n[ \"$1\" = daemon ] || exit 0\necho \"start ${HC_SCOPE:-无作用域}\" >> \"$HOME/daemon-log\"\n[ -f \"$HOME/quick-exit\" ] && exit 0\nif [ -f \"$HOME/stubborn\" ]; then trap '' TERM; else trap 'echo term >> \"$HOME/daemon-log\"; exit 0' TERM; fi\nwhile :; do sleep 0.1; done\n"
+    ],
+    [
+     "bin/supervisor",
+     "#!/bin/sh\nwhile :; do \"$(dirname \"$0\")/hb\" daemon; sleep 0.3; done\n"
+    ],
+    [
+     "bin/systemctl",
+     "#!/bin/sh\necho \"systemctl $*\" >> \"$HOME/calls\"\n[ -f \"$HOME/systemctl-fail\" ] || exit 0\necho \"Failed to restart herdr-bevy.service: Unit herdr-bevy.service not found.\" >&2\nexit 5\n"
+    ],
+    [
+     "bin/launchctl",
+     "#!/bin/sh\necho \"launchctl $*\" >> \"$HOME/calls\"\n"
+    ]
+   ]
+  }
+ ]
+}

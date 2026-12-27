@@ -1,0 +1,19 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "effective": [
+   "ssh-target",
+   "docker-host"
+  ],
+  "form": "vps",
+  "hc": "vps-a",
+  "kind": "ssh",
+  "name": "vps-a",
+  "roles": [
+   "docker-host"
+  ],
+  "unconfirmed": [],
+  "workspace": {}
+ }
+}

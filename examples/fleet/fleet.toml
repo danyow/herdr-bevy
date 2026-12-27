@@ -1,0 +1,289 @@
+# 虚构舰队的完整示例：展示 fleet.toml 能写什么，也是约定测试与文档共用的那支舰队。
+# 名字、地址、密钥都是编造的：公网地址取自文档专用网段，内网地址是常见的私有网段，公钥是填充的固定字节，不能直接用来连接任何机器。
+# 真实使用时从 `hb join` 生成的模板开始，按需抄这里的段落。没用到的段落都可以不写。
+#
+# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖，越具体的越优先。
+
+[defaults]
+yolo = true                         # 启动 agent 时自动带上免审批参数
+restore = true                      # Herdr 重启后恢复 agent 会话
+hc_wrap = true                      # 本机启动的 agent 放进 hc 会话，断线不丢
+
+[agents.codex]
+extra_args = ["--search"]           # 只对 codex 生效的附加参数
+
+[fleet]
+config_source = "git@github.com:alice/fleet-config.git" # 舰队配置仓库；新设备从这里克隆
+
+[secrets]
+# age 收件人。对应私钥只放在控制端的 ~/.config/hb/age.key，密文是同目录的 secrets.age。
+recipients = ["age1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"]
+
+[backup]
+targets = ["r2:example-backup"]     # rclone 目标，控制端每天备份一次配置
+keep = 30
+
+# ── 控制端：一台 Linux 台式机 ──
+
+[nodes.ctl-linux]
+user = "alice"
+platform = "linux"
+form = "pc"                         # pc / vps / container
+tags = ["home"]
+# 角色决定设备能做什么、要装什么，可选项见 `hb role ls`。
+roles = ["controller", "secrets", "backup", "workstation", "docker-host", "desktop", "agent-sub", "agent-skills", "github-cli", "tailnet", "tailnet-gateway", "clash-client", "latency-probe", "easytier"]
+ssh_reuse = ["vps-a"]               # 经 vps-a 跳转时复用第一跳的 SSH 连接
+
+# 线路按声明的先后尝试，自动选路会取健康且延迟低的一条。
+[[nodes.ctl-linux.routes]]
+name = "lan"
+type = "ssh"
+host = "192.0.2.10"
+port = 22
+
+[[nodes.ctl-linux.routes]]
+name = "tailnet"
+type = "ssh"
+host = "ctl-linux.tailnet.example.net"
+
+[nodes.ctl-linux.services.chromium]
+label = "Chromium 桌面"
+port = 3000
+docker_container = "chromium"
+lifecycle = "on_demand"             # 打开时启动，用完停止；always 表示常开
+terminal_port = 3002                # 同一桌面的网页终端
+
+[nodes.ctl-linux.services.share]
+label = "远程桌面"
+kind = "rdp"
+port = 3389
+
+[nodes.ctl-linux.tailnet_gateway]   # 同一局域网里的手机经它进入 Tailnet
+address = "192.168.10.10"
+port = 24480
+
+[nodes.ctl-linux.latency_probe]     # 由 `hb latency prepare` 写入
+target_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
+jump_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
+
+[nodes.ctl-linux.work]              # 只对这台设备生效的工作台设置
+roots = ["~/worktrees"]
+build_processes = ["cargo", "rustc"]
+
+# ── 工作站：一台 Mac 笔记本 ──
+
+[nodes.mac-arm]
+user = "alice"
+platform = "darwin"
+form = "pc"
+tags = []
+roles = ["workstation", "agent-sub", "agent-skills", "workspace-mount", "tailnet", "mesh-exit", "easytier", "desktop-client"]
+herdr_sessions = ["dev"]            # 登记到侧栏的命名会话
+
+[[nodes.mac-arm.routes]]
+name = "ssh"
+type = "ssh"
+host = "mac-arm"
+
+[nodes.mac-arm.workspace]           # 把工作区容器里的目录挂载到本机
+source = "box-mnt"
+paths = ["/srv/work"]
+mount = "sshfs"
+
+[nodes.mac-arm.agents.claude]       # 单台设备上单个 agent 的开关
+yolo = false
+
+# ── 工作区容器：跑在控制端上的开发环境 ──
+
+[nodes.box-mnt]
+parent = "ctl-linux"
+container = "box"                   # 宿主机上的 Docker 容器名
+container_user = "agent"
+user = "agent"
+platform = "linux"
+form = "container"
+roles = ["workspace", "agent-sub", "agent-skills"]
+
+[nodes.box-mnt.workspace]
+provides = ["/srv/work"]            # 供其他设备挂载或经 hc 使用的目录
+
+[[nodes.box-mnt.routes]]
+name = "sshd"
+type = "ssh"
+host = "127.0.0.1"                  # 容器的 sshd 只发布到宿主机的回环地址
+port = 2322
+jump = "ctl-linux.hf"               # 所以先登录宿主机
+user = "agent"
+
+# ── 用自定义命令连接的机器 ──
+
+# command 线路把要执行的命令行交给 command，这里直接由本机的 sh 执行，便于离线试用。
+[nodes.cmd-node]
+user = "alice"
+platform = "linux"
+form = "pc"
+profile = "media-box"               # 方案是一组角色的别名，定义在 roles.d/media.toml
+maintenance = true                  # 维护中：巡检和探测跳过它
+
+[[nodes.cmd-node.routes]]
+name = "local"
+type = "command"
+command = "sh -c"
+
+[nodes.cmd-node.services.media]
+label = "媒体库"
+port = 8096
+
+# ── VPS：只用 SSH 管理，不装 hb ──
+
+[ssh_hosts.vps-a]
+user = "root"
+platform = "linux"
+form = "vps"
+roles = ["docker-host", "jump", "tailnet-derp"]
+host_keys = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD"]
+
+[[ssh_hosts.vps-a.routes]]
+name = "direct"
+type = "ssh"
+host = "198.51.100.7"
+port = 22
+
+[[ssh_hosts.vps-a.routes]]
+name = "wg"
+type = "ssh"
+host = "10.0.0.7"
+priority = 10                       # 数字大的先用；同级再比延迟
+requires_role = "wg-peer"           # 只有声明了这个角色的设备才走这条线路
+
+[ssh_hosts.vps-a.jump]              # 作为跳板时怎么进、怎么出
+entry = "auto"                      # auto / direct / clash / tailscale
+egress = "direct"                   # system / direct / clash / tailscale
+
+[ssh_hosts.vps-a.services.dashboard]
+label = "监控面板"
+port = 8300
+
+# ── 名字与归属 ──
+
+[node_aliases]                      # 显示用的短名，命令里也能用
+ctl-linux = "ctl"
+mac-arm = "mac"
+vps-a = "vps"
+
+[container_hosts]                   # 容器跑在哪台宿主机上
+box-mnt = "ctl-linux"
+chromium = "ctl-linux"
+
+[session_aliases]                   # 会话的显示名
+"mac-arm/dev" = "开发"
+
+[sessions.main]                     # `hb herdr main` 打开的会话，侧栏挂载这些远程会话
+machines = ["mac-arm/dev"]
+
+[naming.aliases]                    # 标题里用短名代替仓库路径
+"/srv/work/proj" = "P"
+
+# ── 角色参数 ──
+
+[role_params.ctl-linux.desktop]
+image = "registry.example.com/chromium-desktop@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+hostname = "ctl-desktop"
+agent_home = "/opt/desktop/home"
+hostkeys = "/opt/desktop/hostkeys"
+authorized = "/opt/desktop/authorized"
+config_volume = "chromium-config"
+restart = "unless-stopped"
+memory = "4g"
+cpus = "2.0"
+
+[role_params.ctl-linux.easytier]    # Tailscale 不通时的备用组网
+ip = "10.144.0.1/24"
+
+[role_params.mac-arm.easytier]
+ip = "10.144.0.2/24"
+tcp_punch = false                   # 不在这台设备上尝试 TCP 打洞
+
+[role_params.vps-a.tailnet-derp]    # 自建 DERP 中转
+public_ip = "198.51.100.7"
+derp_port = 24380
+stun_port = 3478
+admit_port = 24381
+
+[role_params.vps-a.traffic]         # 月流量额度，看板“用量 › 流量”据此告警
+quota_gb = 1000
+reset_day = 5
+mode = "sum"                        # out 只算出站，sum 出入相加，max 取大者
+
+# ── Clash ──
+
+[clash]
+enabled = true
+
+[clash.devices.ctl-linux]
+adapter = "clash-verge"
+mode = "read_only"                  # read_only 只查看；managed 才会写入
+
+[clash.networks.office]             # 经 Tailscale App Connector 访问的域名
+type = "app_connector"
+domains = ["*.corp.example.com"]
+provider_name = "ctl-linux"
+
+[clash.networks.derp]
+type = "direct"
+patterns = ["derp*.tailscale.com"]
+
+[clash.probes.wiki]                 # 应用配置前后用来确认网络可达
+network = "office"
+type = "https"
+target = "https://wiki.corp.example.com"
+
+[clash_compose]                     # 按设备合成完整订阅
+upstream_secret = "upstream-url"    # 上游订阅地址在 age 机密里的键名
+rules_repo = "alice/rules"          # 直连与代理名单所在的仓库
+rules_direct = ["direct.yaml"]
+exclude_networks = []
+
+[clash_compose.networks.tailnet]
+type = "tailnet"
+
+[clash_compose.devices.ctl-linux]
+client = "verge"
+
+[clash_compose.devices.mac-arm]
+client = "flclash"
+
+[clash_compose.devices.phone]       # 没登记成节点的设备也能有自己的订阅
+client = "mobile"
+
+# ── 巡检与工作台 ──
+
+[patrol]
+enabled = true                      # 控制端定时核对角色，结果进看板总览
+interval = 3600
+
+[residue]
+enabled = true                      # 定时扫描不属于任何角色的容器、卷和单元
+
+[[residue.ignored]]
+device = "vps-a"
+resource = "container:legacy-blog"
+reason = "手工维护的旧站点"
+
+[work]
+requirements = [{ prefix = "TASK", short = "t", side = "T" }] # 从分支名和目录名认出需求编号
+
+[work.projects."git.example.com/team/proj"]
+alias = "P"
+mr_prefix = "P"
+target = "origin/main"
+
+# ── 扩展 ──
+
+# 登记后 `hb hello` 才能用，写法见 docs/extensions.md。sha256 是可执行文件的哈希，升级时可以同时写新旧两个。
+# roles 限定哪些角色的设备要装它（控制端总要装），不写时所有设备都要装。
+[ext.hello]
+sha256 = ["0000000000000000000000000000000000000000000000000000000000000000"]
+version = "0.1.0"
+commands = ["hello"]
+roles = ["media"]

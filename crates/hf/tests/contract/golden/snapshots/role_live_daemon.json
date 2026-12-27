@@ -1,0 +1,138 @@
+{
+ "巡检：EasyTier 参数类型错误": {
+  "HTTP 请求": [],
+  "报错": [
+   "hb: 'int' object is not iterable"
+  ],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\nstun = 5\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[patrol]\nenabled = true\ninterval = 300\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [],
+  "本机调用": [
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.7 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.7 sh -c 'cat /etc/hf-derp/certname 2>/dev/null'",
+   "198.51.100.7 sh -c 'systemctl is-active hf-derper.service hf-derp-admit.service'",
+   "198.51.100.7 systemctl show -p LoadState -p ActiveState waydroid.service",
+   "hc --version",
+   "hc machine ls --json",
+   "hc machine ls --json"
+  ],
+  "标准输出": "",
+  "退出码": 1,
+  "配置提交": ""
+ },
+ "巡检：EasyTier 端口无效": {
+  "HTTP 请求": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\nport = \"x\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[patrol]\nenabled = true\ninterval = 300\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [
+   "WARNING 角色巡检失败：invalid literal for int() with base 10: 'x'"
+  ],
+  "本机调用": [
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.7 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.7 sh -c 'cat /etc/hf-derp/certname 2>/dev/null'",
+   "198.51.100.7 sh -c 'systemctl is-active hf-derper.service hf-derp-admit.service'",
+   "198.51.100.7 systemctl show -p LoadState -p ActiveState waydroid.service",
+   "hc --version",
+   "hc machine ls --json",
+   "hc machine ls --json"
+  ],
+  "标准输出": "",
+  "退出码": 0,
+  "配置提交": ""
+ },
+ "巡检：全部正常": {
+  "HTTP 请求": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[patrol]\nenabled = true\ninterval = 300\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/patrol.json",
+    "{\"at\": <时间>, \"summary\": {\"ok\": 32, \"drift\": 3, \"missing\": 8, \"unknown\": 4, \"blocked\": 0}, \"keys\": [\"box|desktop|service|missing\", \"box|member|reachable|unknown\", \"ctl-linux|controller|herdr_shell|drift\", \"ctl-linux|controller|promoted|missing\", \"ctl-linux|desktop|container|unknown\", \"ctl-linux|docker-host|docker|missing\", \"ctl-linux|member|config|unknown\", \"ctl-linux|member|hc|missing\", \"ctl-linux|member|hf|missing\", \"ctl-linux|member|login_path|drift\", \"ctl-linux|member|node|missing\", \"ctl-linux|secrets|age|missing\", \"ctl-linux|tailnet-derp|derpMap|missing\", \"mac-arm|easytier|params|drift\", \"mac-arm|member|reachable|unknown\"], \"new\": [{\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"hf\", \"state\": \"missing\", \"detail\": \"未安装 hb\", \"level\": \"auto\", \"step\": \"hb fleet provision <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"login_path\", \"state\": \"drift\", \"detail\": \"登录 shell 找不到 hb\", \"level\": \"confirm\", \"step\": \"把 ~/.local/bin 写入登录环境\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"hc\", \"state\": \"missing\", \"detail\": \"未安装 hc\", \"level\": \"auto\", \"step\": \"hb fleet provision <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"node\", \"state\": \"missing\", \"detail\": \"node.toml 名称为 空\", \"level\": \"auto\", \"step\": \"hb fleet provision ctl-linux\"}, {\"device\": \"ctl-linux\", \"role\": \"controller\", \"check\": \"promoted\", \"state\": \"missing\", \"detail\": \"本机未提权\", \"level\": \"confirm\", \"step\": \"hb fleet promote <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"controller\", \"check\": \"herdr_shell\", \"state\": \"drift\", \"detail\": \"Herdr default_shell 未指向 hb\", \"level\": \"confirm\", \"step\": \"hb fleet promote <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"secrets\", \"check\": \"age\", \"state\": \"missing\", \"detail\": \"没有 age 私钥\", \"level\": \"manual\", \"step\": \"从可信位置人工复制 age 私钥\"}, {\"device\": \"ctl-linux\", \"role\": \"docker-host\", \"check\": \"docker\", \"state\": \"missing\", \"detail\": \"Docker 不可用\", \"level\": \"manual\", \"step\": \"安装或恢复 Docker\"}, {\"device\": \"ctl-linux\", \"role\": \"desktop\", \"check\": \"container\", \"state\": \"unknown\", \"detail\": \"ssh: docker-192.0.2.10-chromium 无回放\", \"level\": \"\", \"step\": \"\"}, {\"device\": \"mac-arm\", \"role\": \"member\", \"check\": \"reachable\", \"state\": \"unknown\", \"detail\": \"不在本机的 hc 机器列表中\", \"level\": \"\", \"step\": \"\"}, {\"device\": \"box\", \"role\": \"member\", \"check\": \"reachable\", \"state\": \"unknown\", \"detail\": \"不在本机的 hc 机器列表中\", \"level\": \"\", \"step\": \"\"}, {\"device\": \"box\", \"role\": \"desktop\", \"check\": \"service\", \"state\": \"missing\", \"detail\": \"没有登记 chromium 服务\", \"level\": \"confirm\", \"step\": \"hb service start <节点>/chromium\"}, {\"device\": \"ctl-linux\", \"role\": \"tailnet-derp\", \"check\": \"derpMap\", \"state\": \"missing\", \"detail\": \"ACL 的 derpMap 还没有登记这台 DERP\", \"level\": \"manual\", \"step\": \"hb derp snippet，把输出并入 Tailscale ACL 后保存\"}, {\"device\": \"mac-arm\", \"role\": \"easytier\", \"check\": \"params\", \"state\": \"drift\", \"detail\": \"虚拟地址与 ctl 重复\", \"level\": \"manual\", \"step\": \"hb config set role_params.mac-arm.easytier.ip <未占用的地址>\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"config\", \"state\": \"unknown\", \"detail\": \"无法读取远端舰队配置\", \"level\": \"\", \"step\": \"\"}], \"excess\": [], \"blocked\": [], \"config\": []}"
+   ]
+  ],
+  "日志": [
+   "WARNING 角色巡检：新增 15 项，越权 0 项，阻断 0 项，配置异常 0 项"
+  ],
+  "本机调用": [
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.20 sh -c 'if launchctl print system/com.hf.easytier >/dev/null 2>&1 && pgrep -f /opt/hf-easytier/easyti",
+   "198.51.100.7 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.7 sh -c 'cat /etc/hf-derp/certname 2>/dev/null'",
+   "198.51.100.7 sh -c 'systemctl is-active hf-derper.service hf-derp-admit.service'",
+   "198.51.100.7 sh -c 'systemctl is-active hf-easytier.service; /opt/hf-easytier/easytier-cli -p 127.0.0.1:15888 pee",
+   "198.51.100.7 systemctl show -p LoadState -p ActiveState waydroid.service",
+   "hc --version",
+   "hc machine ls --json",
+   "hc machine ls --json"
+  ],
+  "标准输出": "",
+  "退出码": 0,
+  "配置提交": ""
+ },
+ "巡检：失败与偏差": {
+  "HTTP 请求": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[patrol]\nenabled = true\ninterval = 300\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/patrol.json",
+    "{\"at\": <时间>, \"summary\": {\"ok\": 22, \"drift\": 4, \"missing\": 13, \"unknown\": 6, \"blocked\": 0}, \"keys\": [\"box|desktop|service|missing\", \"box|member|reachable|unknown\", \"ctl-linux|controller|herdr_shell|drift\", \"ctl-linux|controller|promoted|missing\", \"ctl-linux|desktop|container|unknown\", \"ctl-linux|docker-host|docker|missing\", \"ctl-linux|member|config|unknown\", \"ctl-linux|member|hc|missing\", \"ctl-linux|member|hf|missing\", \"ctl-linux|member|login_path|drift\", \"ctl-linux|member|node|missing\", \"ctl-linux|secrets|age|missing\", \"ctl-linux|tailnet-derp|derpMap|unknown\", \"ctl-linux|tailnet-derp|服务|missing\", \"ctl-linux|tailnet-derp|证书|missing\", \"mac-arm|easytier|params|drift\", \"mac-arm|easytier|service|missing\", \"mac-arm|member|reachable|unknown\", \"vps-a|android|unit|missing\", \"vps-a|desktop|container|drift\", \"vps-a|easytier|service|missing\", \"vps-a|tailnet-derp|derpMap|unknown\", \"vps-a|tailnet-derp|服务|missing\"], \"new\": [{\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"hf\", \"state\": \"missing\", \"detail\": \"未安装 hb\", \"level\": \"auto\", \"step\": \"hb fleet provision <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"login_path\", \"state\": \"drift\", \"detail\": \"登录 shell 找不到 hb\", \"level\": \"confirm\", \"step\": \"把 ~/.local/bin 写入登录环境\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"hc\", \"state\": \"missing\", \"detail\": \"未安装 hc\", \"level\": \"auto\", \"step\": \"hb fleet provision <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"node\", \"state\": \"missing\", \"detail\": \"node.toml 名称为 空\", \"level\": \"auto\", \"step\": \"hb fleet provision ctl-linux\"}, {\"device\": \"ctl-linux\", \"role\": \"controller\", \"check\": \"promoted\", \"state\": \"missing\", \"detail\": \"本机未提权\", \"level\": \"confirm\", \"step\": \"hb fleet promote <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"controller\", \"check\": \"herdr_shell\", \"state\": \"drift\", \"detail\": \"Herdr default_shell 未指向 hb\", \"level\": \"confirm\", \"step\": \"hb fleet promote <机器>\"}, {\"device\": \"ctl-linux\", \"role\": \"secrets\", \"check\": \"age\", \"state\": \"missing\", \"detail\": \"没有 age 私钥\", \"level\": \"manual\", \"step\": \"从可信位置人工复制 age 私钥\"}, {\"device\": \"ctl-linux\", \"role\": \"docker-host\", \"check\": \"docker\", \"state\": \"missing\", \"detail\": \"Docker 不可用\", \"level\": \"manual\", \"step\": \"安装或恢复 Docker\"}, {\"device\": \"ctl-linux\", \"role\": \"desktop\", \"check\": \"container\", \"state\": \"unknown\", \"detail\": \"ssh: docker-192.0.2.10-chromium 无回放\", \"level\": \"\", \"step\": \"\"}, {\"device\": \"mac-arm\", \"role\": \"member\", \"check\": \"reachable\", \"state\": \"unknown\", \"detail\": \"不在本机的 hc 机器列表中\", \"level\": \"\", \"step\": \"\"}, {\"device\": \"box\", \"role\": \"member\", \"check\": \"reachable\", \"state\": \"unknown\", \"detail\": \"不在本机的 hc 机器列表中\", \"level\": \"\", \"step\": \"\"}, {\"device\": \"box\", \"role\": \"desktop\", \"check\": \"service\", \"state\": \"missing\", \"detail\": \"没有登记 chromium 服务\", \"level\": \"confirm\", \"step\": \"hb service start <节点>/chromium\"}, {\"device\": \"vps-a\", \"role\": \"desktop\", \"check\": \"container\", \"state\": \"drift\", \"detail\": \"容器状态 missing\", \"level\": \"confirm\", \"step\": \"hb service start <节点>/chromium\"}, {\"device\": \"vps-a\", \"role\": \"android\", \"check\": \"unit\", \"state\": \"missing\", \"detail\": \"单元不存在\", \"level\": \"manual\", \"step\": \"按重装手册恢复 Waydroid\"}, {\"device\": \"ctl-linux\", \"role\": \"tailnet-derp\", \"check\": \"服务\", \"state\": \"missing\", \"detail\": \"derper inactive，准入 未知\", \"level\": \"confirm\", \"step\": \"hb role change ctl-linux --add tailnet-derp\"}, {\"device\": \"ctl-linux\", \"role\": \"tailnet-derp\", \"check\": \"证书\", \"state\": \"missing\", \"detail\": \"未生成\", \"level\": \"confirm\", \"step\": \"hb role change ctl-linux --add tailnet-derp\"}, {\"device\": \"ctl-linux\", \"role\": \"tailnet-derp\", \"check\": \"derpMap\", \"state\": \"unknown\", \"detail\": \"读取本机 derpMap 失败\", \"level\": \"manual\", \"step\": \"hb derp snippet，把输出并入 Tailscale ACL 后保存\"}, {\"device\": \"vps-a\", \"role\": \"tailnet-derp\", \"check\": \"服务\", \"state\": \"missing\", \"detail\": \"derper failed，准入 未知\", \"level\": \"confirm\", \"step\": \"hb role change vps-a --add tailnet-derp\"}, {\"device\": \"vps-a\", \"role\": \"tailnet-derp\", \"check\": \"derpMap\", \"state\": \"unknown\", \"detail\": \"读取本机 derpMap 失败\", \"level\": \"manual\", \"step\": \"hb derp snippet，把输出并入 Tailscale ACL 后保存\"}, {\"device\": \"mac-arm\", \"role\": \"easytier\", \"check\": \"params\", \"state\": \"drift\", \"detail\": \"虚拟地址与 ctl 重复\", \"level\": \"manual\", \"step\": \"hb config set role_params.mac-arm.easytier.ip <未占用的地址>\"}, {\"device\": \"mac-arm\", \"role\": \"easytier\", \"check\": \"service\", \"state\": \"missing\", \"detail\": \"macOS 受管入口未安装\", \"level\": \"manual\", \"step\": \"hb easytier bootstrap mac-arm，在该 Mac 的终端运行给出的命令\"}, {\"device\": \"vps-a\", \"role\": \"easytier\", \"check\": \"service\", \"state\": \"missing\", \"detail\": \"服务 服务 inactive\", \"level\": \"confirm\", \"step\": \"hb role change vps-a --add easytier --apply --confirm\"}, {\"device\": \"ctl-linux\", \"role\": \"member\", \"check\": \"config\", \"state\": \"unknown\", \"detail\": \"无法读取远端舰队配置\", \"level\": \"\", \"step\": \"\"}], \"excess\": [], \"blocked\": [], \"config\": []}"
+   ]
+  ],
+  "日志": [
+   "WARNING 角色巡检：新增 23 项，越权 0 项，阻断 0 项，配置异常 0 项"
+  ],
+  "本机调用": [
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "192.0.2.10 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.20 sh -c 'if launchctl print system/com.hf.easytier >/dev/null 2>&1 && pgrep -f /opt/hf-easytier/easyti",
+   "198.51.100.7 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{en",
+   "198.51.100.7 sh -c 'cat /etc/hf-derp/certname 2>/dev/null'",
+   "198.51.100.7 sh -c 'systemctl is-active hf-derper.service hf-derp-admit.service'",
+   "198.51.100.7 sh -c 'systemctl is-active hf-easytier.service; /opt/hf-easytier/easytier-cli -p 127.0.0.1:15888 pee",
+   "198.51.100.7 systemctl show -p LoadState -p ActiveState waydroid.service",
+   "hc --version",
+   "hc machine ls --json",
+   "hc machine ls --json"
+  ],
+  "标准输出": "",
+  "退出码": 0,
+  "配置提交": ""
+ }
+}

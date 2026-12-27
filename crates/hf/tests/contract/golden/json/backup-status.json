@@ -1,0 +1,11 @@
+{
+ "exit": 0,
+ "mode": "shape",
+ "stdout": {
+  "keep": "number",
+  "last_at": "null",
+  "last_head": "null",
+  "rclone": "bool",
+  "targets": []
+ }
+}

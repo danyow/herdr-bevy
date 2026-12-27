@@ -1,0 +1,11 @@
+{
+ "处理器：桌面授权 写入失败回滚": [
+  1,
+  "▶ 安装 桌面专用访问密钥\n<SANDBOX>/bin/ssh-keygen: line 12: <SANDBOX>/remote/pc1/.ssh/hf-desktop-client: Permission denied\n<SANDBOX>/bin/ssh-keygen: line 13: <SANDBOX>/remote/pc1/.ssh/hf-desktop-client.pub: Permission denied\n已停止，声明未更新：安装 桌面专用访问密钥失败\n",
+  "",
+  {
+   "hc.log": "hc exec --on pc1 --timeout 30 sh -c k=\"$HOME/.ssh/hf-desktop-client\"; umask 077; mkdir -p \"$HOME/.ssh\"; [ -f \"$k\" ] || ssh-keygen -q -t ed25519 -N \"\" -C hf-desktop-client -f \"$k\" || exit 1; cut -d\" \" -f1,2 \"$k.pub\"\n",
+   "state/role-audit.jsonl": "{\"at\": <TS>, \"device\": \"pc1\", \"add\": [\"desktop-client\"], \"remove\": [], \"done\": [], \"error\": \"安装 桌面专用访问密钥失败\"}\n"
+  }
+ ]
+}

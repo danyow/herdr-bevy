@@ -1,0 +1,20 @@
+[package]
+name = "hf-tui"
+description = "hb 看板的界面库：图层与事件循环、看板外框、表格、表单、树、拖选复制，供核心与扩展共用"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+base64 = "0.22"
+libc = "0.2"
+ratatui = { version = "0.30", default-features = false, features = ["crossterm"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+toml = { version = "0.9", features = ["preserve_order"] }
+unicode-width = "0.2"

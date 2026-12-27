@@ -1,0 +1,21 @@
+{
+ "machines": [
+  [
+   "▼ 🟢 ctl（本机） 未接入 跳板 1 个终端",
+   "├── ▼ 🔴 box-mnt（容器） 不可用 跳板 1 个终端",
+   "│ └── 空闲 claude wk t-4",
+   "└── bash local shell t-1",
+   "▼ 🟢 mac 跳板 1 个终端（另有 1 个后台）",
+   "└── 工作 claude /Users/a/proj t-2",
+   "▼ 🟢 stray 不可用 0 个终端",
+   "▼ ⚪ cmd-node 跳板 0 个终端",
+   "vps SSH 跳板"
+  ],
+  [
+   "🟢 ctl（本机） 未接入 跳板 1 个终端",
+   "herdr — hc — hb —",
+   "Darwin <架构> 用户 <用户>",
+   "跳板：默认（首跳 自动选路 · 出站 系统路由）"
+  ]
+ ]
+}

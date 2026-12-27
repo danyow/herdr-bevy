@@ -1,0 +1,5 @@
+设置 nodes.box-mnt.restore = off
+删除 defaults.hc_wrap
+设置 defaults.extra_args = ["--x"]
+设置 nodes.mac-arm.yolo = false
+夹具

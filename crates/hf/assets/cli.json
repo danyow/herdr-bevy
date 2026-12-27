@@ -1,0 +1,7232 @@
+{
+ "raw": [
+  {
+   "argv": [
+    "launch"
+   ],
+   "usage": "hb launch [--in-hc] [--relay-site 站点] <agent> [参数...]"
+  },
+  {
+   "argv": [
+    "via"
+   ],
+   "usage": "hb via <节点> <命令行>"
+  },
+  {
+   "argv": [
+    "connect"
+   ],
+   "usage": "hb connect <节点> [端口]"
+  },
+  {
+   "argv": [
+    "proxy-connect"
+   ],
+   "usage": "hb proxy-connect <代理> <主机> <端口>"
+  },
+  {
+   "argv": [
+    "direct-connect"
+   ],
+   "usage": "hb direct-connect <主机> <端口>"
+  },
+  {
+   "argv": [
+    "--skill"
+   ],
+   "usage": "hb --skill"
+  },
+  {
+   "argv": [
+    "latency-target"
+   ],
+   "usage": "hb latency-target（无其他参数时进入目标端协议）"
+  },
+  {
+   "argv": [
+    "claude"
+   ],
+   "usage": "hb claude [参数...]（参数原样透传）"
+  },
+  {
+   "argv": [
+    "codex"
+   ],
+   "usage": "hb codex [参数...]（参数原样透传）"
+  }
+ ],
+ "tree": {
+  "path": [],
+  "options": [
+   {
+    "flags": [
+     "--help",
+     "-h"
+    ],
+    "takes_value": false,
+    "nargs": 0,
+    "choices": null,
+    "required": false,
+    "hidden": false
+   },
+   {
+    "flags": [
+     "--version"
+    ],
+    "takes_value": false,
+    "nargs": 0,
+    "choices": null,
+    "required": false,
+    "hidden": false
+   },
+   {
+    "flags": [
+     "--verbose",
+     "-v"
+    ],
+    "takes_value": false,
+    "nargs": 0,
+    "choices": null,
+    "required": false,
+    "hidden": false
+   }
+  ],
+  "positionals": [],
+  "subcommands": {
+   "gemini": {
+    "path": [
+     "gemini"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "启动 Gemini（与 hb launch gemini 相同）"
+   },
+   "grok": {
+    "path": [
+     "grok"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "启动 Grok（与 hb launch grok 相同）"
+   },
+   "claude": {
+    "path": [
+     "claude"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "启动 Claude（与 hb launch claude 相同）"
+   },
+   "codex": {
+    "path": [
+     "codex"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "启动 Codex（与 hb launch codex 相同）"
+   },
+   "status": {
+    "path": [
+     "status"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--all"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "查看整个舰队的 hc 终端"
+   },
+   "set": {
+    "path": [
+     "set"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--agent"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "node",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "switch",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "value",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "切换开关：hb set <节点|all> <yolo|restore|hc_wrap> <on|off|inherit>"
+   },
+   "config": {
+    "path": [
+     "config"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--if-stale"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--expected"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--message",
+       "-m"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "apply",
+       "pull",
+       "status",
+       "receive",
+       "publish",
+       "show",
+       "edit",
+       "set",
+       "unset",
+       "remote",
+       "rollback",
+       "log"
+      ],
+      "hidden": false
+     },
+     {
+      "dest": "path",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "value",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "舰队配置"
+   },
+   "join": {
+    "path": [
+     "join"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--repo"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--name"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--tag"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--no-control"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "把本机接入舰队（首次运行会创建配置仓库）"
+   },
+   "promote": {
+    "path": [
+     "promote"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "把本机提权为控制端"
+   },
+   "demote": {
+    "path": [
+     "demote"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "取消本机的控制端角色"
+   },
+   "fleet": {
+    "path": [
+     "fleet"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--host"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--user"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--port"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--proxy"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--herdr"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--promote"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--apply"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--revoke"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--tag"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "status",
+       "sync",
+       "upgrade",
+       "distribute",
+       "inventory",
+       "provision",
+       "install-herdr",
+       "promote",
+       "demote",
+       "trust",
+       "hostkey",
+       "reinstall",
+       "add",
+       "github-keys",
+       "rename"
+      ],
+      "hidden": false
+     },
+     {
+      "dest": "machine",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "new_name",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "节点管理（也可在看板中操作）"
+   },
+   "ssh": {
+    "path": [
+     "ssh"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "init": {
+      "path": [
+       "ssh",
+       "init"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "初始化运维端，私钥用舰队 age 托管给 secrets 设备"
+     },
+     "pin": {
+      "path": [
+       "ssh",
+       "pin"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--minimum"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "public_key",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "在当前节点固定核对过的运维签名公钥"
+     },
+     "adopt": {
+      "path": [
+       "ssh",
+       "adopt"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "经 hc 固定签名公钥、安装运维连接公钥并暂存投递（默认只预览）"
+     },
+     "key": {
+      "path": [
+       "ssh",
+       "key"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--new"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "输出本机专用登录公钥"
+     },
+     "status": {
+      "path": [
+       "ssh",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看授权矩阵及接收端、线路回执"
+     },
+     "enroll": {
+      "path": [
+       "ssh",
+       "enroll"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--account"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--public-key"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--local-key"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--host"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--port"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--host-keys"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--inside"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "登记已核对的 SSH 读写端点与账户"
+     },
+     "external": {
+      "path": [
+       "ssh",
+       "external"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {
+       "list": {
+        "path": [
+         "ssh",
+         "external",
+         "list"
+        ],
+        "options": [
+         {
+          "flags": [
+           "--help",
+           "-h"
+          ],
+          "takes_value": false,
+          "nargs": 0,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         }
+        ],
+        "positionals": [],
+        "subcommands": {},
+        "listed": true,
+        "help": "列出外部发起端及其可登录的机器"
+       },
+       "add": {
+        "path": [
+         "ssh",
+         "external",
+         "add"
+        ],
+        "options": [
+         {
+          "flags": [
+           "--help",
+           "-h"
+          ],
+          "takes_value": false,
+          "nargs": 0,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--alias"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--role"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": true,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--public-key"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": true,
+          "hidden": false
+         }
+        ],
+        "positionals": [
+         {
+          "dest": "name",
+          "nargs": null,
+          "choices": null,
+          "hidden": false
+         }
+        ],
+        "subcommands": {},
+        "listed": true,
+        "help": "登记外部发起端：公钥和舰队角色签入策略并投递"
+       },
+       "pair": {
+        "path": [
+         "ssh",
+         "external",
+         "pair"
+        ],
+        "options": [
+         {
+          "flags": [
+           "--help",
+           "-h"
+          ],
+          "takes_value": false,
+          "nargs": 0,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--target"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--alias"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--role"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--host"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--ttl"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         },
+         {
+          "flags": [
+           "--herdr-session"
+          ],
+          "takes_value": true,
+          "nargs": null,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         }
+        ],
+        "positionals": [
+         {
+          "dest": "name",
+          "nargs": null,
+          "choices": null,
+          "hidden": false
+         }
+        ],
+        "subcommands": {},
+        "listed": true,
+        "help": "显示 Whip 配对二维码，手机扫码后核对校验码并登记（不需要 whipair）"
+       },
+       "remove": {
+        "path": [
+         "ssh",
+         "external",
+         "remove"
+        ],
+        "options": [
+         {
+          "flags": [
+           "--help",
+           "-h"
+          ],
+          "takes_value": false,
+          "nargs": 0,
+          "choices": null,
+          "required": false,
+          "hidden": false
+         }
+        ],
+        "positionals": [
+         {
+          "dest": "name",
+          "nargs": null,
+          "choices": null,
+          "hidden": false
+         }
+        ],
+        "subcommands": {},
+        "listed": true,
+        "help": "撤销外部发起端，公钥指纹记入已撤销名单"
+       }
+      },
+      "subcommand_required": true,
+      "listed": true,
+      "help": "外部发起端（手机、平板等不装 hb 的设备）"
+     },
+     "rotate": {
+      "path": [
+       "ssh",
+       "rotate"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "public_key",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "登记新公钥，验证后再撤销旧公钥"
+     },
+     "revoke": {
+      "path": [
+       "ssh",
+       "revoke"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "fingerprint",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "从策略撤销公钥指纹"
+     },
+     "sync": {
+      "path": [
+       "ssh",
+       "sync"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "按舰队角色和角色目录同步 SSH 授权（默认只预览）"
+     },
+     "plan": {
+      "path": [
+       "ssh",
+       "plan"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--activate"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--isolate"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--level"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "keys",
+         "sessions",
+         "network"
+        ],
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "预览策略应用或节点隔离"
+     },
+     "apply": {
+      "path": [
+       "ssh",
+       "apply"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--activate"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "暂存或应用签名策略并回读"
+     },
+     "retry": {
+      "path": [
+       "ssh",
+       "retry"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "重试待应用的授权和隔离线路"
+     },
+     "isolate": {
+      "path": [
+       "ssh",
+       "isolate"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--level"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "keys",
+         "sessions",
+         "network"
+        ],
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--reason"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": true,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "预览或执行三级隔离"
+     },
+     "recover": {
+      "path": [
+       "ssh",
+       "recover"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--public-key"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--host-keys"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--tailscale-device"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--verified"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "登记新身份并显式恢复隔离线路和授权"
+     },
+     "acknowledge": {
+      "path": [
+       "ssh",
+       "acknowledge"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--evidence"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": true,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--restored"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "line",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "记录外部控制台的实际回读"
+     },
+     "bind": {
+      "path": [
+       "ssh",
+       "bind"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--level"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "sessions",
+         "network"
+        ],
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--adapter"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--approval-checked"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--complete"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--note"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "label",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "kind",
+        "nargs": null,
+        "choices": [
+         "tailscale",
+         "external",
+         "manual"
+        ],
+        "hidden": false
+       },
+       {
+        "dest": "resource",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "登记隔离线路所用的机外控制点"
+     },
+     "tunnel": {
+      "path": [
+       "ssh",
+       "tunnel"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "label",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "owner",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "unit",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "nodes",
+        "nargs": "+",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "登记健康对端可停止的 systemd 用户隧道"
+     },
+     "test": {
+      "path": [
+       "ssh",
+       "test"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--via"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--fingerprint"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "用专用密钥建立新 SSH 连接，核对规则与主机身份"
+     },
+     "inventory": {
+      "path": [
+       "ssh",
+       "inventory"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "只读盘点各设备现有的 SSH 登录授权"
+     },
+     "credentials-init": {
+      "path": [
+       "ssh",
+       "credentials-init"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "生成独立的运维 age 解密身份"
+     },
+     "credential-set": {
+      "path": [
+       "ssh",
+       "credential-set"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "name",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "通过标准输入读取并加密运维令牌"
+     },
+     "whip-host": {
+      "path": [
+       "ssh",
+       "whip-host"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--ttl"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "（内部）Whip 配对的目标机会话，经标准输入输出与运维端通信"
+     },
+     "receive": {
+      "path": [
+       "ssh",
+       "receive"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--node"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "mode",
+        "nargs": null,
+        "choices": [
+         "check",
+         "read",
+         "apply"
+        ],
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "从标准输入读取签名策略并返回本机回执"
+     },
+     "sessions": {
+      "path": [
+       "ssh",
+       "sessions"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看实时 SSH 会话"
+     },
+     "logins": {
+      "path": [
+       "ssh",
+       "logins"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--days"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--refresh"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--install"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--uninstall"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看各设备的 SSH 登录次数与内存占用"
+     },
+     "disconnect": {
+      "path": [
+       "ssh",
+       "disconnect"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--expect"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "session",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "断开指定 SSH 会话（默认只预览）"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "SSH 授权矩阵、密钥和节点隔离"
+   },
+   "derp": {
+    "path": [
+     "derp"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "status": {
+      "path": [
+       "derp",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "核对 DERP 服务、证书和 derpMap 登记"
+     },
+     "snippet": {
+      "path": [
+       "derp",
+       "snippet"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "输出要并入 Tailscale ACL 的 derpMap 段"
+     },
+     "sync": {
+      "path": [
+       "derp",
+       "sync"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--force"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "把 tailnet 节点公钥同步到各台 DERP"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "自建 DERP：状态、derpMap 片段与准入白名单同步"
+   },
+   "gh": {
+    "path": [
+     "gh"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "status": {
+      "path": [
+       "gh",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--cached"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "devices",
+        "nargs": "*",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "各设备 gh 的登录账号、令牌有效性、权限范围与过期时间"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期"
+   },
+   "punch-guard": {
+    "path": [
+     "punch-guard"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "install": {
+      "path": [
+       "punch-guard",
+       "install"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "安装或更新守护（推送脚本、配置与定时器）"
+     },
+     "uninstall": {
+      "path": [
+       "punch-guard",
+       "uninstall"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "移除守护，保留当前端口"
+     },
+     "probe": {
+      "path": [
+       "punch-guard",
+       "probe"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "只读探测候选端口的公网映射，不改配置"
+     },
+     "status": {
+      "path": [
+       "punch-guard",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看守护状态与切换历史"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "tailscaled 端口守护：端口打不通时自动换到可打洞的端口"
+   },
+   "traffic": {
+    "path": [
+     "traffic"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--refresh"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "show": {
+      "path": [
+       "traffic",
+       "show"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--refresh"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "显示最近一次读取的结果（默认操作）"
+     },
+     "calibrate": {
+      "path": [
+       "traffic",
+       "calibrate"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "used_gb",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "用服务商面板上本期已用量校准（先登记好 reset_day 和 mode）"
+     },
+     "install": {
+      "path": [
+       "traffic",
+       "install"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "安装或更新设备上的流量累计（推送脚本、配置与定时器）"
+     },
+     "uninstall": {
+      "path": [
+       "traffic",
+       "uninstall"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "移除设备上的定时器、脚本和配置，保留累计数据"
+     },
+     "status": {
+      "path": [
+       "traffic",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看设备上的配置、定时器状态和当前累计"
+     }
+    },
+    "subcommand_required": false,
+    "listed": true,
+    "help": "VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）"
+   },
+   "easytier": {
+    "path": [
+     "easytier"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "status": {
+      "path": [
+       "easytier",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看各设备的 EasyTier 对端与连接方式"
+     },
+     "apply": {
+      "path": [
+       "easytier",
+       "apply"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "按当前参数重新部署已声明角色的设备（参数或版本变化后使用）"
+     },
+     "bootstrap": {
+      "path": [
+       "easytier",
+       "bootstrap"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "node",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "macOS：推送一次性提权脚本，在设备上输一次管理员密码"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道"
+   },
+   "latency": {
+    "path": [
+     "latency"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "status": {
+      "path": [
+       "latency",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看矩阵缓存与探测就绪状态"
+     },
+     "prepare": {
+      "path": [
+       "latency",
+       "prepare"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--source"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "一键为源设备与接收端安装延迟探测授权"
+     },
+     "scan": {
+      "path": [
+       "latency",
+       "scan"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--source"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--prepare"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--detail"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--rounds"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--interval"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "扫描一台源设备或全矩阵"
+     },
+     "best": {
+      "path": [
+       "latency",
+       "best"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--source"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--top"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "按稳定性和延迟列出每个目标该走的线路"
+     },
+     "revoke": {
+      "path": [
+       "latency",
+       "revoke"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "name",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "撤销一台或全部源设备的探测授权和私钥"
+     },
+     "containers": {
+      "path": [
+       "latency",
+       "containers"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--probe"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "name",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看或测量容器的实际访问时间（到宿主机 + 进容器）"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "全设备连接延迟矩阵、准备与撤销"
+   },
+   "latency-auth": {
+    "path": [
+     "latency-auth"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "source-keys": {
+      "path": [
+       "latency-auth",
+       "source-keys"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "生成或读取源设备专用公钥"
+     },
+     "source-remove": {
+      "path": [
+       "latency-auth",
+       "source-remove"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "删除本机专用探测私钥"
+     },
+     "apply": {
+      "path": [
+       "latency-auth",
+       "apply"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "从标准输入应用独立授权区块"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "（内部）受限授权辅助命令"
+   },
+   "latency-worker": {
+    "path": [
+     "latency-worker"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--source"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": true,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--check"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "（内部）流式延迟工作器"
+   },
+   "latency-target": {
+    "path": [
+     "latency-target"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "（内部）目标设备固定探测协议"
+   },
+   "role": {
+    "path": [
+     "role"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "ls": {
+      "path": [
+       "role",
+       "ls"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "列出角色和 profile"
+     },
+     "show": {
+      "path": [
+       "role",
+       "show"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看设备的声明角色和推导依赖"
+     },
+     "check": {
+      "path": [
+       "role",
+       "check"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--static"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "只读核对声明与实际状态"
+     },
+     "plan": {
+      "path": [
+       "role",
+       "plan"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--static"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "列出需要处理的步骤，不执行"
+     },
+     "audit": {
+      "path": [
+       "role",
+       "audit"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--static"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "诊断超出角色的权限，不执行回收"
+     },
+     "patrol": {
+      "path": [
+       "role",
+       "patrol"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--static"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "执行一次巡检并记录新增问题，不回收权限"
+     },
+     "set": {
+      "path": [
+       "role",
+       "set"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--form"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "pc",
+         "vps",
+         "container"
+        ],
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "roles",
+        "nargs": "*",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "替换设备的角色"
+     },
+     "add": {
+      "path": [
+       "role",
+       "add"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--form"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "pc",
+         "vps",
+         "container"
+        ],
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "roles",
+        "nargs": "+",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "增加角色"
+     },
+     "rm": {
+      "path": [
+       "role",
+       "rm"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--form"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "pc",
+         "vps",
+         "container"
+        ],
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "roles",
+        "nargs": "+",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "移除角色声明，不卸载实际环境"
+     },
+     "map": {
+      "path": [
+       "role",
+       "map"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "term",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看角色、功能、组件和资源的对照"
+     },
+     "catalog": {
+      "path": [
+       "role",
+       "catalog"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "catalog_action",
+        "nargs": null,
+        "choices": [
+         "check"
+        ],
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "校验角色目录"
+     },
+     "residue": {
+      "path": [
+       "role",
+       "residue"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "只读盘点多余资源和占用，不执行清理"
+     },
+     "change": {
+      "path": [
+       "role",
+       "change"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--add"
+        ],
+        "takes_value": true,
+        "nargs": "+",
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--remove"
+        ],
+        "takes_value": true,
+        "nargs": "+",
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--workspace"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--confirm"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "预览增删角色；加 --apply --confirm 才安装或停用服务"
+     },
+     "sync": {
+      "path": [
+       "role",
+       "sync"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--confirm"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "按角色目录列出全舰队差异；加 --apply 补齐缺失项，绝不删除"
+     },
+     "clean": {
+      "path": [
+       "role",
+       "clean"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--purge"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--confirm-device"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "resources",
+        "nargs": "+",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "预览或清理指定的残留资源，默认只预览"
+     },
+     "ignore": {
+      "path": [
+       "role",
+       "ignore"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--reason"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--until"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--off"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "resource",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "标记资源为保留，不再告警"
+     },
+     "hooks": {
+      "path": [
+       "role",
+       "hooks"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "hook_action",
+        "nargs": null,
+        "choices": [
+         "install",
+         "uninstall"
+        ],
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "（内部）安装或移除本机 agent hook"
+     },
+     "init": {
+      "path": [
+       "role",
+       "init"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--confirm"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "预览或执行设备初始化，默认只预览"
+     },
+     "retire": {
+      "path": [
+       "role",
+       "retire"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "role",
+        "nargs": null,
+        "choices": [
+         "controller",
+         "temp-controller"
+        ],
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "预览或退役控制端角色"
+     },
+     "revoke": {
+      "path": [
+       "role",
+       "revoke"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--draft"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--apply"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "device",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "预览或收回超出角色的控制端权限"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "角色规则：对照、核对、变更和残留管理"
+   },
+   "node": {
+    "path": [
+     "node"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--name"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "本机节点身份"
+   },
+   "backup": {
+    "path": [
+     "backup"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--from"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--at"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "push",
+       "restore",
+       "status"
+      ],
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "配置备份"
+   },
+   "secret": {
+    "path": [
+     "secret"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "init",
+       "list",
+       "get",
+       "set",
+       "rm",
+       "escrow",
+       "recover"
+      ],
+      "hidden": false
+     },
+     {
+      "dest": "name",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "机密（age 加密，随配置同步）"
+   },
+   "doctor": {
+    "path": [
+     "doctor"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "检查本机环境"
+   },
+   "monitor": {
+    "path": [
+     "monitor"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--now"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）"
+   },
+   "service": {
+    "path": [
+     "service"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "status",
+       "start",
+       "stop",
+       "restart"
+      ],
+      "hidden": false
+     },
+     {
+      "dest": "service",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "管理桌面容器：状态、启动、停止或重启"
+   },
+   "open": {
+    "path": [
+     "open"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--via"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--route"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": [
+       "direct",
+       "clash",
+       "tailscale"
+      ],
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--entry"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": [
+       "auto",
+       "direct",
+       "clash",
+       "tailscale"
+      ],
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--egress"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": [
+       "system",
+       "direct",
+       "clash",
+       "tailscale"
+      ],
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--no-browser"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--terminal"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--resolution"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--stop"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "service",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）"
+   },
+   "jump-relay": {
+    "path": [
+     "jump-relay"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--config"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--check"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "运行跳板上的 SSH 固定转发命令"
+   },
+   "expose": {
+    "path": [
+     "expose"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--off"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "service",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "把服务暴露到 tailnet（或 --off 取消）"
+   },
+   "forward": {
+    "path": [
+     "forward"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "service",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": false,
+    "help": ""
+   },
+   "keep": {
+    "path": [
+     "keep"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "name",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "argv",
+      "nargs": "...",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>"
+   },
+   "tailscale": {
+    "path": [
+     "tailscale"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--node"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "up",
+       "status"
+      ],
+      "hidden": false
+     },
+     {
+      "dest": "machine",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node <节点名>"
+   },
+   "herdr": {
+    "path": [
+     "herdr"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "session",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "打开 Herdr 会话并载入它的挂载：hb herdr <会话>"
+   },
+   "session": {
+    "path": [
+     "session"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "ls": {
+      "path": [
+       "session",
+       "ls"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all",
+         "-a"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "列出本机与远端 Herdr 会话"
+     },
+     "new": {
+      "path": [
+       "session",
+       "new"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--on"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--mount"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--open"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "terminal",
+         "app"
+        ],
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "name",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "在本机或指定节点新建并启动命名会话，可选直接挂载到本机窗口"
+     },
+     "mount": {
+      "path": [
+       "session",
+       "mount"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--window",
+         "-w"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": true,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--replace"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--open"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "terminal",
+         "app"
+        ],
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "targets",
+        "nargs": "+",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "把远程会话挂载到指定（或新建）本机窗口"
+     },
+     "rename": {
+      "path": [
+       "session",
+       "rename"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--clear"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "alias",
+        "nargs": "?",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "设置或清除会话的显示别名（仅改 hb 配置）"
+     },
+     "start": {
+      "path": [
+       "session",
+       "start"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "启动会话"
+     },
+     "stop": {
+      "path": [
+       "session",
+       "stop"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "停止会话"
+     },
+     "restart": {
+      "path": [
+       "session",
+       "restart"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "重启会话"
+     },
+     "delete": {
+      "path": [
+       "session",
+       "delete"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--keep-refs"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "一步停止并删除会话（默认清理挂载与别名引用）"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除"
+   },
+   "session-picker": {
+    "path": [
+     "session-picker"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "（插件）勾选本会话挂载的远程会话"
+   },
+   "session-machines": {
+    "path": [
+     "session-machines"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--show"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "session",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "machines",
+      "nargs": "*",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …"
+   },
+   "session-route": {
+    "path": [
+     "session-route"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--probe"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "session",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "mount",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "route",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]"
+   },
+   "route": {
+    "path": [
+     "route"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": "?",
+      "choices": [
+       "ls",
+       "probe",
+       "pin",
+       "unpin"
+      ],
+      "hidden": false
+     },
+     {
+      "dest": "node",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     },
+     {
+      "dest": "route",
+      "nargs": "?",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "连接方式：查看、测速、钉住"
+   },
+   "clash": {
+    "path": [
+     "clash"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "status": {
+      "path": [
+       "clash",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--check"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看设备、订阅和 Tailnet 资源状态"
+     },
+     "inspect": {
+      "path": [
+       "clash",
+       "inspect"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "只读查看各设备上 Clash 的安装和运行现状"
+     },
+     "import": {
+      "path": [
+       "clash",
+       "import"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       },
+       {
+        "dest": "source",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "把完整 Clash 配置导入为加密 profile"
+     },
+     "refresh": {
+      "path": [
+       "clash",
+       "refresh"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "刷新已登记订阅并生成加密快照"
+     },
+     "preview": {
+      "path": [
+       "clash",
+       "preview"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看受管字段和验证结果"
+     },
+     "compose": {
+      "path": [
+       "clash",
+       "compose"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--refresh"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--write"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--isolated"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "按设备合成完整配置：上游订阅、自建节点、规则名单与受管网络"
+     },
+     "publish": {
+      "path": [
+       "clash",
+       "publish"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--refresh"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--url"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--rotate"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--import"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "合成并发布设备专属订阅，可直接导入该设备的 Clash"
+     },
+     "gateways": {
+      "path": [
+       "clash",
+       "gateways"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--refresh"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看局域网 Tailnet 网关的登记地址与当前地址；--refresh 处理有变化的网关"
+     },
+     "verify": {
+      "path": [
+       "clash",
+       "verify"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--static"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--live"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "隔离验证候选配置和 Tailnet 资源"
+     },
+     "apply": {
+      "path": [
+       "clash",
+       "apply"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--skip-isolated"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "应用已提交的加密 profile"
+     },
+     "rollback": {
+      "path": [
+       "clash",
+       "rollback"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--version"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "恢复应用前备份"
+     },
+     "scene": {
+      "path": [
+       "clash",
+       "scene"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "target",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "按当前网络证据切换预置 selector"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "Clash 网络配置：查看、刷新、验证、应用与回退"
+   },
+   "naming": {
+    "path": [
+     "naming"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "takeover",
+       "undo"
+      ],
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）"
+   },
+   "board": {
+    "path": [
+     "board"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--tab"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--reclaim"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--popup"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "打开看板"
+   },
+   "board-popup": {
+    "path": [
+     "board-popup"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": true,
+    "help": "在 Herdr 的临时覆盖窗格中打开看板"
+   },
+   "hook": {
+    "path": [
+     "hook"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "agent",
+      "nargs": null,
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": false,
+    "help": ""
+   },
+   "restore": {
+    "path": [
+     "restore"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--auto"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": false,
+    "help": ""
+   },
+   "pane-shell": {
+    "path": [
+     "pane-shell"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": false,
+    "help": ""
+   },
+   "shell-path": {
+    "path": [
+     "shell-path"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {},
+    "listed": false,
+    "help": ""
+   },
+   "shell": {
+    "path": [
+     "shell"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": null,
+      "choices": [
+       "install",
+       "uninstall",
+       "status"
+      ],
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "管理 hb 写入 shell 启动文件的内容"
+   },
+   "daemon": {
+    "path": [
+     "daemon"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "action",
+      "nargs": "?",
+      "choices": [
+       "run",
+       "ensure",
+       "restart"
+      ],
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": false,
+    "help": ""
+   },
+   "spawn": {
+    "path": [
+     "spawn"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--on"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--cwd"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--name"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--label"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--session"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--workspace"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--focus"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--relay-site"
+      ],
+      "takes_value": true,
+      "nargs": null,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--json"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [
+     {
+      "dest": "command",
+      "nargs": "...",
+      "choices": null,
+      "hidden": false
+     }
+    ],
+    "subcommands": {},
+    "listed": true,
+    "help": "开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话"
+   },
+   "skill": {
+    "path": [
+     "skill"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "install": {
+      "path": [
+       "skill",
+       "install"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--agent"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "安装或更新到本机各 agent 的 skill 目录"
+     },
+     "status": {
+      "path": [
+       "skill",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--agent"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "查看各 agent 的 skill 是否齐全、是否过期"
+     },
+     "uninstall": {
+      "path": [
+       "skill",
+       "uninstall"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--agent"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "删除 hb 下发的 skill，保留手写的"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "安装或查看各 agent 的 hb、hc、herdr 技能手册"
+   },
+   "rules": {
+    "path": [
+     "rules"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "status": {
+      "path": [
+       "rules",
+       "status"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--device"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "只读查看入口目录与 AGENTS.md 的差异"
+     },
+     "sync": {
+      "path": [
+       "rules",
+       "sync"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--device"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--prune"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "创建或更新入口目录和 AGENTS.md，来源改名时迁移旧入口；不覆盖手写文件、不删除残留"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）"
+   },
+   "work": {
+    "path": [
+     "work"
+    ],
+    "options": [
+     {
+      "flags": [
+       "--help",
+       "-h"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     }
+    ],
+    "positionals": [],
+    "subcommands": {
+     "trees": {
+      "path": [
+       "work",
+       "trees"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all",
+         "-a"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--unmerged"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--idle"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--repo"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--sort"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": [
+         "active",
+         "created",
+         "mem",
+         "name",
+         "size"
+        ],
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--live"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "附属工作树：合并、改动、未推送、磁盘、内存、最近活跃与建议"
+     },
+     "show": {
+      "path": [
+       "work",
+       "show"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "name",
+        "nargs": null,
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "单个工作树的完整证据"
+     },
+     "sessions": {
+      "path": [
+       "work",
+       "sessions"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--all"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "登记的会话及其需求、MR 与工作树"
+     },
+     "reclaim": {
+      "path": [
+       "work",
+       "reclaim"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--yes",
+         "-y"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--dry-run"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--exclude"
+        ],
+        "takes_value": true,
+        "nargs": null,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--no-fetch"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--keep-containers"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--orphan-containers"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "一键回收：删除全部可回收的附属工作树目录，分支保留"
+     },
+     "cleanup-preview": {
+      "path": [
+       "work",
+       "cleanup-preview"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--reclaimable"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--fetch"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "paths",
+        "nargs": "*",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "为工作树生成删除预览票据（不删除）"
+     },
+     "cleanup-apply": {
+      "path": [
+       "work",
+       "cleanup-apply"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--fetch"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [
+       {
+        "dest": "tokens",
+        "nargs": "+",
+        "choices": null,
+        "hidden": false
+       }
+      ],
+      "subcommands": {},
+      "listed": true,
+      "help": "凭预览票据删除工作树（执行前重新复核）"
+     },
+     "scan": {
+      "path": [
+       "work",
+       "scan"
+      ],
+      "options": [
+       {
+        "flags": [
+         "--help",
+         "-h"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--disk"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       },
+       {
+        "flags": [
+         "--json"
+        ],
+        "takes_value": false,
+        "nargs": 0,
+        "choices": null,
+        "required": false,
+        "hidden": false
+       }
+      ],
+      "positionals": [],
+      "subcommands": {},
+      "listed": true,
+      "help": "立即采集一次"
+     }
+    },
+    "subcommand_required": true,
+    "listed": true,
+    "help": "工作台：本机工作树、合并证据、会话与需求/MR 关联"
+   }
+  },
+  "subcommand_required": false
+ }
+}

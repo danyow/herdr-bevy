@@ -1,0 +1,1399 @@
+{
+ "刷新": [
+  0,
+  "ctl  本期 2026-11-05–2026-12-04  出站 1.2GB  入站 5.0GB  计费 7.7GB（未设额度）  读取于 0 秒前\nvps  本期 2026-11-05–2026-12-04  出站 1.2GB  入站 5.0GB  计费 5.0GB / 1.0TB（0%）  读取于 0 秒前\nvps-b  本期 2026-11-05–2026-12-04  出站 1.2GB  入站 5.0GB  计费 6.2GB（未设额度）  读取于 0 秒前\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/ssh-task-13597287",
+    "{\"reset_day\": 5, \"days\": 14}"
+   ],
+   [
+    "home/ssh-task-29415992",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "home/sudo-argv",
+    "d97eab2b67379fd6\nrun --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-a\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 0, \"seed_base\": 0, \"seed_period\": \"\"}, {\"device\": \"vps-b\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 1, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 0, \"seed_base\": 0, \"seed_period\": \"\"}, {\"device\": \"ctl-linux\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 1, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\"}]}"
+   ]
+  ]
+ ],
+ "刷新 JSON": [
+  0,
+  "[\n  {\n    \"device\": \"vps-a\",\n    \"at\": <TS>,\n    \"checked\": <TS>,\n    \"error\": \"vps 没有返回结果（退出码 127）： | tr -d '\\\"'\\\"'\\\"\\\\'\\\"'\\\"'; }\\nexport PATH=\\\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\\\"\\nh=$(hf_find hb); if [ -z \\\"$h\\\" ] || ! \\\"$h\\\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\\nexec sudo -n \\\"$h\\\" internal traffic-agent run --json\\n'\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"2026-11-05\",\n    \"period_end\": \"\",\n    \"rx\": 1,\n    \"tx\": 2,\n    \"quota\": 1000000000000,\n    \"mode\": \"max\",\n    \"reset_day\": 5,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 2,\n    \"percent\": 2e-10,\n    \"findings\": []\n  },\n  {\n    \"device\": \"vps-b\",\n    \"at\": <TS>,\n    \"checked\": <TS>,\n    \"error\": \"vps-b 没有返回结果（退出码 127）： | tr -d '\\\"'\\\"'\\\"\\\\'\\\"'\\\"'; }\\nexport PATH=\\\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\\\"\\nh=$(hf_find hb); if [ -z \\\"$h\\\" ] || ! \\\"$h\\\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\\nexec sudo -n \\\"$h\\\" internal traffic-agent run --json\\n'\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"\",\n    \"rx\": 0,\n    \"tx\": 0,\n    \"quota\": 0,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 0,\n    \"percent\": null,\n    \"findings\": []\n  },\n  {\n    \"device\": \"ctl-linux\",\n    \"at\": <TS>,\n    \"checked\": <TS>,\n    \"error\": \"ctl 没有返回结果（退出码 1）：sudo: a password is required\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"\",\n    \"rx\": 0,\n    \"tx\": 0,\n    \"quota\": 0,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 1500000000,\n    \"seed_base\": 1000,\n    \"seed_period\": \"2026-11-05\",\n    \"counted\": 0,\n    \"percent\": null,\n    \"findings\": []\n  }\n]\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ],
+   [
+    "home/sudo-argv",
+    "d97eab2b67379fd6\nrun --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-a\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"vps 没有返回结果（退出码 127）： | tr -d '\\\"'\\\"'\\\"\\\\'\\\"'\\\"'; }\\nexport PATH=\\\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\\\"\\nh=$(hf_find hb); if [ -z \\\"$h\\\" ] || ! \\\"$h\\\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\\nexec sudo -n \\\"$h\\\" internal traffic-agent run --json\\n'\", \"installed\": false, \"interface\": \"\", \"period_start\": \"2026-11-05\", \"period_end\": \"\", \"rx\": 1, \"tx\": 2, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [], \"updated\": 0, \"seed\": 0, \"seed_base\": 0, \"seed_period\": \"\"}, {\"device\": \"vps-b\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"vps-b 没有返回结果（退出码 127）： | tr -d '\\\"'\\\"'\\\"\\\\'\\\"'\\\"'; }\\nexport PATH=\\\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\\\"\\nh=$(hf_find hb); if [ -z \\\"$h\\\" ] || ! \\\"$h\\\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\\nexec sudo -n \\\"$h\\\" internal traffic-agent run --json\\n'\", \"installed\": false, \"interface\": \"\", \"period_start\": \"\", \"period_end\": \"\", \"rx\": 0, \"tx\": 0, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 1, \"daily\": [], \"updated\": 0, \"seed\": 0, \"seed_base\": 0, \"seed_period\": \"\"}, {\"device\": \"ctl-linux\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"ctl 没有返回结果（退出码 1）：sudo: a password is required\", \"installed\": false, \"interface\": \"\", \"period_start\": \"\", \"period_end\": \"\", \"rx\": 0, \"tx\": 0, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 1, \"daily\": [], \"updated\": 0, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\"}]}"
+   ]
+  ]
+ ],
+ "刷新回复异常": [
+  1,
+  "",
+  "hb: 'list' object has no attribute 'get'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": [1]}\n"
+   ],
+   [
+    "home/ssh-task-13597287",
+    "{\"reset_day\": 5, \"days\": 14}"
+   ],
+   [
+    "home/ssh-task-29415992",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "home/sudo-argv",
+    "d97eab2b67379fd6\nrun --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ]
+  ]
+ ],
+ "刷新无设备": [
+  0,
+  "没有设备登记 [role_params.<设备>.traffic]\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ]
+  ]
+ ],
+ "提权不是 Mac": [
+  1,
+  "",
+  "hb: vps-b 不是 macOS；Linux 直接用 hb role change vps-b --add easytier 部署\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "提权推送": [
+  0,
+  "在 mac 的终端运行下面这行，输入一次管理员密码：\nsudo sh /Users/alice/.local/share/hf/easytier-bootstrap/easytier/bootstrap-macos.sh\n完成后执行 hb role change mac-arm --add easytier --apply --confirm\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/arch",
+    "arm64\n"
+   ],
+   [
+    "home/bundle-bootstrap",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\neasytier/easytier.sha256 b'0' False 0o4 8433ac1280f34c35"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.7.0-macos-aarch64-ed629edd0339/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.7.0/easytier-macos-aarch64-v2.7.0.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'd=\"$HOME/.local/share/hf/easytier-bootstrap\"; rm -rf \"$d\"; mkdir -p \"$d\" && base64 -d | tar -xz -C \"$d\" && echo \"$d/easytier/bootstrap-macos.sh\"'\n"
+   ],
+   [
+    "state/easytier/2.7.0-macos-aarch64-ed629edd0339/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.7.0-macos-aarch64-ed629edd0339/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ],
+ "提权推送失败": [
+  1,
+  "",
+  "hb: 推送到 mac-arm 失败：解包中\n/Users/alice/.local/share/hf/easytier-bootstrap/easytier/bootstrap-macos.sh\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/bundle-bootstrap",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\neasytier/easytier.sha256 b'0' False 0o4 8433ac1280f34c35"
+   ],
+   [
+    "home/code",
+    "1\n"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.7.0-macos-x86_64-ed629edd0339/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.7.0/easytier-macos-x86_64-v2.7.0.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'd=\"$HOME/.local/share/hf/easytier-bootstrap\"; rm -rf \"$d\"; mkdir -p \"$d\" && base64 -d | tar -xz -C \"$d\" && echo \"$d/easytier/bootstrap-macos.sh\"'\n"
+   ],
+   [
+    "state/easytier/2.7.0-macos-x86_64-ed629edd0339/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.7.0-macos-x86_64-ed629edd0339/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ],
+ "提权未知设备": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "提权系统不支持": [
+  1,
+  "",
+  "hb: old-mac 的系统 macos 不支持 EasyTier\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "提权缺设备": [
+  2,
+  "",
+  "usage: hb easytier bootstrap [-h] 设备\nhb easytier bootstrap: error: the following arguments are required: 设备\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ]
+  ]
+ ],
+ "校准内联表": [
+  0,
+  "提交失败：git add -A: fatal: not a git repository (or any of the parent directories): .git\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\nvps：本期 2026-11-05–2026-12-04 计费量按面板 1.0GB 起算（当时自采 6.2GB），下一期自动不再计入\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a]\ntraffic = {reset_day = 5,seed_gb = 1.0,seed_base = 6250000000,seed_period = \"2026-11-05\"}\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-mac.hf\n    HostName old-mac\n    User alice\n    ProxyCommand <HB_BIN> connect old-mac\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-b.hf\n    HostName vps-b\n    User root\n    ProxyCommand <HB_BIN> connect vps-b\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"reset_day\": 5, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-a\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 5, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 1000000000, \"seed_base\": 6250000000, \"seed_period\": \"2026-11-05\"}]}"
+   ]
+  ]
+ ],
+ "校准别名表": [
+  0,
+  "提交失败：git add -A: fatal: not a git repository (or any of the parent directories): .git\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\nctl：本期 2026-11-05–2026-12-04 计费量按面板 120.5GB 起算（当时自采 1.2GB），下一期自动不再计入\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl.traffic]\nmode = \"out\"\nseed_gb = 120.457   # 面板\nseed_base=1250000000\nseed_period = \"2026-11-05\"\n\n# 结尾注释\n\n[role_params.vps-a.traffic]\nreset_day = 5\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-mac.hf\n    HostName old-mac\n    User alice\n    ProxyCommand <HB_BIN> connect old-mac\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-b.hf\n    HostName vps-b\n    User root\n    ProxyCommand <HB_BIN> connect vps-b\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "d97eab2b67379fd6\nrun --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"ctl-linux\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 0, \"mode\": \"out\", \"reset_day\": 1, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 120456700000, \"seed_base\": 1250000000, \"seed_period\": \"2026-11-05\"}]}"
+   ]
+  ]
+ ],
+ "校准原位换值": [
+  1,
+  "",
+  "hb: 缺少 [role_params.ctl-linux.traffic]\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5   # 面板\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n\n# 结尾注释\n\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "d97eab2b67379fd6\nrun --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-a\", \"at\": <TS>, \"rx\": 1, \"tx\": 2, \"quota\": 3, \"period_start\": \"2026-11-05\"}, {\"device\": \"gone\", \"at\": <TS>, \"rx\": 1}, {\"device\": \"vps-b\", \"error\": \"旧错误\", \"checked\": <TS>}]}"
+   ]
+  ]
+ ],
+ "校准取值无效": [
+  2,
+  "",
+  "usage: hb traffic calibrate [-h] 设备 已用GB\nhb traffic calibrate: error: argument 已用GB: invalid float value: '1x'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ]
+  ]
+ ],
+ "校准子表": [
+  1,
+  "",
+  "hb: vps 读取失败，未校准：role_params.vps-a.traffic 有未知字段：x\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.traffic]\nreset_day = 5\n[role_params.vps-a.traffic.x]\nq = 1\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ]
+  ]
+ ],
+ "校准带警告": [
+  1,
+  "",
+  "hb: vps 读取失败，未校准：vps 没有返回结果（退出码 127）： | tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal traffic-agent run --json\n'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a]\ntraffic = {reset_day = 5}\n\n[bogus_section]\n"
+   ]
+  ]
+ ],
+ "校准帮助": [
+  0,
+  "usage: hb traffic calibrate [-h] 设备 已用GB\n\npositional arguments:\n  设备\n  已用GB        面板当前显示的本期已用量，按计费方式口径\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ]
+  ]
+ ],
+ "校准未安装": [
+  1,
+  "",
+  "hb: vps 读取失败，未校准：未安装，运行 hb traffic install vps\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": false}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"reset_day\": 5, \"days\": 14}"
+   ]
+  ]
+ ],
+ "校准未登记": [
+  1,
+  "",
+  "hb: mac-arm 读取失败，未校准：缺少 [role_params.mac-arm.traffic]\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ]
+  ]
+ ],
+ "校准未知设备": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ]
+  ]
+ ],
+ "校准本机（先遇到同设备的其他段）": [
+  1,
+  "",
+  "hb: 缺少 [role_params.ctl-linux.traffic]\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "d97eab2b67379fd6\nrun --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ]
+  ]
+ ],
+ "校准点分键": [
+  0,
+  "提交失败：git add -A: fatal: not a git repository (or any of the parent directories): .git\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\nvps：本期 2026-11-05–2026-12-04 计费量按面板 1.0GB 起算（当时自采 6.2GB），下一期自动不再计入\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params]\nvps-a.traffic.reset_day = 5\nvps-a.traffic.seed_gb = 1.0\nvps-a.traffic.seed_base = 6250000000\nvps-a.traffic.seed_period = \"2026-11-05\"\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-mac.hf\n    HostName old-mac\n    User alice\n    ProxyCommand <HB_BIN> connect old-mac\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-b.hf\n    HostName vps-b\n    User root\n    ProxyCommand <HB_BIN> connect vps-b\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"reset_day\": 5, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-a\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 5, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 1000000000, \"seed_base\": 6250000000, \"seed_period\": \"2026-11-05\"}]}"
+   ]
+  ]
+ ],
+ "校准空表": [
+  0,
+  "提交失败：git add -A: fatal: not a git repository (or any of the parent directories): .git\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\nvps-b：本期 2026-11-05–2026-12-04 计费量按面板 2.0TB 起算（当时自采 6.2GB），下一期自动不再计入\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\nseed_gb = 2000.0\nseed_base = 6250000000\nseed_period = \"2026-11-05\"\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-mac.hf\n    HostName old-mac\n    User alice\n    ProxyCommand <HB_BIN> connect old-mac\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-b.hf\n    HostName vps-b\n    User root\n    ProxyCommand <HB_BIN> connect vps-b\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-b\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 1, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 2000000000000, \"seed_base\": 6250000000, \"seed_period\": \"2026-11-05\"}]}"
+   ]
+  ]
+ ],
+ "校准缺参数": [
+  2,
+  "",
+  "usage: hb traffic calibrate [-h] 设备 已用GB\nhb traffic calibrate: error: the following arguments are required: 已用GB\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ]
+  ]
+ ],
+ "校准表在文件末尾": [
+  0,
+  "提交失败：git add -A: fatal: not a git repository (or any of the parent directories): .git\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\nvps：本期 2026-11-05–2026-12-04 计费量按面板 7.0GB 起算（当时自采 1.2GB），下一期自动不再计入\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.\"vps-a\".traffic] # 表头注释\nmode = \"out\"\nseed_gb = 7.0\nseed_base = 1250000000\nseed_period = \"2026-11-05\"\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-mac.hf\n    HostName old-mac\n    User alice\n    ProxyCommand <HB_BIN> connect old-mac\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-b.hf\n    HostName vps-b\n    User root\n    ProxyCommand <HB_BIN> connect vps-b\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"reset_day\": 1, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-a\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 0, \"mode\": \"out\", \"reset_day\": 1, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 7000000000, \"seed_base\": 1250000000, \"seed_period\": \"2026-11-05\"}]}"
+   ]
+  ]
+ ],
+ "校准读取失败": [
+  1,
+  "",
+  "hb: vps 读取失败，未校准：vps 没有返回结果（退出码 127）： | tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal traffic-agent run --json\n'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ]
+  ]
+ ],
+ "校准负数": [
+  1,
+  "",
+  "hb: 已用量不能为负数\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ]
+  ]
+ ],
+ "校准远端": [
+  0,
+  "提交失败：git add -A: fatal: not a git repository (or any of the parent directories): .git\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\nvps：本期 2026-11-05–2026-12-04 计费量按面板 62.5MB 起算（当时自采 5.0GB），下一期自动不再计入\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\nseed_gb = 0.062\nseed_base = 5000000000\nseed_period = \"2026-11-05\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-mac.hf\n    HostName old-mac\n    User alice\n    ProxyCommand <HB_BIN> connect old-mac\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-b.hf\n    HostName vps-b\n    User root\n    ProxyCommand <HB_BIN> connect vps-b\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"reset_day\": 5, \"days\": 14}"
+   ],
+   [
+    "state/traffic.json",
+    "{\"at\": <TS>, \"rows\": [{\"device\": \"vps-a\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]], \"updated\": 12.5, \"seed\": 62500000, \"seed_base\": 5000000000, \"seed_period\": \"2026-11-05\"}, {\"device\": \"gone\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"\", \"installed\": false, \"interface\": \"\", \"period_start\": \"\", \"period_end\": \"\", \"rx\": 1, \"tx\": 0, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 1, \"daily\": [], \"updated\": 0, \"seed\": 0, \"seed_base\": 0, \"seed_period\": \"\"}, {\"device\": \"vps-b\", \"at\": <TS>, \"checked\": <TS>, \"error\": \"旧错误\", \"installed\": false, \"interface\": \"\", \"period_start\": \"\", \"period_end\": \"\", \"rx\": 0, \"tx\": 0, \"quota\": 0, \"mode\": \"sum\", \"reset_day\": 1, \"daily\": [], \"updated\": 0, \"seed\": 0, \"seed_base\": 0, \"seed_period\": \"\"}]}"
+   ]
+  ]
+ ],
+ "校准非有限数": [
+  1,
+  "",
+  "hb: vps 读取失败，未校准：vps 没有返回结果（退出码 127）： | tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal traffic-agent run --json\n'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+   ]
+  ]
+ ],
+ "部署 Mac": [
+  0,
+  "已安装 hf-easytier\n警告\n用 hb easytier status mac-arm 查看对端与连接方式\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/arch",
+    "arm64\n"
+   ],
+   [
+    "home/bundle-install",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.7.0-macos-aarch64-ed629edd0339/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.7.0/easytier-macos-aarch64-v2.7.0.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'if [ ! -x /opt/hf/libexec/easytier-apply ] || [ ! -f /opt/hf/libexec/easytier.sha256 ]; then echo no-helper; elif sudo -n -l /opt/hf/libexec/easytier-apply >/dev/null 2>&1; then echo ready; else echo no-sudo; fi'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'd=$(mktemp -d) || exit 1; trap '\"'\"'rm -rf \"$d\"'\"'\"' EXIT; base64 -d | tar -xz -C \"$d\" || exit 1; sudo -n /opt/hf/libexec/easytier-apply --from \"$d/easytier\" on mac-arm 10.144.0.3/24 11010 '\"'\"''\"'\"' --private-mode true --rpc-portal 127.0.0.1:15888 -l udp://0.0.0.0:11010 -l tcp://0.0.0.0:11010 --latency-first -p tcp://198.51.100.7:11020 -p udp://198.51.100.7:11020 --stun-servers 111.206.174.2:3478 106.13.248.6:3478 116.162.157.194:3478'\n"
+   ],
+   [
+    "state/easytier/2.7.0-macos-aarch64-ed629edd0339/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.7.0-macos-aarch64-ed629edd0339/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ],
+ "部署 Mac 无免密": [
+  1,
+  "",
+  "hb: mac：受管入口未配置免密 sudo；先执行 hb easytier bootstrap mac-arm，在该 Mac 的终端运行给出的命令\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/mac-state",
+    "no-sudo\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'if [ ! -x /opt/hf/libexec/easytier-apply ] || [ ! -f /opt/hf/libexec/easytier.sha256 ]; then echo no-helper; elif sudo -n -l /opt/hf/libexec/easytier-apply >/dev/null 2>&1; then echo ready; else echo no-sudo; fi'\n"
+   ]
+  ]
+ ],
+ "部署 Mac 未提权": [
+  1,
+  "",
+  "hb: mac：受管入口未安装；先执行 hb easytier bootstrap mac-arm，在该 Mac 的终端运行给出的命令\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/mac-state",
+    "no-helper\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 alice@198.51.100.20 sh -c 'if [ ! -x /opt/hf/libexec/easytier-apply ] || [ ! -f /opt/hf/libexec/easytier.sha256 ]; then echo no-helper; elif sudo -n -l /opt/hf/libexec/easytier-apply >/dev/null 2>&1; then echo ready; else echo no-sudo; fi'\n"
+   ]
+  ]
+ ],
+ "部署 STUN 无效": [
+  1,
+  "",
+  "hb: Expected 4 octets in 'stun.example'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"stun.example:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署下载失败": [
+  1,
+  "",
+  "hb: 下载 EasyTier 2.6.9 失败：curl: (22) The requested URL returned error: 404\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.9-linux-x86_64-90a2516a34d4/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.9/easytier-linux-x86_64-v2.6.9.zip\n"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n"
+   ]
+  ]
+ ],
+ "部署反掩码": [
+  0,
+  "已安装 hf-easytier\n警告\n用 hb easytier status vps-b 查看对端与连接方式\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.2/0.0.0.255\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/bundle-install",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.9-linux-x86_64-90a2516a34d4/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.9/easytier-linux-x86_64-v2.6.9.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'd=$(mktemp -d) || exit 1; trap '\"'\"'rm -rf \"$d\"'\"'\"' EXIT; base64 -d | tar -xz -C \"$d\" || exit 1; r=; [ \"$(id -u)\" = 0 ] || r=\"sudo -n\"; $r sh \"$d/easytier/install.sh\" on vps-b 10.0.0.2/0.0.0.255 11010 '\"'\"''\"'\"' --private-mode true --rpc-portal 127.0.0.1:15888 -l udp://0.0.0.0:11010 -l tcp://0.0.0.0:11010 --latency-first -p tcp://198.51.100.7:11020 -p udp://198.51.100.7:11020 --stun-servers 192.0.2.1:3478 192.0.2.2:3479 --disable-p2p true --disable-tcp-hole-punching true'\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ],
+ "部署发布包缺文件": [
+  1,
+  "",
+  "hb: EasyTier 发布包缺少 easytier-cli\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"71ec13681557ccd9a26b2f78aea0affc4b6b7df1b62d3bcb4f4580f42e94fe7a\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"71ec13681557ccd9a26b2f78aea0affc4b6b7df1b62d3bcb4f4580f42e94fe7a\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.9-linux-x86_64-71ec13681557/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.9/easytier-linux-x86_64-v2.6.9.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-71ec13681557/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-71ec13681557/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署发现节点": [
+  0,
+  "已安装 hf-easytier\n警告\n用 hb easytier status vps-a 查看对端与连接方式\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/bundle-install",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.9-linux-x86_64-90a2516a34d4/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.9/easytier-linux-x86_64-v2.6.9.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.7 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.7 sh -c 'd=$(mktemp -d) || exit 1; trap '\"'\"'rm -rf \"$d\"'\"'\"' EXIT; base64 -d | tar -xz -C \"$d\" || exit 1; r=; [ \"$(id -u)\" = 0 ] || r=\"sudo -n\"; $r sh \"$d/easytier/install.sh\" on vps-a '\"'\"''\"'\"' 11020 198.51.100.7 --private-mode true --rpc-portal 127.0.0.1:15888 -l tcp://198.51.100.7:11020 -l udp://198.51.100.7:11020'\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ],
+ "部署地址无效": [
+  1,
+  "",
+  "hb: vps-b 的 EasyTier 地址无效：Expected 4 octets in '10.0.0'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0/8\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署多个斜杠": [
+  1,
+  "",
+  "hb: vps-b 的 EasyTier 地址无效：Only one '/' permitted in '10.0.0.1/8/8'\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.1/8/8\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署多余参数": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: b\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ]
+  ]
+ ],
+ "部署帮助": [
+  0,
+  "usage: hb easytier apply [-h] 设备\n\npositional arguments:\n  设备\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ]
+  ]
+ ],
+ "部署开关无效": [
+  1,
+  "",
+  "hb: vps-b 的 EasyTier p2p 应为 true 或 false\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.1\"\nflag = 1\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = \"no\"\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署成员": [
+  0,
+  "已安装 hf-easytier\n警告\n用 hb easytier status vps-b 查看对端与连接方式\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/bundle-install",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.9-linux-x86_64-90a2516a34d4/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.9/easytier-linux-x86_64-v2.6.9.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'd=$(mktemp -d) || exit 1; trap '\"'\"'rm -rf \"$d\"'\"'\"' EXIT; base64 -d | tar -xz -C \"$d\" || exit 1; r=; [ \"$(id -u)\" = 0 ] || r=\"sudo -n\"; $r sh \"$d/easytier/install.sh\" on vps-b 10.144.0.2/255.255.255.0 11010 '\"'\"''\"'\"' --private-mode true --rpc-portal 127.0.0.1:15888 -l udp://0.0.0.0:11010 -l tcp://0.0.0.0:11010 --latency-first -p tcp://198.51.100.7:11020 -p udp://198.51.100.7:11020 --stun-servers 192.0.2.1:3478 192.0.2.2:3479 --disable-p2p true --disable-tcp-hole-punching true'\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ],
+ "部署成员：发布包哈希不符": [
+  1,
+  "",
+  "hb: EasyTier 2.6.4 发布包的 SHA-256 与登记的不符，没有安装\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.4-linux-x86_64-61b659eaedba/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.4/easytier-linux-x86_64-v2.6.4.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n"
+   ]
+  ]
+ ],
+ "部署掩码无效": [
+  1,
+  "",
+  "hb: vps-b 的 EasyTier 地址无效：'33' is not a valid netmask\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.2/33\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署未声明": [
+  1,
+  "",
+  "hb: vps-c 还没有声明 easytier；先执行 hb role change vps-c --add easytier --apply --confirm\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署未知设备": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署架构不支持": [
+  1,
+  "",
+  "hb: 不支持的架构 mips\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/arch",
+    "mips\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n"
+   ]
+  ]
+ ],
+ "部署没有发现节点": [
+  1,
+  "",
+  "hb: 还没有 EasyTier 发现节点，先给一台公网机器登记 hub = true 并部署\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nip = \"10.144.0.1\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署点分掩码无效": [
+  1,
+  "",
+  "hb: vps-b 的 EasyTier 地址无效：'255.0.255.0' is not a valid netmask\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.2/255.0.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署生成密钥": [
+  0,
+  "已安装 hf-easytier\n警告\n用 hb easytier status vps-b 查看对端与连接方式\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE age1x\n{\"easytier-secret\": \"<随机>\", \"easytier-secret.set_at\": 0}"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf mac.hf\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-mac.hf\n    HostName old-mac\n    User alice\n    ProxyCommand <HB_BIN> connect old-mac\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-b.hf vb.hf\n    HostName vps-b\n    User root\n    ProxyCommand <HB_BIN> connect vps-b\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-c.hf\n    HostName vps-c\n    User root\n    ProxyCommand <HB_BIN> connect vps-c\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/bundle-install",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 <随机 32 字节>"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.9-linux-x86_64-90a2516a34d4/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.9/easytier-linux-x86_64-v2.6.9.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'd=$(mktemp -d) || exit 1; trap '\"'\"'rm -rf \"$d\"'\"'\"' EXIT; base64 -d | tar -xz -C \"$d\" || exit 1; r=; [ \"$(id -u)\" = 0 ] || r=\"sudo -n\"; $r sh \"$d/easytier/install.sh\" on vps-b 10.144.0.2/255.255.255.0 11010 '\"'\"''\"'\"' --private-mode true --rpc-portal 127.0.0.1:15888 -l udp://0.0.0.0:11010 -l tcp://0.0.0.0:11010 --latency-first -p tcp://198.51.100.7:11020 -p udp://198.51.100.7:11020 --stun-servers 192.0.2.1:3478 192.0.2.2:3479 --disable-p2p true --disable-tcp-hole-punching true'\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ],
+ "部署用缓存": [
+  0,
+  "已安装 hf-easytier\n警告\n用 hb easytier status vps-b 查看对端与连接方式\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/bundle-install",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 46b352118524b931\neasytier/easytier-cli b'0' True 0o5 3d8a04e8db3e7aa0\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'd=$(mktemp -d) || exit 1; trap '\"'\"'rm -rf \"$d\"'\"'\"' EXIT; base64 -d | tar -xz -C \"$d\" || exit 1; r=; [ \"$(id -u)\" = 0 ] || r=\"sudo -n\"; $r sh \"$d/easytier/install.sh\" on vps-b 10.144.0.2/255.255.255.0 11010 '\"'\"''\"'\"' --private-mode true --rpc-portal 127.0.0.1:15888 -l udp://0.0.0.0:11010 -l tcp://0.0.0.0:11010 --latency-first -p tcp://198.51.100.7:11020 -p udp://198.51.100.7:11020 --stun-servers 192.0.2.1:3478 192.0.2.2:3479 --disable-p2p true --disable-tcp-hole-punching true'\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-cli",
+    "cached easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-core",
+    "cached easytier-core\n"
+   ]
+  ]
+ ],
+ "部署端口无效": [
+  1,
+  "",
+  "hb: vps-b 的 EasyTier 端口无效\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.1\"\nport = 70000\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署缺参数": [
+  1,
+  "",
+  "hb: 缺少 [role_params.old-mac.easytier]：成员登记 ip，发现节点登记 hub 与 public_ip\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ]
+  ]
+ ],
+ "部署远端失败": [
+  1,
+  "已安装 hf-easytier\n警告\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+   ],
+   [
+    "config/fleet/secrets.age",
+    "FAKE-AGE\n{\"easytier-secret\": \"<随机>\", \"other\": \"x\"}\n"
+   ],
+   [
+    "home/bundle-install",
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+   ],
+   [
+    "home/code",
+    "3\n"
+   ],
+   [
+    "home/curl-log",
+    "-fsSL --retry 2 -o <SANDBOX>/state/easytier/2.6.9-linux-x86_64-90a2516a34d4/release.zip https://github.com/EasyTier/EasyTier/releases/download/v2.6.9/easytier-linux-x86_64-v2.6.9.zip\n"
+   ],
+   [
+    "home/release.zip",
+    "<zip>"
+   ],
+   [
+    "home/ssh-log",
+    "-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'uname -m'\n-T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 root@198.51.100.8 sh -c 'd=$(mktemp -d) || exit 1; trap '\"'\"'rm -rf \"$d\"'\"'\"' EXIT; base64 -d | tar -xz -C \"$d\" || exit 1; r=; [ \"$(id -u)\" = 0 ] || r=\"sudo -n\"; $r sh \"$d/easytier/install.sh\" on vps-b 10.144.0.2/255.255.255.0 11010 '\"'\"''\"'\"' --private-mode true --rpc-portal 127.0.0.1:15888 -l udp://0.0.0.0:11010 -l tcp://0.0.0.0:11010 --latency-first -p tcp://198.51.100.7:11020 -p udp://198.51.100.7:11020 --stun-servers 192.0.2.1:3478 192.0.2.2:3479 --disable-p2p true --disable-tcp-hole-punching true'\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-cli",
+    "#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n#!/bin/sh\necho easytier-cli\n"
+   ],
+   [
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-core",
+    "#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n#!/bin/sh\necho easytier-core\n"
+   ]
+  ]
+ ]
+}

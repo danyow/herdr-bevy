@@ -1,0 +1,10 @@
+# gitleaks 的配置，用法：gitleaks dir . 或 gitleaks git .
+[extend]
+useDefault = true
+
+# 约定测试用的假私钥，专门生成，没有用在任何设备上。
+[[allowlists]]
+description = "约定测试的假 SSH 私钥"
+condition = "AND"
+targetRules = ["private-key"]
+paths = ['''crates/hf/tests/contract/fixture/ssh-keys/''', '''crates/hf/tests/contract/golden/snapshots/ssh_write\.json$''']

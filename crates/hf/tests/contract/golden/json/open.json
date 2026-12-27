@@ -1,0 +1,20 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": [
+  {
+   "label": "Chromium 桌面",
+   "local_port": 28894,
+   "port": 3000,
+   "service": "ctl/chromium",
+   "tailnet": false
+  },
+  {
+   "label": "监控面板",
+   "local_port": 28291,
+   "port": 8300,
+   "service": "vps/dashboard",
+   "tailnet": false
+  }
+ ]
+}

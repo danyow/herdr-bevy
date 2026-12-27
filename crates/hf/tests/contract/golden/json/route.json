@@ -1,0 +1,76 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": [
+  {
+   "alias": "ctl",
+   "current": "lan",
+   "node": "ctl-linux",
+   "pinned": null,
+   "routes": [
+    {
+     "latency_ms": null,
+     "name": "lan",
+     "type": "ssh"
+    }
+   ]
+  },
+  {
+   "alias": "mac",
+   "current": "ssh",
+   "node": "mac-arm",
+   "pinned": null,
+   "routes": [
+    {
+     "latency_ms": null,
+     "name": "ssh",
+     "type": "ssh"
+    }
+   ]
+  },
+  {
+   "alias": "",
+   "current": "sshd",
+   "node": "box-mnt",
+   "pinned": null,
+   "routes": [
+    {
+     "latency_ms": null,
+     "name": "sshd",
+     "type": "ssh"
+    }
+   ]
+  },
+  {
+   "alias": "",
+   "current": "local",
+   "node": "cmd-node",
+   "pinned": null,
+   "routes": [
+    {
+     "latency_ms": null,
+     "name": "local",
+     "type": "command"
+    }
+   ]
+  },
+  {
+   "alias": "vps",
+   "current": "direct",
+   "node": "vps-a",
+   "pinned": null,
+   "routes": [
+    {
+     "latency_ms": null,
+     "name": "direct",
+     "type": "ssh"
+    },
+    {
+     "latency_ms": null,
+     "name": "wg",
+     "type": "ssh"
+    }
+   ]
+  }
+ ]
+}

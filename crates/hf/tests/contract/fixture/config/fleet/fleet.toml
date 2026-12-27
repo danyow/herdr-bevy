@@ -1,0 +1,111 @@
+# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。
+# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。
+
+[defaults]
+yolo = true      # 自动注入免审批参数
+restore = true
+hc_wrap = true
+
+[fleet]
+source = "git+ssh://git@example.invalid/hf/herdr-bevy.git"
+
+[backup]
+targets = []
+keep = 30
+
+[nodes.ctl-linux]
+user = "alice"
+platform = "linux"
+tags = ["home"]
+form = "pc"
+roles = ["controller", "workstation", "docker-host"]
+
+[[nodes.ctl-linux.routes]]
+name = "lan"
+type = "ssh"
+host = "192.0.2.10"
+port = 22
+
+[nodes.ctl-linux.services.chromium]
+label = "Chromium 桌面"
+port = 3000
+
+[nodes.mac-arm]
+user = "alice"
+platform = "macos"
+tags = []
+form = "pc"
+roles = ["workstation"]
+
+[[nodes.mac-arm.routes]]
+name = "ssh"
+type = "ssh"
+host = "mac-arm"
+
+[nodes.box-mnt]
+user = "agent"
+platform = "linux"
+form = "container"
+roles = ["workspace"]
+
+[nodes.box-mnt.workspace]
+provides = ["/srv/work"]
+
+[[nodes.box-mnt.routes]]
+name = "sshd"
+type = "ssh"
+host = "192.0.2.10"
+port = 2322
+user = "agent"
+
+# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。
+[nodes.cmd-node]
+user = "alice"
+platform = "linux"
+
+[[nodes.cmd-node.routes]]
+name = "local"
+type = "command"
+command = "sh -c"
+
+[ssh_hosts.vps-a]
+user = "root"
+platform = "linux"
+form = "vps"
+roles = ["docker-host"]
+
+[[ssh_hosts.vps-a.routes]]
+name = "direct"
+type = "ssh"
+host = "198.51.100.7"
+port = 22
+
+[[ssh_hosts.vps-a.routes]]
+name = "wg"
+type = "ssh"
+host = "10.0.0.7"
+
+[ssh_hosts.vps-a.services.dashboard]
+label = "监控面板"
+port = 8300
+
+[sessions.main]
+machines = ["mac-arm/dev", "vps-a"]
+
+[node_aliases]
+ctl-linux = "ctl"
+mac-arm = "mac"
+vps-a = "vps"
+
+[container_hosts]
+box-mnt = "ctl-linux"
+
+[naming.aliases]
+"/srv/work/proj" = "P"
+
+[work]
+requirements = [{prefix = "TASK", short = "t", side = "T"}]
+
+[work.projects."example.invalid/team/proj"]
+alias = "P"
+mr_prefix = "P"

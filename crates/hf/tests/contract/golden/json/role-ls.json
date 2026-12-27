@@ -1,0 +1,573 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "profiles": {
+   "desktop-sub-hc": [
+    "desktop",
+    "agent-sub",
+    "workspace-hc"
+   ],
+   "desktop-sub-mount": [
+    "desktop",
+    "agent-sub",
+    "workspace-mount"
+   ]
+  },
+  "roles": [
+   {
+    "conflicts": [],
+    "features": "join node config set status doctor shell hook",
+    "forms": [],
+    "group": "基础",
+    "kinds": [
+     "hf"
+    ],
+    "level": "auto",
+    "name": "member",
+    "requires": [],
+    "step": "hb fleet provision <机器>",
+    "summary": "HB 受管节点"
+   },
+   {
+    "conflicts": [],
+    "features": "ssh_hosts route open",
+    "forms": [],
+    "group": "基础",
+    "kinds": [
+     "ssh"
+    ],
+    "level": "manual",
+    "name": "ssh-target",
+    "requires": [],
+    "step": "核对并登记主机公钥",
+    "summary": "纯 SSH 主机"
+   },
+   {
+    "conflicts": [
+     "temp-controller"
+    ],
+    "features": "promote demote fleet board daemon mirror trust",
+    "forms": [],
+    "group": "控制",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "controller",
+    "requires": [
+     "member",
+     "secrets"
+    ],
+    "step": "hb fleet promote <机器>",
+    "summary": "长期控制端"
+   },
+   {
+    "conflicts": [
+     "controller"
+    ],
+    "features": "promote demote fleet board daemon mirror trust",
+    "forms": [],
+    "group": "控制",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "temp-controller",
+    "requires": [
+     "member"
+    ],
+    "step": "hb fleet promote <机器>",
+    "summary": "临时控制端，计划退役，不持有机密"
+   },
+   {
+    "conflicts": [],
+    "features": "secret",
+    "forms": [],
+    "group": "控制",
+    "kinds": [
+     "hf"
+    ],
+    "level": "manual",
+    "name": "secrets",
+    "requires": [
+     "member"
+    ],
+    "step": "从可信位置人工复制 age 私钥",
+    "summary": "持有 age 私钥，可自动获得 SSH 运维私钥"
+   },
+   {
+    "conflicts": [],
+    "features": "backup",
+    "forms": [],
+    "group": "控制",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "backup",
+    "requires": [
+     "controller"
+    ],
+    "step": "配置 [backup].targets 后运行 hb backup push",
+    "summary": "执行异地备份"
+   },
+   {
+    "conflicts": [],
+    "features": "herdr session naming restore keep",
+    "forms": [],
+    "group": "工作",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "workstation",
+    "requires": [
+     "member"
+    ],
+    "step": "hb fleet install-herdr <机器>",
+    "summary": "人使用的工作机"
+   },
+   {
+    "conflicts": [],
+    "features": "workspace",
+    "forms": [],
+    "group": "工作",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "manual",
+    "name": "workspace",
+    "requires": [],
+    "step": "恢复项目目录或挂载",
+    "summary": "提供项目目录"
+   },
+   {
+    "conflicts": [],
+    "features": "ssh external",
+    "forms": [],
+    "group": "工作",
+    "kinds": [],
+    "level": "manual",
+    "name": "mobile",
+    "requires": [],
+    "step": "hb ssh external add <名称> --role mobile --public-key <文件>",
+    "summary": "手机等外部发起端，只能 SSH 登录工作站"
+   },
+   {
+    "conflicts": [
+     "agent-custom"
+    ],
+    "features": "claude codex launch hooks",
+    "forms": [],
+    "group": "Agent",
+    "kinds": [
+     "hf"
+    ],
+    "level": "manual",
+    "name": "agent-sub",
+    "requires": [
+     "member"
+    ],
+    "step": "安装 CLI 后由人完成登录",
+    "summary": "直接登录订阅的 agent"
+   },
+   {
+    "conflicts": [
+     "agent-sub"
+    ],
+    "features": "claude codex launch hooks",
+    "forms": [],
+    "group": "Agent",
+    "kinds": [
+     "hf"
+    ],
+    "level": "manual",
+    "name": "agent-custom",
+    "requires": [
+     "member"
+    ],
+    "step": "CLI 的接入配置由人自行维护",
+    "summary": "自带认证的 agent，临时身份，不由舰队管理 Key"
+   },
+   {
+    "conflicts": [],
+    "features": "skill spawn",
+    "forms": [],
+    "group": "Agent",
+    "kinds": [
+     "hf"
+    ],
+    "level": "auto",
+    "name": "agent-skills",
+    "requires": [
+     "member"
+    ],
+    "step": "hb skill install",
+    "summary": "为各 agent 安装 hb、hc、herdr 技能手册"
+   },
+   {
+    "conflicts": [],
+    "features": "rules",
+    "forms": [],
+    "group": "Agent",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "agent-rules",
+    "requires": [
+     "member"
+    ],
+    "step": "hb rules status 预览后 hb rules sync",
+    "summary": "按工作区建出项目入口目录并下发定制 AGENTS.md"
+   },
+   {
+    "conflicts": [],
+    "features": "gh",
+    "forms": [],
+    "group": "Agent",
+    "kinds": [
+     "hf"
+    ],
+    "level": "auto",
+    "name": "github-cli",
+    "requires": [
+     "member"
+    ],
+    "step": "hb role init <设备> 安装 gh，再由人在设备上运行 gh auth login",
+    "summary": "GitHub CLI（gh），供人和 agent 登记 Issue、处理 PR"
+   },
+   {
+    "conflicts": [
+     "workspace-hc"
+    ],
+    "features": "sshfs bind",
+    "forms": [],
+    "group": "Agent",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "workspace-mount",
+    "requires": [],
+    "step": "恢复工作区挂载",
+    "summary": "工作区挂载到本地"
+   },
+   {
+    "conflicts": [
+     "workspace-mount"
+    ],
+    "features": "hc exec file run",
+    "forms": [],
+    "group": "Agent",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "workspace-hc",
+    "requires": [],
+    "step": "在本设备配置到工作区的 hc machine",
+    "summary": "工作区只能经 hc 访问"
+   },
+   {
+    "conflicts": [],
+    "features": "tailscale expose",
+    "forms": [],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "tailnet",
+    "requires": [],
+    "step": "hb tailscale up <机器>",
+    "summary": "接入 Tailscale"
+   },
+   {
+    "conflicts": [],
+    "features": "derp",
+    "forms": [
+     "pc",
+     "vps"
+    ],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "tailnet-derp",
+    "requires": [],
+    "step": "hb role change <设备> --add tailnet-derp",
+    "summary": "自建 DERP，提供可达的 STUN 与稳定中转"
+   },
+   {
+    "conflicts": [],
+    "features": "easytier",
+    "forms": [
+     "pc",
+     "vps"
+    ],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "easytier",
+    "requires": [],
+    "step": "hb role change <设备> --add easytier",
+    "summary": "EasyTier 备用组网，Tailscale 打洞失效时的 P2P 通道"
+   },
+   {
+    "conflicts": [],
+    "features": "clash publish",
+    "forms": [
+     "pc"
+    ],
+    "group": "网络",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "mesh-exit",
+    "requires": [
+     "member",
+     "easytier"
+    ],
+    "step": "hb role change <设备> --add mesh-exit",
+    "summary": "内网出口：没有公网地址的设备经 EasyTier 给舰队电脑当代理出口"
+   },
+   {
+    "conflicts": [],
+    "features": "clash.networks",
+    "forms": [],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "manual",
+    "name": "tailnet-connector",
+    "requires": [
+     "tailnet"
+    ],
+    "step": "在 Tailscale 后台核对 Connector",
+    "summary": "内网 App Connector"
+   },
+   {
+    "conflicts": [],
+    "features": "clash",
+    "forms": [],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "clash-client",
+    "requires": [],
+    "step": "hb clash verify <设备>，确认后 apply",
+    "summary": "受管 Clash"
+   },
+   {
+    "conflicts": [],
+    "features": "route",
+    "forms": [],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "manual",
+    "name": "wg-peer",
+    "requires": [],
+    "step": "在隧道另一端的 VPS 上签发这台设备的 WireGuard 配置，再在设备上启用 wg-quick",
+    "summary": "持有到中转 VPS 的 WireGuard 隧道，能走声明了 requires_role = \"wg-peer\" 的线路"
+   },
+   {
+    "conflicts": [],
+    "features": "jump-relay via ssh-forward",
+    "forms": [
+     "pc",
+     "vps"
+    ],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "jump",
+    "requires": [],
+    "step": "核对跳板策略和转发授权",
+    "summary": "固定保底跳板，只负责 SSH 转发"
+   },
+   {
+    "conflicts": [],
+    "features": "via latency",
+    "forms": [
+     "pc",
+     "vps"
+    ],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "transit",
+    "requires": [],
+    "step": "核对跳板策略和转发授权",
+    "summary": "允许参与线路优化的中转设备"
+   },
+   {
+    "conflicts": [],
+    "features": "latency",
+    "forms": [],
+    "group": "网络",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "latency-probe",
+    "requires": [],
+    "step": "hb latency prepare",
+    "summary": "参与延迟矩阵"
+   },
+   {
+    "conflicts": [],
+    "features": "service container_hosts",
+    "forms": [],
+    "group": "容器",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "manual",
+    "name": "docker-host",
+    "requires": [],
+    "step": "安装或恢复 Docker",
+    "summary": "承载容器"
+   },
+   {
+    "conflicts": [],
+    "features": "role",
+    "forms": [
+     "pc",
+     "vps"
+    ],
+    "group": "基础",
+    "kinds": [
+     "hf"
+    ],
+    "level": "auto",
+    "name": "disk-care",
+    "requires": [],
+    "step": "hb role init <设备>",
+    "summary": "磁盘维护：限制日志总量，每周清理缓存和旧镜像"
+   },
+   {
+    "conflicts": [],
+    "features": "open",
+    "forms": [],
+    "group": "工作",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "desktop-client",
+    "requires": [
+     "member"
+    ],
+    "step": "hb role change <设备> --add desktop-client",
+    "summary": "可打开舰队桌面，只能转发桌面端口"
+   },
+   {
+    "conflicts": [],
+    "features": "open",
+    "forms": [],
+    "group": "工作",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "safe",
+    "name": "desktop-tools",
+    "requires": [],
+    "step": "hb role change <设备> --add desktop-tools",
+    "summary": "提供网页终端和桌面分辨率设置"
+   },
+   {
+    "conflicts": [],
+    "features": "open",
+    "forms": [],
+    "group": "工作",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "desktop-terminal-client",
+    "requires": [
+     "member"
+    ],
+    "step": "hb role change <设备> --add desktop-terminal-client",
+    "summary": "可打开显式授权的网页终端"
+   },
+   {
+    "conflicts": [],
+    "features": "service open deploy/chromium",
+    "forms": [],
+    "group": "服务",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "confirm",
+    "name": "desktop",
+    "requires": [],
+    "step": "hb service start <节点>/chromium",
+    "summary": "Chromium 工作桌面"
+   },
+   {
+    "conflicts": [],
+    "features": "open services",
+    "forms": [],
+    "group": "服务",
+    "kinds": [
+     "hf",
+     "ssh"
+    ],
+    "level": "manual",
+    "name": "android",
+    "requires": [
+     "docker-host"
+    ],
+    "step": "按重装手册恢复 Waydroid",
+    "summary": "Waydroid 桌面"
+   },
+   {
+    "conflicts": [],
+    "features": "clash publish",
+    "forms": [
+     "pc"
+    ],
+    "group": "网络",
+    "kinds": [
+     "hf"
+    ],
+    "level": "confirm",
+    "name": "tailnet-gateway",
+    "requires": [
+     "member"
+    ],
+    "step": "hb role change <设备> --add tailnet-gateway",
+    "summary": "局域网 Tailnet 网关，手机同网时经它直连"
+   }
+  ]
+ }
+}

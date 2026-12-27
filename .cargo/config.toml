@@ -1,0 +1,8 @@
+# 发布构建用 cargo-zigbuild，zig 同时编译内置 SQLite 的 C 代码：
+#   scripts/zigbuild.sh build --release --target <目标>
+# 直接 cargo build --target *-musl 时用自带的 rust-lld 链接；内置 SQLite 仍需要对应目标的 C 编译器。
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"

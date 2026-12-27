@@ -1,0 +1,474 @@
+# 舰队角色目录：角色 ↔ 功能 ↔ 组件 ↔ 资源的唯一来源。
+# 舰队配置仓库中的 role-catalog.toml 优先于这份内置版本。
+# 新增组件前，按 docs/roles.md 的「新组件接入清单」逐条核对：官方安装方式、检查与自动修复、容器约束、测试不留残留。
+# handler 只能引用代码里注册的处理器，这里不允许写 shell 命令。
+# 状态取值：have 已有、partial 部分、missing 缺失、manual 人工、declare 只改声明。
+# ssh 列出带该角色的机器可以 SSH 登录的目标：* 为全部受管机器，角色名为带该角色的机器，
+# @workspace-source 为本机 workspace.source 指向的工作区来源。修改后用 hb ssh sync 预览并签名生效。
+
+version = 1
+
+[shared]
+commands = ["ssh", "role", "monitor", "gemini", "grok"]
+note = "全舰队横向能力，不归属单个角色"
+
+# ---- 组件 ----
+
+[components.hf-core]
+label = "hb、hc 与节点配置"
+handler = "provision"
+resources = ["bin:hb", "bin:hc", "path:~/.config/hb", "path:~/.local/state/hb", "block:shell-rc", "block:shell-path"]
+keep_on_remove = true
+
+[components.github-access]
+label = "GitHub 专用 Deploy Key（配置仓库与源码仓库只读）"
+handler = "github_keys"
+data = ["path:~/.ssh/hf-config-deploy", "path:~/.ssh/hf-github-deploy"]
+keep_on_remove = true
+
+[components.config-writer]
+label = "配置仓库写权限（控制端的配置 Deploy Key 可写）"
+handler = "github_keys"
+
+[components.host-registration]
+label = "主机公钥与路由登记"
+handler = "manual"
+
+[components.controller-runtime]
+label = "控制端守护进程、Herdr 插件与互信"
+handler = "controller"
+resources = ["unit:herdr-bevy.service", "unit:herdr-bevy-local-project.service"]
+
+[components.age-identity]
+label = "age 私钥"
+handler = "manual"
+data = ["path:~/.config/hb/age.key"]
+keep_on_remove = true
+
+[components.backup-job]
+label = "配置备份"
+handler = "backup"
+resources = ["bin:rclone"]
+keep_on_remove = true
+
+[components.herdr]
+label = "Herdr 与会话集成"
+handler = "herdr"
+resources = ["bin:herdr"]
+keep_on_remove = true
+
+[components.workspace-dir]
+label = "项目目录"
+handler = "manual"
+keep_on_remove = true
+
+[components.claude-cli]
+label = "Claude CLI"
+handler = "agent_cli"
+resources = ["bin:claude"]
+data = ["path:~/.claude"]
+keep_on_remove = true
+
+[components.codex-cli]
+label = "Codex CLI"
+handler = "agent_cli"
+resources = ["bin:codex"]
+data = ["path:~/.codex"]
+keep_on_remove = true
+
+[components.agy-cli]
+label = "Antigravity CLI"
+handler = "agent_cli"
+resources = ["bin:agy"]
+data = ["path:~/.gemini"]
+keep_on_remove = true
+
+[components.dsh-cli]
+label = "DeepSeek Harness CLI"
+handler = "agent_cli"
+resources = ["bin:dsh"]
+data = ["path:~/.dsh"]
+keep_on_remove = true
+
+[components.agent-hooks]
+label = "Agent 会话 hook"
+handler = "agent_hooks"
+
+[components.workspace-mount]
+label = "工作区挂载"
+handler = "workspace_mount"
+resources = ["bin:sshfs", "unit:herdr-bevy-project-sshfs.service"]
+keep_on_remove = true
+
+[components.workspace-hc]
+label = "到工作区的 hc 连接"
+handler = "workspace_hc"
+
+[components.tailscale]
+label = "Tailscale"
+handler = "tailscale"
+resources = ["bin:tailscale", "unit:tailscaled.service", "unit:herdr-tailscale-*.service"]
+keep_on_remove = true
+
+[components.tailnet-connector]
+label = "App Connector 绑定"
+handler = "manual"
+
+[components.wg-tunnel]
+label = "WireGuard 隧道配置"
+handler = "manual"
+
+[components.clash-profile]
+label = "受管 Clash profile"
+handler = "clash"
+resources = ["unit:clash-verge-service.service"]
+keep_on_remove = true
+
+[components.jump-policy]
+label = "跳板策略与转发授权"
+handler = "jump"
+resources = ["block:jump-forward"]
+
+[components.latency-auth]
+label = "延迟探测授权"
+handler = "latency"
+resources = ["block:latency-auth"]
+
+[components.docker]
+label = "Docker 与 Compose"
+handler = "docker"
+resources = ["bin:docker", "unit:docker.service", "path:/opt/containerd"]
+keep_on_remove = true
+
+[components.chromium]
+label = "Chromium 工作桌面"
+handler = "chromium"
+resources = ["container:chromium", "path:/opt/chromium"]
+data = ["volume:chromium-config", "volume:chromium_config", "volume:*-herdr-desktop", "path:/opt/*-herdr"]
+
+[components.desktop-access]
+label = "桌面专用访问密钥"
+handler = "desktop_client"
+resources = ["path:~/.ssh/hf-desktop-client"]
+
+[components.desktop-terminal-access]
+label = "网页终端专用访问密钥"
+handler = "desktop_terminal_client"
+resources = ["path:~/.ssh/hf-desktop-terminal-client"]
+
+[components.waydroid-on-demand]
+label = "安卓按需启动的 systemd drop-in"
+handler = "android_on_demand"
+resources = ["path:/etc/systemd/system/waydroid-container.service.d/hf-on-demand.conf"]
+
+[components.clash-verge-runtime]
+label = "Clash Verge 服务开机恢复内核所需的运行目录"
+handler = "clash_verge_runtime"
+resources = ["path:/etc/tmpfiles.d/hf-clash-verge.conf"]
+
+[components.disk-care]
+label = "磁盘维护（日志上限、每周清理）"
+handler = "disk_care"
+resources = ["path:/etc/systemd/journald.conf.d/hf-size.conf", "unit:hf-disk-care.timer", "path:/opt/hf-disk-care"]
+
+[components.waydroid]
+label = "Waydroid 安卓桌面"
+handler = "manual"
+resources = ["unit:*-waydroid.service", "unit:waydroid-container.service", "container:android"]
+data = ["path:/var/lib/waydroid", "path:/var/lib/*-android"]
+keep_on_remove = true
+
+[components.tailnet-gateway]
+label = "局域网 Tailnet 网关"
+handler = "tailnet_gateway"
+resources = ["container:hf-tailnet-gw", "path:~/.local/share/hf/tailnet-gw"]
+
+[components.mesh-exit]
+label = "内网出口"
+handler = "mesh_exit"
+resources = ["path:~/.local/share/hf/mesh-exit", "path:~/Library/LaunchAgents/com.hf.mesh-exit.plist"]
+
+[components.tailnet-derp]
+label = "自建 DERP 中转、STUN 与舰队准入"
+handler = "tailnet_derp"
+resources = ["unit:hf-derper.service", "unit:hf-derp-admit.service", "path:/opt/hf-derp", "path:/etc/hf-derp"]
+data = ["path:/var/lib/hf-derp"]
+
+[components.easytier]
+label = "EasyTier 备用组网（成员网卡或发现节点）"
+handler = "easytier"
+resources = ["unit:hf-easytier.service", "path:/opt/hf-easytier", "path:/etc/hf-easytier"]
+
+[components.agent-skills]
+label = "Agent 技能手册（hb、hc、herdr，按 agent 表的 skill 目录安装）"
+handler = "agent_skills"
+resources = ["path:~/.claude/skills/hb", "path:~/.codex/skills/hb", "path:~/.gemini/config/skills/hb"]
+
+[components.agent-rules]
+label = "工作区项目入口目录与定制 AGENTS.md"
+handler = "agent_rules"
+data = ["path:~/*/AGENTS.md"]
+keep_on_remove = true
+
+[components.gh-cli]
+label = "GitHub CLI（gh），登录由人完成"
+handler = "gh_cli"
+resources = ["bin:gh"]
+data = ["path:~/.config/gh"]
+keep_on_remove = true
+
+# ---- 角色 ----
+
+[roles.member]
+commands = ["join", "node", "config", "set", "status", "doctor", "shell", "shell-path", "hook", "keep", "route", "gh"]
+board = ["总览", "机器"]
+components = ["hf-core", "github-access"]
+install = "have"
+remove = "missing"
+on_remove = "基础角色，不可单独删除，退出舰队另走流程"
+
+[roles.ssh-target]
+commands = ["route", "open"]
+components = ["host-registration"]
+install = "manual"
+remove = "manual"
+on_remove = "基础角色，不可单独删除"
+
+[roles.controller]
+ssh = ["*"]
+commands = ["promote", "demote", "fleet", "board", "daemon", "traffic"]
+board = ["总览", "机器", "网络 › 线路", "SSH"]
+components = ["controller-runtime", "herdr", "config-writer"]
+install = "have"
+remove = "have"
+on_remove = "执行 demote，先确认还有其他健康控制端"
+
+[roles.temp-controller]
+ssh = ["*"]
+commands = ["promote", "demote", "fleet", "board", "daemon"]
+board = ["总览", "机器", "网络 › 线路", "SSH"]
+components = ["controller-runtime", "herdr", "config-writer"]
+install = "have"
+remove = "have"
+on_remove = "执行 demote，先确认还有其他健康控制端"
+
+[roles.secrets]
+commands = ["secret"]
+components = ["age-identity"]
+install = "manual"
+remove = "manual"
+on_remove = "报告并要求轮换 age 身份"
+
+[roles.backup]
+commands = ["backup"]
+components = ["backup-job"]
+install = "have"
+remove = "partial"
+on_remove = "保留已有备份，备份目标是舰队级配置，需手动停用"
+
+[roles.workstation]
+ssh = ["*"]
+commands = ["herdr", "session", "session-picker", "session-machines", "session-route", "naming", "restore", "board-popup", "pane-shell", "work"]
+board = ["会话"]
+components = ["herdr"]
+install = "have"
+remove = "have"
+on_remove = "移除 HB 集成，保留 Herdr 程序和会话数据"
+
+[roles.mobile]
+# 手机、平板等外部发起端（hb ssh external add）：只能登录跑 Herdr 的工作站，本身不装任何组件。
+ssh = ["workstation"]
+install = "declare"
+remove = "declare"
+on_remove = "用 hb ssh external remove 撤销该外部发起端"
+
+[roles.workspace]
+components = ["workspace-dir"]
+install = "manual"
+remove = "declare"
+on_remove = "有消费方时阻止，不删除目录"
+
+[roles.agent-sub]
+commands = ["claude", "codex"]
+components = ["claude-cli", "codex-cli", "agy-cli", "dsh-cli", "agent-hooks"]
+install = "have"
+remove = "have"
+on_remove = "移除 hook，保留 CLI 和登录态"
+
+[roles.agent-custom]
+commands = ["claude", "codex"]
+components = ["claude-cli", "codex-cli", "agy-cli", "dsh-cli", "agent-hooks"]
+install = "have"
+remove = "have"
+on_remove = "移除 hook，保留 CLI 和自管接入配置"
+
+[roles.workspace-mount]
+ssh = ["@workspace-source"]
+components = ["workspace-mount"]
+install = "partial"
+remove = "partial"
+on_remove = "卸载挂载，不动来源数据"
+
+[roles.workspace-hc]
+ssh = ["@workspace-source"]
+components = ["workspace-hc"]
+install = "have"
+remove = "have"
+on_remove = "移除这条 hc machine"
+
+[roles.tailnet]
+commands = ["tailscale", "expose", "punch-guard"]
+board = ["网络 › 组网密钥"]
+components = ["tailscale"]
+install = "have"
+remove = "have"
+on_remove = "是唯一管理路径时阻止，否则 logout 并保留程序"
+
+[roles.tailnet-connector]
+components = ["tailnet-connector"]
+install = "manual"
+remove = "manual"
+on_remove = "有网络绑定时阻止"
+
+[roles.wg-peer]
+# 持有到中转 VPS 的 WireGuard 隧道。线路的 requires_role = "wg-peer" 以它为条件，见 docs/roles.md。
+commands = ["route"]
+board = ["网络 › 线路"]
+components = ["wg-tunnel"]
+install = "manual"
+remove = "declare"
+on_remove = "只改声明，不删除隧道配置；要求这个角色的线路在这台设备上不再是候选"
+
+[roles.clash-client]
+commands = ["clash"]
+board = ["网络 › 订阅"]
+components = ["clash-profile", "clash-verge-runtime"]
+install = "have"
+remove = "have"
+on_remove = "回退到应用前配置，保留客户端"
+
+[roles.jump]
+commands = ["jump-relay", "forward"]
+components = ["jump-policy"]
+install = "have"
+remove = "partial"
+on_remove = "有转发授权时阻止，需先从 fleet.toml 移除经它的跳板线路，再用 hb ssh sync --apply 撤销"
+
+[roles.transit]
+commands = ["forward"]
+components = ["jump-policy"]
+install = "have"
+remove = "partial"
+on_remove = "有转发授权时阻止，需先从 fleet.toml 移除经它的跳板线路，再用 hb ssh sync --apply 撤销"
+
+[roles.latency-probe]
+commands = ["latency", "latency-auth", "latency-worker", "latency-target"]
+board = ["网络 › 线路"]
+components = ["latency-auth"]
+install = "have"
+remove = "have"
+on_remove = "执行 latency revoke"
+
+[roles.docker-host]
+commands = ["service"]
+components = ["docker"]
+install = "have"
+remove = "manual"
+on_remove = "有容器时阻止，不卸载 Docker"
+
+[roles.desktop-client]
+commands = ["open"]
+board = ["会话 › 桌面"]
+components = ["desktop-access"]
+install = "have"
+remove = "have"
+on_remove = "从各桌面宿主机撤销专用公钥，并删除本机专用密钥"
+
+[roles.desktop]
+commands = ["service"]
+board = ["会话 › 桌面"]
+components = ["chromium"]
+install = "have"
+remove = "have"
+on_remove = "停止并移除容器，保留卷和 agent HOME"
+
+[roles.desktop-tools]
+commands = ["open"]
+board = ["会话 › 桌面"]
+install = "declare"
+remove = "declare"
+
+[roles.desktop-terminal-client]
+commands = ["open"]
+board = ["会话 › 桌面"]
+components = ["desktop-terminal-access"]
+install = "have"
+remove = "have"
+on_remove = "从桌面宿主机撤销终端专用公钥，并删除本机专用密钥"
+
+[roles.android]
+commands = ["service"]
+board = ["会话 › 桌面"]
+components = ["waydroid", "waydroid-on-demand"]
+install = "manual"
+remove = "missing"
+on_remove = "停止服务，保留数据"
+
+[roles.disk-care]
+commands = []
+components = ["disk-care"]
+install = "have"
+remove = "have"
+on_remove = "停用定时器，删除日志上限，日志恢复系统默认"
+
+[roles.tailnet-gateway]
+# 手机与这台机器同在一个局域网时，经它直达 Tailnet；离开局域网自动退回订阅的公网出口。
+commands = ["clash publish"]
+board = ["网络 › 订阅"]
+components = ["tailnet-gateway"]
+install = "have"
+remove = "have"
+on_remove = "停止并删除网关容器，删除登记，机密保留；之后重新发布手机设备订阅"
+
+[roles.tailnet-derp]
+commands = ["derp"]
+components = ["tailnet-derp"]
+install = "have"
+remove = "have"
+on_remove = "停止 derper 与准入服务并撤下放行规则，保留密钥和证书；derpMap 区域需在 Tailscale 后台删除"
+
+[roles.easytier]
+commands = ["easytier"]
+components = ["easytier"]
+install = "have"
+remove = "have"
+on_remove = "停止 EasyTier 并删除程序与密钥文件，发现节点同时撤下放行规则；网络密钥仍保留在舰队机密中"
+
+[roles.mesh-exit]
+# 目标没有公网地址时用它代替公网出口：只有同在 EasyTier 的舰队电脑能用，手机订阅里不出现。
+commands = ["clash publish"]
+board = ["网络 › 订阅"]
+components = ["mesh-exit"]
+install = "have"
+remove = "have"
+on_remove = "停止并删除出口服务，机密保留；之后重新发布电脑的 Clash 订阅"
+
+[roles.agent-skills]
+commands = ["skill", "spawn"]
+components = ["agent-skills"]
+install = "have"
+remove = "have"
+on_remove = "删除 hb 下发的 skill，保留手写的 skill"
+
+[roles.agent-rules]
+commands = ["rules"]
+components = ["agent-rules"]
+install = "have"
+remove = "partial"
+on_remove = "停止同步，保留入口目录和 AGENTS.md；源端消失的项目只列为残留，不删除"
+
+[roles.github-cli]
+components = ["gh-cli"]
+install = "have"
+remove = "declare"
+on_remove = "只停止检查，保留 gh 和登录态"

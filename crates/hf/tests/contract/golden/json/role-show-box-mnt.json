@@ -1,0 +1,23 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "effective": [
+   "member",
+   "workspace"
+  ],
+  "form": "container",
+  "hc": "box-mnt",
+  "kind": "hf",
+  "name": "box-mnt",
+  "roles": [
+   "workspace"
+  ],
+  "unconfirmed": [],
+  "workspace": {
+   "provides": [
+    "/srv/work"
+   ]
+  }
+ }
+}

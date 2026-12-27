@@ -1,0 +1,593 @@
+{
+ "consts": {
+  "HC": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nprintf 'hc %s\\n' \"$*\" >> \"$root/hc.log\"\ncase \"$1 $2\" in\n\"machine ls\") cat \"$root/machines.json\"; exit 0;;\n\"server status\") echo '{\"core\": {\"name\": \"own-core\"}}'; exit 0;;\n\"machine rm\") case \"$3\" in bad-*) echo \"拒绝移除 $3\" >&2; exit 1;; esac; exit 0;;\n\"machine add\") case \"$*\" in *fail-*) echo \"无法连接\" >&2; exit 1;; esac; exit 0;;\nesac\nif [ \"$1\" = exec ]; then\n  m=$3; shift 5\n  if [ \"$1\" = -i ]; then shift; fi\n  mkdir -p \"$root/remote/$m\"\n  HOME=\"$root/remote/$m\" exec \"$@\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n",
+  "HERDR": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nprintf 'herdr %s | %s\\n' \"$*\" \"${XDG_STATE_HOME:+client}\" >> \"$root/hc.log\"\ncase \"$1 $2\" in\n\"machine list\")\n  if [ -n \"$XDG_STATE_HOME\" ]; then f=\"$XDG_STATE_HOME/herdr.json\"; else f=\"$root/herdr-machines.json\"; fi\n  if [ -f \"$f\" ]; then cat \"$f\"; exit 0; fi\n  echo \"Herdr 没有运行\" >&2; exit 1;;\n\"machine disable\"|\"machine add\") exit 0;;\n\"session list\") echo '{\"sessions\": [{\"name\": \"default\", \"socket_path\": \"/nonexistent/herdr.sock\", \"running\": false}]}'; exit 0;;\n\"plugin list\") echo '{\"plugins\": [{\"plugin_id\": \"herdr.bevy\", \"enabled\": true, \"plugin_root\": \"/old/plugin\"}]}'; exit 0;;\n\"plugin link\") echo \"已链接\"; exit 0;;\nesac\necho \"contract stub: herdr $*\" >&2\nexit 127\n",
+  "TAILSCALE": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nif [ \"$*\" = \"status --json\" ] && [ -f \"$root/tailscale.json\" ]; then cat \"$root/tailscale.json\"; exit 0; fi\necho \"contract stub: tailscale $*\" >&2\nexit 1\n",
+  "REMOTE_HF": "#!/bin/sh\ncase \"$1 $2\" in\n\"--version \") echo \"hb 0.1.175\";;\n\"upgrade --probe\") exit 0;;\n\"upgrade --python-source\") echo \"已升级到 0.1.176（来源 $3）\";;\n*) echo \"未知 $*\" >&2; exit 2;;\nesac\n",
+  "SSH": "#!/bin/sh\ncase \"$*\" in\n*fail-ok*) exit 0;;\n*plain-perm*) echo \"u@plain-perm: Permission denied (publickey).\" >&2; exit 255;;\nesac\necho \"ssh: connect to host: Connection refused\" >&2\nexit 255\n",
+  "EXTRA_NODES": "\n[nodes.plain-off]\nuser = \"u\"\n\n[nodes.plain-perm]\nuser = \"u\"\n\n[nodes.plain-down]\nuser = \"u\"\nhost = \"198.51.100.99\"\n\n[nodes.maint]\nuser = \"u\"\nmaintenance = true\n\n[nodes.dup]\nhc_name = \"own-core\"\n\n[nodes.fail-ok]\nuser = \"u\"\nvia = \"\"\n",
+  "REMOTE_HERDR": "#!/bin/sh\necho \"herdr 0.9.5\"\n",
+  "RENAME_FLEET": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[nodes.old-a]\nuser = \"alice\"\nparent = \"ctl-linux\"\n\n[[nodes.old-a.routes]]\nname = \"j\"\ntype = \"ssh\"\nhost = \"old-a\"\njump = \"old-a.hf\"\n\n[nodes.box]\nuser = \"agent\"\nparent = \"old-a\"\n\n[nodes.box.workspace]\nsource = \"old-a\"\nsources = [{source = \"old-a\", via = \"old-a\", paths = [\"/srv\"]}, {source = \"ctl-linux\", paths = [\"/x\"]}]\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"\n\n[node_aliases]\nold-a = \"new-a\"\nbox = \"B\"\n\n[container_hosts]\nbox = \"old-a\"\n\n[role_params.old-a]\nx = 1\n\n[sessions.main]\nnode = \"old-a\"\nmachines = [\"old-a/dev\", \"vps\", \"old-a\"]\n\n[sessions.main.routes]\n\"old-a/dev\" = \"via:old-a/x/y\"\n\"vps\" = \"via:old-a\"\n\n[sessions.side]\nmachines = [\"vps\"]\n\n[session_aliases]\n\"old-a/dev\" = \"开发\"\n\"vps/x\" = \"y\"\n"
+ },
+ "json": {
+  "MACHINES": [
+   {
+    "name": "mac-arm",
+    "state": "connected",
+    "target": "alice@mac-arm"
+   },
+   {
+    "name": "box-mnt",
+    "state": "disconnected",
+    "target": "agent@192.0.2.10"
+   },
+   {
+    "name": "gone-x",
+    "state": "connected",
+    "via": true,
+    "target": "/x/hb via gone-node"
+   },
+   {
+    "name": "bad-rm",
+    "state": "connected",
+    "via": true,
+    "target": "/x/hb via nowhere"
+   },
+   {
+    "name": "cmd-alias",
+    "state": "connected",
+    "via": true,
+    "target": "/x/hb via cmd-node"
+   },
+   {
+    "name": "tmp1",
+    "state": "connected",
+    "temporary": true
+   }
+  ],
+  "PEERS": {
+   "Peer": {
+    "a": {
+     "DNSName": "mac-arm.tail.ts.net.",
+     "HostName": "Mac",
+     "Online": true,
+     "TailscaleIPs": [
+      "100.64.0.5"
+     ]
+    },
+    "b": {
+     "DNSName": "",
+     "HostName": "Box-Mnt",
+     "Online": false
+    },
+    "c": {
+     "DNSName": "plain-off.tail.ts.net.",
+     "Online": false
+    }
+   }
+  },
+  "HERDR_PROFILES": {
+   "machines": [
+    {
+     "id": "p1",
+     "label": "mac-arm",
+     "target": "mac-arm.hf",
+     "session": "default",
+     "enabled": true
+    },
+    {
+     "id": "p2",
+     "label": "mac-arm/dev",
+     "target": "alice@mac-arm",
+     "session": "dev",
+     "enabled": true
+    },
+    {
+     "id": "p3",
+     "label": "other",
+     "target": "other.example",
+     "session": "default",
+     "enabled": true
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "title": "fleet status",
+   "argv": [
+    "fleet",
+    "status"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet status --json",
+   "argv": [
+    "fleet",
+    "status",
+    "--json"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet inventory",
+   "argv": [
+    "fleet",
+    "inventory"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet inventory --json",
+   "argv": [
+    "fleet",
+    "inventory",
+    "--json"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet inventory 不在 hc",
+   "argv": [
+    "fleet",
+    "inventory",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet 缺操作",
+   "argv": [
+    "fleet"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet 无效操作",
+   "argv": [
+    "fleet",
+    "bogus"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet 帮助",
+   "argv": [
+    "fleet",
+    "--help"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet 端口无效",
+   "argv": [
+    "fleet",
+    "status",
+    "--port",
+    "x"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet 多余参数",
+   "argv": [
+    "fleet",
+    "status",
+    "a",
+    "b",
+    "c"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 缺参数",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 预览",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "macx"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 别名",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac",
+    "macx"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 已有",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "ctl-linux"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 别名冲突",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "ctl"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 无此节点",
+   "argv": [
+    "fleet",
+    "rename",
+    "nope",
+    "x"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 新名无效",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "bad/name"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 同名",
+   "argv": [
+    "fleet",
+    "rename",
+    "vps-a",
+    "vps-a"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet rename 引用",
+   "argv": [
+    "fleet",
+    "rename",
+    "old-a",
+    "new-a"
+   ],
+   "env": {},
+   "setup": [
+    "rename_fleet"
+   ]
+  },
+  {
+   "title": "fleet add 缺参数",
+   "argv": [
+    "fleet",
+    "add",
+    "x",
+    "--user",
+    "u"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet github-keys 吊销需执行",
+   "argv": [
+    "fleet",
+    "github-keys",
+    "--revoke"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet sync",
+   "argv": [
+    "fleet",
+    "sync"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet install-herdr",
+   "argv": [
+    "fleet",
+    "install-herdr"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet install-herdr 离线",
+   "argv": [
+    "fleet",
+    "install-herdr",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "promote",
+   "argv": [
+    "promote"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "fleet promote",
+   "argv": [
+    "fleet",
+    "promote"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "promote 多余参数",
+   "argv": [
+    "promote",
+    "x"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "promote 不可提权",
+   "argv": [
+    "promote"
+   ],
+   "env": {},
+   "setup": [
+    "no_control"
+   ]
+  },
+  {
+   "title": "promote 无 Herdr",
+   "argv": [
+    "promote"
+   ],
+   "env": {},
+   "setup": [
+    "no_herdr"
+   ]
+  },
+  {
+   "title": "demote 无 Herdr",
+   "argv": [
+    "demote"
+   ],
+   "env": {},
+   "setup": [
+    "no_herdr"
+   ]
+  },
+  {
+   "title": "fleet demote 无 Herdr",
+   "argv": [
+    "fleet",
+    "demote"
+   ],
+   "env": {},
+   "setup": [
+    "no_herdr"
+   ]
+  },
+  {
+   "title": "join 新建",
+   "argv": [
+    "join"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "join 选项",
+   "argv": [
+    "join",
+    "--tag",
+    "a",
+    "--tag",
+    "b",
+    "--no-control",
+    "--name",
+    "newbie"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "join 帮助",
+   "argv": [
+    "join",
+    "--help"
+   ],
+   "env": {},
+   "setup": []
+  },
+  {
+   "title": "join 已有仓库",
+   "argv": [
+    "join"
+   ],
+   "env": {},
+   "setup": [
+    "git_repo"
+   ]
+  },
+  {
+   "title": "join 已有仓库新节点",
+   "argv": [
+    "join",
+    "--name",
+    "newbie",
+    "--tag",
+    "x"
+   ],
+   "env": {},
+   "setup": [
+    "git_repo"
+   ]
+  },
+  {
+   "title": "fleet status 仓库",
+   "argv": [
+    "fleet",
+    "status"
+   ],
+   "env": {},
+   "setup": [
+    "git_repo"
+   ]
+  },
+  {
+   "title": "舰队 status",
+   "argv": [
+    "fleet",
+    "status"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 status --json",
+   "argv": [
+    "fleet",
+    "status",
+    "--json"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 inventory",
+   "argv": [
+    "fleet",
+    "inventory"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 inventory --json",
+   "argv": [
+    "fleet",
+    "inventory",
+    "--json"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 install-herdr 远端",
+   "argv": [
+    "fleet",
+    "install-herdr",
+    "mac-arm"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 install-herdr 断开",
+   "argv": [
+    "fleet",
+    "install-herdr",
+    "box-mnt"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 sync",
+   "argv": [
+    "fleet",
+    "sync"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 sync 被控端",
+   "argv": [
+    "fleet",
+    "sync"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world",
+    "ctl_node_toml"
+   ]
+  },
+  {
+   "title": "舰队 promote",
+   "argv": [
+    "promote"
+   ],
+   "env": {},
+   "setup": [
+    "fleet_world"
+   ]
+  },
+  {
+   "title": "舰队 promote 安装服务",
+   "argv": [
+    "promote"
+   ],
+   "env": {
+    "HB_NO_SERVICE": ""
+   },
+   "setup": [
+    "fleet_world"
+   ]
+  }
+ ]
+}

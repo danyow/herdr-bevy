@@ -1,0 +1,500 @@
+{
+ "import CRLF": [
+  0,
+  "已导入加密 profile：<SANDBOX>/config/fleet/clash/profiles/home.yaml.age\n",
+  "",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/clash/profiles/home.yaml.age",
+    "0o644",
+    "FAKE-AGE age1x age1y\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n- MATCH,DIRECT\na: 'x\n\n  y\n\n  '\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\r\n  enable: true\r\n  fake-ip-range: 198.18.0.1/16\r\nrules:\r\n  - MATCH,DIRECT\r\na: |\r\n  x\r\n  y\r\n"
+   ]
+  ],
+  []
+ ],
+ "import YAML 1.1 隐式类型": [
+  0,
+  "已导入加密 profile：<SANDBOX>/config/fleet/clash/profiles/home.yaml.age\n",
+  "",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/clash/profiles/home.yaml.age",
+    "0o644",
+    "FAKE-AGE age1x age1y\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n- MATCH,DIRECT\nx:\n- true\n- false\n- 31\n- 15\n- 90\n- 1000\n- 0.5\n- null\n- 3\n- 1000.0\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\nx: [yes, off, 0x1F, 017, 1:30, 1_000, .5, ~, 0b11, 1.0e+3]\n"
+   ]
+  ],
+  []
+ ],
+ "import 不可散列的键": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：while constructing a mapping\n  in \"<unicode string>\", line 1, column 1:\n    dns:\n    ^\nfound unhashable key\n  in \"<unicode string>\", line 6, column 3:\n    ? [a]\n      ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\n? [a]\n: 1\n"
+   ]
+  ],
+  []
+ ],
+ "import 制表符": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：while scanning for the next token\nfound character '\\t' that cannot start any token\n  in \"<unicode string>\", line 6, column 3:\n    a:\tb\n      ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na:\tb\n"
+   ]
+  ],
+  []
+ ],
+ "import 合并键不是映射": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：while constructing a mapping\n  in \"<unicode string>\", line 7, column 4:\n    b: {<<: *a}\n       ^\nexpected a mapping or list of mappings for merging, but found scalar\n  in \"<unicode string>\", line 6, column 4:\n    a: &a 1\n       ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: &a 1\nb: {<<: *a}\n"
+   ]
+  ],
+  []
+ ],
+ "import 块标量与多行标量": [
+  0,
+  "已导入加密 profile：<SANDBOX>/config/fleet/clash/profiles/home.yaml.age\n",
+  "",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/clash/profiles/home.yaml.age",
+    "0o644",
+    "FAKE-AGE age1x age1y\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n- MATCH,DIRECT\na: \"line1\\n line2\\n\"\nb: one two\nc: this is folded\nd: \"x\\ty\"\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: |\n  line1\n   line2\nb: >-\n  one\n  two\nc: this is\n  folded\nd: \"x\\ty\"\n"
+   ]
+  ],
+  []
+ ],
+ "import 多个文档": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：expected a single document in the stream\n  in \"<unicode string>\", line 1, column 1:\n    dns:\n    ^\nbut found another document\n  in \"<unicode string>\", line 6, column 1:\n    ---\n    ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\n---\nb: 2\n"
+   ]
+  ],
+  []
+ ],
+ "import 显式标签与文档标记": [
+  0,
+  "已导入加密 profile：<SANDBOX>/config/fleet/clash/profiles/home.yaml.age\n",
+  "",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/clash/profiles/home.yaml.age",
+    "0o644",
+    "FAKE-AGE age1x age1y\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n- MATCH,DIRECT\na: '12'\nb: 1.0\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "--- !!map\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: !!str 12\nb: !!float 1\n...\n"
+   ]
+  ],
+  []
+ ],
+ "import 未定义的别名": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：found undefined alias 'nope'\n  in \"<unicode string>\", line 6, column 4:\n    a: *nope\n       ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: *nope\n"
+   ]
+  ],
+  []
+ ],
+ "import 未知标签": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：could not determine a constructor for the tag '!custom'\n  in \"<unicode string>\", line 6, column 4:\n    a: !custom x\n       ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: !custom x\n"
+   ]
+  ],
+  []
+ ],
+ "import 未闭合的流式序列": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：while parsing a flow sequence\n  in \"<unicode string>\", line 6, column 4:\n    a: [1, 2\n       ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<unicode string>\", line 7, column 1:\n    \n    ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: [1, 2\n"
+   ]
+  ],
+  []
+ ],
+ "import 标量别名与合并键": [
+  0,
+  "已导入加密 profile：<SANDBOX>/config/fleet/clash/profiles/home.yaml.age\n",
+  "",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/clash/profiles/home.yaml.age",
+    "0o644",
+    "FAKE-AGE age1x age1y\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n- MATCH,DIRECT\nbase:\n  type: select\n  interval: 300\ng:\n  type: select\n  interval: 300\n  name: x\nport: 7890\nmixed: 7890\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\nbase: &b {type: select, interval: 300}\ng:\n  <<: *b\n  name: x\nport: &p 7890\nmixed: *p\n"
+   ]
+  ],
+  []
+ ],
+ "import 流式集合里的问号": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：while parsing a flow mapping\n  in \"<unicode string>\", line 6, column 4:\n    p: {path: /ws?ed=2048}\n       ^\nexpected ',' or '}', but got '?'\n  in \"<unicode string>\", line 6, column 14:\n    p: {path: /ws?ed=2048}\n                 ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\np: {path: /ws?ed=2048}\n"
+   ]
+  ],
+  []
+ ],
+ "import 重复锚点": [
+  1,
+  "",
+  "hb: 无法读取 profile 源文件：found duplicate anchor 'x'; first occurrence\n  in \"<unicode string>\", line 6, column 4:\n    a: &x 1\n       ^\nsecond occurrence\n  in \"<unicode string>\", line 7, column 4:\n    b: &x 2\n       ^\n",
+  [
+   [
+    "config/age.key",
+    "0o644",
+    "AGE-SECRET-KEY-FAKE\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "0o644",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n"
+   ],
+   [
+    "config/node.toml",
+    "0o644",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/src.yaml",
+    "0o644",
+    "dns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\nrules:\n  - MATCH,DIRECT\na: &x 1\nb: &x 2\n"
+   ]
+  ],
+  []
+ ],
+ "守护进程受管规则修复读到锚点与块标量": [
+  0,
+  [
+   "INFO Clash 受管规则修复失败：正常 DNS 配置存在",
+   "INFO Clash 场景 home 已生效"
+  ],
+  [],
+  "",
+  [],
+  [],
+  [
+   "GET /rules"
+  ],
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/clash/audit.jsonl",
+    "{\"time\": <时间>, \"device\": \"ctl-linux\", \"event\": \"guard_failed\", \"error\": \"正常 DNS 配置存在\\n正常 fake-IP 使用 blacklist 模式\\n正常 fake-IP 例外 +.hf\\n正常 舰队放行规则位于订阅规则之前\\n正常 TUN 排除 100.64.0.0/10\\n正常 TUN 排除 fd7a:115c:a1e0::/48\\n正常 受管网段 100.64.0.0/10 不与 fake-IP 重叠\\n正常 受管网段 fd7a:115c:a1e0::/48 不与 fake-IP 重叠\\n错误 tailnet：Tailscale 未运行或没有 Tailnet 地址\\n错误 找不到可执行的隔离验证内核，请配置 devices.<名>.core 或 sudo -n 权限\", \"failures\": 2}\n"
+   ],
+   [
+    "state/clash/devices/ctl-linux.json",
+    "{\"version\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"digest\": \"d\", \"rules\": [\"IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\", \"IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve\"]}"
+   ],
+   [
+    "state/clash/guard/ctl-linux.json",
+    "{\n  \"failures\": 2,\n  \"next_attempt\": <时间>,\n  \"last_error\": \"正常 DNS 配置存在\\n正常 fake-IP 使用 blacklist 模式\\n正常 fake-IP 例外 +.hf\\n正常 舰队放行规则位于订阅规则之前\\n正常 TUN 排除 100.64.0.0/10\\n正常 TUN 排除 fd7a:115c:a1e0::/48\\n正常 受管网段 100.64.0.0/10 不与 fake-IP 重叠\\n正常 受管网段 fd7a:115c:a1e0::/48 不与 fake-IP 重叠\\n错误 tailnet：Tailscale 未运行或没有 Tailnet 地址\\n错误 找不到可执行的隔离验证内核，请配置 devices.<名>.core 或 sudo -n 权限\",\n  \"time\": <时间>\n}\n"
+   ],
+   [
+    "state/clash/scenes/ctl-linux.json",
+    "{\n  \"scene\": \"home\",\n  \"option\": \"外网\",\n  \"failures\": 0,\n  \"next_attempt\": <时间>,\n  \"last_error\": \"\",\n  \"time\": <时间>\n}\n"
+   ]
+  ]
+ ],
+ "选项 [\"clash\",\"--he\",\"status\"]": [
+  0,
+  "usage: hb clash [-h]\n                {status,inspect,import,refresh,preview,compose,publish,gateways,verify,apply,rollback,scene}\n                ...\n\npositional arguments:\n  {status,inspect,import,refresh,preview,compose,publish,gateways,verify,apply,rollback,scene}\n    status              查看设备、订阅和 Tailnet 资源状态\n    inspect             只读查看各设备上 Clash 的安装和运行现状\n    import              把完整 Clash 配置导入为加密 profile\n    refresh             刷新已登记订阅并生成加密快照\n    preview             查看受管字段和验证结果\n    compose             按设备合成完整配置：上游订阅、自建节点、规则名单与受管网络\n    publish             合成并发布设备专属订阅，可直接导入该设备的 Clash\n    gateways            查看局域网 Tailnet 网关的登记地址与当前地址；--refresh 处理有变化的网关\n    verify              隔离验证候选配置和 Tailnet 资源\n    apply               应用已提交的加密 profile\n    rollback            恢复应用前备份\n    scene               按当前网络证据切换预置 selector\n\noptions:\n  -h, --help            show this help message and exit\n",
+  ""
+ ],
+ "选项 [\"clash\",\"--json\",\"status\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --json\n"
+ ],
+ "选项 [\"clash\",\"-x\",\"bogus\"]": [
+  2,
+  "",
+  "usage: hb clash [-h]\n                {status,inspect,import,refresh,preview,compose,publish,gateways,verify,apply,rollback,scene}\n                ...\nhb clash: error: argument action: invalid choice: 'bogus' (choose from status, inspect, import, refresh, preview, compose, publish, gateways, verify, apply, rollback, scene)\n"
+ ],
+ "选项 [\"clash\",\"-x\",\"import\",\"a\"]": [
+  2,
+  "",
+  "usage: hb clash import [-h] profile 配置文件\nhb clash import: error: the following arguments are required: 配置文件\n"
+ ],
+ "选项 [\"clash\",\"-x\",\"status\",\"--bogus\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -x --bogus\n"
+ ],
+ "选项 [\"clash\",\"-x\",\"status\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -x\n"
+ ],
+ "选项 [\"clash\",\"-x\"]": [
+  2,
+  "",
+  "usage: hb clash [-h]\n                {status,inspect,import,refresh,preview,compose,publish,gateways,verify,apply,rollback,scene}\n                ...\nhb clash: error: the following arguments are required: action\n"
+ ],
+ "选项 [\"clash\",\"status\",\"--bogus\",\"--json\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --bogus\n"
+ ]
+}

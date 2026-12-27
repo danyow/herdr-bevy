@@ -1,0 +1,159 @@
+{
+ "cases": [
+  {
+   "argv": [
+    "role",
+    "add",
+    "pc1",
+    "tailnet"
+   ],
+   "env": {},
+   "git": false,
+   "setup": {
+    "dirs": {},
+    "files": {
+     "config/fleet/ssh-access.json": {
+      "mode": 420,
+      "text": "{}"
+     },
+     "state/ssh-operations.json": {
+      "mode": 420,
+      "text": "{\"receipts\": []}"
+     }
+    },
+    "removed": []
+   },
+   "stderr": "hb: SSH 回执日志结构异常（receipts/previous/manual 不是预期的表），未做改动；请检查运维端状态目录中的 SSH 回执日志\n",
+   "title": "role add 回执日志异常"
+  },
+  {
+   "argv": [
+    "role",
+    "rm",
+    "pc1",
+    "workstation"
+   ],
+   "env": {},
+   "git": false,
+   "setup": {
+    "dirs": {},
+    "files": {
+     "config/fleet/ssh-access.json": {
+      "mode": 420,
+      "text": "{}"
+     },
+     "state/ssh-operations.json": {
+      "mode": 420,
+      "text": "{\"receipts\": []}"
+     }
+    },
+    "removed": []
+   },
+   "stderr": "hb: SSH 回执日志结构异常（receipts/previous/manual 不是预期的表），未做改动；请检查运维端状态目录中的 SSH 回执日志\n",
+   "title": "role rm 回执日志异常"
+  },
+  {
+   "argv": [
+    "role",
+    "change",
+    "pc1",
+    "--add",
+    "disk-care",
+    "--apply",
+    "--confirm"
+   ],
+   "env": {},
+   "git": false,
+   "setup": {
+    "dirs": {},
+    "files": {
+     "config/fleet/ssh-access.json": {
+      "mode": 420,
+      "text": "{}"
+     },
+     "state/ssh-operations.json": {
+      "mode": 420,
+      "text": "{\"receipts\": []}"
+     }
+    },
+    "removed": []
+   },
+   "stderr": "hb: SSH 回执日志结构异常（receipts/previous/manual 不是预期的表），未做改动；请检查运维端状态目录中的 SSH 回执日志\n",
+   "title": "role change 回执日志异常"
+  },
+  {
+   "argv": [
+    "role",
+    "revoke",
+    "pc1",
+    "--apply"
+   ],
+   "env": {},
+   "git": false,
+   "setup": {
+    "dirs": {},
+    "files": {
+     "state/ssh-access.json": {
+      "mode": 420,
+      "text": "{}"
+     }
+    },
+    "removed": []
+   },
+   "stderr": "hb: 读取 SSH 授权策略失败：请先核对并固定本机 SSH 运维签名公钥\n",
+   "title": "role revoke 读不出策略"
+  },
+  {
+   "argv": [
+    "role",
+    "retire",
+    "pc1",
+    "controller",
+    "--apply"
+   ],
+   "env": {},
+   "git": false,
+   "setup": {
+    "dirs": {},
+    "files": {
+     "state/ssh-access.json": {
+      "mode": 420,
+      "text": "{}"
+     }
+    },
+    "removed": []
+   },
+   "stderr": "hb: 读取 SSH 授权策略失败：请先核对并固定本机 SSH 运维签名公钥\n",
+   "title": "role retire 读不出策略"
+  },
+  {
+   "argv": [
+    "role",
+    "change",
+    "pc1",
+    "--remove",
+    "controller",
+    "--apply",
+    "--confirm"
+   ],
+   "env": {},
+   "git": false,
+   "setup": {
+    "dirs": {},
+    "files": {
+     "config/fleet/fleet.toml": {
+      "mode": 420,
+      "text": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\nherdr_sessions = [\"dev\", \"work\", \"default\", \"bad name\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[nodes.plain-off]\nuser = \"u\"\n\n[nodes.plain-perm]\nuser = \"u\"\n\n[nodes.plain-down]\nuser = \"u\"\nhost = \"198.51.100.99\"\n\n[nodes.maint]\nuser = \"u\"\nmaintenance = true\n\n[nodes.dup]\nhc_name = \"own-core\"\n\n[nodes.fail-ok]\nuser = \"u\"\nvia = \"\"\n\n[nodes.vx]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"member\"]\n\n[[nodes.vx.routes]]\nname = \"cmd\"\ntype = \"command\"\ncommand = \"fake-node vx\"\n\n[[nodes.vx.routes]]\nname = \"pub\"\ntype = \"ssh\"\nhost = \"exit.invalid\"\n\n[nodes.vx.services.chromium]\nlabel = \"桌面\"\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"hf-chromium\"\n\n[nodes.pc1]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"member\", \"workstation\", \"controller\", \"secrets\"]\n\n[[nodes.pc1.routes]]\nname = \"cmd\"\ntype = \"command\"\ncommand = \"fake-node pc1\"\n\n[nodes.sub]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"member\", \"docker-host\"]\n\n[[nodes.sub.routes]]\nname = \"cmd\"\ntype = \"command\"\ncommand = \"fake-node sub\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vx.desktop]\nimage = \"img:1\"\nhostname = \"desk\"\nagent_home = \"/home/a b\"\nhostkeys = \"/k\"\nauthorized = \"/a\"\nconfig_volume = \"cfg\"\nrestart = \"unless-stopped\"\nmemory = \"2g\"\ncpus = 1.5\n\n[role_params.vx.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nderp_port = 24390\n\n[role_params.vx.easytier]\nip = \"10.144.0.5/24\"\n\n[role_params.sub.easytier]\nhub = true\npublic_ip = \"198.51.100.9\"\n"
+     },
+     "state/ssh-access.json": {
+      "mode": 420,
+      "text": "{}"
+     }
+    },
+    "removed": []
+   },
+   "stderr": "hb: 读取 SSH 授权策略失败：请先核对并固定本机 SSH 运维签名公钥\n",
+   "title": "role change 取消控制端 读不出策略"
+  }
+ ]
+}

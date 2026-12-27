@@ -1,0 +1,203 @@
+{
+ "consts": {
+  "HC": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\ncase \"$1 $2\" in\n\"machine ls\") printf 'hc machine ls\\n' >> \"$root/hc.log\"; cat \"$root/machines.json\"; exit 0;;\n\"machine rm\"|\"machine add\") printf 'hc %s\\n' \"$*\" >> \"$root/hc.log\"; exit 0;;\n\"server status\") echo '{\"core\": {\"name\": \"own-core\"}}'; exit 0;;\nesac\nif [ \"$1\" = exec ]; then\n  m=$3; shift 5\n  input=no\n  if [ \"$1\" = -i ]; then input=yes; shift; fi\n  printf 'hc exec %s input=%s\\n' \"$m\" \"$input\" >> \"$root/hc.log\"\n  printf '=== %s\\n%s\\n' \"$m\" \"$3\" >> \"$root/hc-scripts.log\"\n  mkdir -p \"$root/remote/$m\"\n  HOME=\"$root/remote/$m\" exec env -u HB_STATE_DIR -u HB_CONFIG_DIR -u HB_NODE -u XDG_STATE_HOME \"$@\"\nfi\nexit 1\n",
+  "CURL": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nprintf 'curl %s\\n' \"$*\" >> \"$root/curl.log\"\nexec /usr/bin/curl \"$@\"\n",
+  "UV": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nprintf 'uv %s\\n' \"$*\" >> \"$root/uv.log\"\nexit 1\n",
+  "RELEASE_HF": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hf-calls.log\"\ncase \"$1\" in\n--version) echo \"hb 9.9.9\";;\nupgrade)\n  if [ \"$2\" = --probe ]; then exit 0; fi\n  root=${HB_RELEASE_BASE#file://}; root=${root%/release}\n  mkdir -p \"$HOME/.local/bin\"\n  if [ -f \"$root/good-hf\" ]; then cp \"$root/good-hf\" \"$HOME/.local/bin/hb\"; else cp \"$0\" \"$HOME/.local/bin/hb\"; fi\n  chmod +x \"$HOME/.local/bin/hb\"\n  echo \"hb 未安装 → 9.9.9\";;\nnode) mkdir -p \"$HOME/.config/hb\"; printf 'name = \"%s\"\\ncontroller = false\\n' \"$3\" > \"$HOME/.config/hb/node.toml\";;\nconfig)\n  case \"$2\" in\n  receive) cat >/dev/null; mkdir -p \"$HOME/.config/hb/fleet/.git\" \"$HOME/.local/state/hb\"\n           printf '{\"head\": \"%s\"}\\n' \"$HB_RECEIVE_HEAD\" > \"$HOME/.local/state/hb/applied.json\"; echo \"已接收配置\";;\n  apply) echo \"配置已应用\";;\n  esac;;\nshell-path) ;;\ndaemon) echo \"守护进程已在运行\";;\n*) echo \"未知 $*\" >&2; exit 2;;\nesac\n",
+  "RUST_NODE_HF": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hf-calls.log\"\ncase \"$1\" in\n--version) echo \"hb 0.1.170\";;\nupgrade)\n  if [ \"$2\" = --probe ]; then exit 0; fi\n  root=${HB_RELEASE_BASE#file://}; root=${root%/release}\n  mkdir -p \"$HOME/.local/bin\"\n  if [ -f \"$root/good-hf\" ]; then cp \"$root/good-hf\" \"$HOME/.local/bin/hb\"; else cp \"$0\" \"$HOME/.local/bin/hb\"; fi\n  chmod +x \"$HOME/.local/bin/hb\"\n  echo \"hb 未安装 → 9.9.9\";;\nnode) mkdir -p \"$HOME/.config/hb\"; printf 'name = \"%s\"\\ncontroller = false\\n' \"$3\" > \"$HOME/.config/hb/node.toml\";;\nconfig)\n  case \"$2\" in\n  receive) cat >/dev/null; mkdir -p \"$HOME/.config/hb/fleet/.git\" \"$HOME/.local/state/hb\"\n           printf '{\"head\": \"%s\"}\\n' \"$HB_RECEIVE_HEAD\" > \"$HOME/.local/state/hb/applied.json\"; echo \"已接收配置\";;\n  apply) echo \"配置已应用\";;\n  esac;;\nshell-path) ;;\ndaemon) echo \"守护进程已在运行\";;\n*) echo \"未知 $*\" >&2; exit 2;;\nesac\n",
+  "PY_NODE_HF": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hf-calls.log\"\ncase \"$1\" in\n--version) echo \"hb 0.1.100\";;\n*) echo \"usage: hb ...\" >&2; exit 2;;\nesac\n",
+  "SSH": "#!/bin/sh\nroot=$(dirname \"$(dirname \"$0\")\")\nprintf 'ssh %s\\n' \"$*\" >> \"$root/ssh.log\"\nfor a in \"$@\"; do\n  case \"$a\" in UserKnownHostsFile=*) kh=${a#UserKnownHostsFile=};; HostKeyAlias=*) alias=${a#HostKeyAlias=};;\n  PreferredAuthentications=none) scan=yes;; esac\ndone\nif [ -n \"$scan\" ]; then printf '%s %s\\n' \"$alias\" \"$(cat \"$root/hostkey.pub\")\" >> \"$kh\"; exit 255; fi\nlast=; for a in \"$@\"; do last=$a; done\n[ \"$last\" = \"echo ok\" ] && { echo ok; exit 0; }\nexit 255\n",
+  "BOARD_HC": "#!/bin/sh\n# 节点上的脚本里也会调用 hc（升级 hc 一步），那里没有 HB_STATE_DIR。\n[ -n \"$HB_STATE_DIR\" ] || exit 1\nprintf '%s\\n' \"$*\" >> \"$HB_STATE_DIR/hc.log\"\nroot=$(dirname \"$HB_STATE_DIR\")\ncase \"$1\" in\nmachine) echo '{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"box-mnt\", \"state\": \"offline\"}, {\"name\": \"stray\", \"state\": \"connected\"}]}';;\nevents) cat \"$HB_STATE_DIR/events.json\"; sleep 30;;\nexec)\n  m=$3; shift 5\n  if [ \"$1\" = -i ]; then shift; fi\n  case \"$3\" in\n  *'\"controller\"'*) f=\"$HB_STATE_DIR/inv-$m.json\"; if [ -f \"$f\" ]; then cat \"$f\"; exit 0; fi;;\n  *\"session list\"*) echo '[]'; exit 0;;\n  esac\n  # 没有预置机器信息的机器（新加的）照常在 remote/<机器> 里执行。\n  mkdir -p \"$root/remote/$m\"\n  HOME=\"$root/remote/$m\" exec env -u HB_STATE_DIR -u HB_CONFIG_DIR -u HB_NODE \"$@\";;\nget) echo '{\"address\": \"'\"$2\"'\", \"title\": \"标题\", \"cwd\": \"/srv\", \"foreground\": {\"argv\": [\"claude\"], \"cwd\": \"/srv/x\"}, \"labels\": {\"hf.agent\": \"claude\"}}';;\n*) exit 1;;\nesac\n"
+ },
+ "add_cases": [
+  {
+   "title": "默认",
+   "argv": [
+    "fleet",
+    "add",
+    "newvps",
+    "--host",
+    "203.0.113.5"
+   ],
+   "fleet": null
+  },
+  {
+   "title": "代理与标签",
+   "argv": [
+    "fleet",
+    "add",
+    "newvps",
+    "--host",
+    "203.0.113.5",
+    "--proxy",
+    "http://127.0.0.1:7897",
+    "--tag",
+    "a",
+    "--tag",
+    "b",
+    "--port",
+    "2222",
+    "--user",
+    "ubuntu"
+   ],
+   "fleet": null
+  },
+  {
+   "title": "nodes 在最后",
+   "argv": [
+    "fleet",
+    "add",
+    "newvps",
+    "--host",
+    "203.0.113.5"
+   ],
+   "fleet": "[defaults]\nyolo = true\n\n[nodes.ctl-linux]\nuser = \"u\"\n"
+  },
+  {
+   "title": "没有 nodes",
+   "argv": [
+    "fleet",
+    "add",
+    "newvps",
+    "--host",
+    "203.0.113.5"
+   ],
+   "fleet": "[defaults]\nyolo = true\n"
+  },
+  {
+   "title": "名字无效",
+   "argv": [
+    "fleet",
+    "add",
+    "New_VPS",
+    "--host",
+    "203.0.113.5"
+   ],
+   "fleet": null
+  },
+  {
+   "title": "已有节点",
+   "argv": [
+    "fleet",
+    "add",
+    "mac-arm",
+    "--host",
+    "203.0.113.5"
+   ],
+   "fleet": null
+  }
+ ],
+ "prep": {
+  "fleet": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"ctl-linux\"\n\n[nodes.src-a]\nuser = \"alice\"\n\n[[nodes.src-a.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-a\"\n\n[nodes.src-b]\nuser = \"bob\"\n\n[[nodes.src-b.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-b\"\n\n[nodes.src-b.latency_probe]\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa\"   # 旧\njump_key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb'\n\n[nodes.off]\nuser = \"alice\"\n\n[[nodes.off.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"off\"\n\n[nodes.maint]\nuser = \"alice\"\nmaintenance = true\n\n[[nodes.maint.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"maint\"\n\n[ssh_hosts.vps]\nuser = \"root\"\n\n[[ssh_hosts.vps.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"vps\"\n\n[ssh_hosts.vps.jump]\nrelay_user = \"jump\"\n\n[node_aliases]\nsrc-a = \"a\"\n",
+  "remote_files": {
+   "remote/src-a/.local/bin/hb": "#!/bin/sh\nexec {ref} \"$@\"\n",
+   "remote/src-a/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+   "remote/src-a/.ssh/hf-latency/target": "PRIVATE\n",
+   "remote/src-a/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK herdr-bevy latency target\n",
+   "remote/src-a/.ssh/hf-latency/jump": "PRIVATE\n",
+   "remote/src-a/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsL herdr-bevy latency jump\n",
+   "remote/src-b/.local/bin/hb": "#!/bin/sh\nexec {ref} \"$@\"\n",
+   "remote/src-b/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+   "remote/src-b/.ssh/hf-latency/target": "PRIVATE\n",
+   "remote/src-b/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM herdr-bevy latency target\n",
+   "remote/src-b/.ssh/hf-latency/jump": "PRIVATE\n",
+   "remote/src-b/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0N herdr-bevy latency jump\n",
+   "remote/vps/.local/bin/hb": "#!/bin/sh\nexec {ref} \"$@\"\n",
+   "remote/vps/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+   "remote/vps/.ssh/hf-latency/target": "PRIVATE\n",
+   "remote/vps/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O herdr-bevy latency target\n",
+   "remote/vps/.ssh/hf-latency/jump": "PRIVATE\n",
+   "remote/vps/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8P herdr-bevy latency jump\n",
+   "remote/maint/.local/bin/hb": "#!/bin/sh\nexec {ref} \"$@\"\n",
+   "remote/maint/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+   "remote/maint/.ssh/hf-latency/target": "PRIVATE\n",
+   "remote/maint/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ herdr-bevy latency target\n",
+   "remote/maint/.ssh/hf-latency/jump": "PRIVATE\n",
+   "remote/maint/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBERERERERERERERERERERERERERERERERERERERERER herdr-bevy latency jump\n",
+   "remote/off/.local/bin/hb": "#!/bin/sh\nexec {ref} \"$@\"\n",
+   "remote/off/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+   "remote/off/.ssh/hf-latency/target": "PRIVATE\n",
+   "remote/off/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhIS herdr-bevy latency target\n",
+   "remote/off/.ssh/hf-latency/jump": "PRIVATE\n",
+   "remote/off/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMT herdr-bevy latency jump\n",
+   "home/.ssh/hf-latency/target": "PRIVATE\n",
+   "home/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB\n",
+   "home/.ssh/hf-latency/jump": "PRIVATE\n",
+   "home/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC\n"
+  }
+ },
+ "board": {
+  "MACHINES_HC": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HB_STATE_DIR/hc.log\"\ncase \"$1\" in\nmachine) echo '{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"box-mnt\", \"state\": \"offline\"}, {\"name\": \"stray\", \"state\": \"connected\"}]}';;\nevents) cat \"$HB_STATE_DIR/events.json\"; sleep 30;;\nexec) case \"$*\" in *\"session list\"*) echo '[]'; exit 0;; esac\n  f=\"$HB_STATE_DIR/inv-$3.json\"; if [ -f \"$f\" ]; then cat \"$f\"; else echo \"连接失败\" >&2; exit 1; fi;;\nget) echo '{\"address\": \"'\"$2\"'\", \"title\": \"标题\", \"cwd\": \"/srv\", \"foreground\": {\"argv\": [\"claude\"], \"cwd\": \"/srv/x\"}, \"labels\": {\"hf.agent\": \"claude\"}}';;\nrun) echo '{\"address\": \"box-mnt/t-9\"}';;\nkill|send|attach) exit 0;;\n*) exit 1;;\nesac\n",
+  "MACHINES_EVENTS": {
+   "terminals": [
+    {
+     "address": "t-1",
+     "state": "live",
+     "title": "local shell",
+     "cwd": "/home/a",
+     "foreground": {
+      "name": "bash"
+     },
+     "labels": {}
+    },
+    {
+     "address": "mac-arm/t-2",
+     "state": "live",
+     "title": "",
+     "cwd": "/Users/a/proj",
+     "status": {
+      "app": "claude-code",
+      "state": "working"
+     },
+     "labels": {}
+    },
+    {
+     "address": "mac-arm/t-3",
+     "state": "live",
+     "title": "bg",
+     "cwd": "/",
+     "status": {
+      "app": "codex",
+      "state": "blocked"
+     },
+     "labels": {
+      "hf.keep": "x"
+     }
+    },
+    {
+     "address": "box-mnt/t-4",
+     "state": "live",
+     "title": "wk",
+     "cwd": "/srv/work",
+     "status": {
+      "app": "claude",
+      "state": "idle"
+     },
+     "labels": {}
+    },
+    {
+     "address": "mac-arm/t-5",
+     "state": "exited",
+     "title": "gone",
+     "cwd": "/",
+     "labels": {}
+    }
+   ]
+  },
+  "MACHINES_INV": {
+   "user": "alice",
+   "os": "Darwin",
+   "arch": "arm64",
+   "home": "/Users/alice",
+   "herdr": "herdr 0.9.5",
+   "hc": "hc 1.2.0",
+   "hf": "hb 0.1.100",
+   "uv": "uv 0.5.0",
+   "git": "git 2.4",
+   "curl": "yes",
+   "node": "mac-arm",
+   "controller": "false"
+  },
+  "FAKE_WL_COPY": "#!/bin/sh\ncat > \"$HB_STATE_DIR/clipboard.txt\"\n"
+ }
+}

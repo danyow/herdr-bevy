@@ -1,0 +1,5 @@
+ssh-ed25519 AAAAexisting user@host
+# >>> herdr-fleet 延迟探测授权（由 hf 管理）>>>
+restrict,command="sh -c '[ -z \"$SSH_ORIGINAL_COMMAND\" ] || exit 2; n=0; while [ \"$n\" -lt 10000 ] && IFS= read -r l; do n=$((n+1)); case \"$l\" in __hf_latency_exit__) exit 0;; __hf_latency_bandwidth__) dd if=/dev/zero bs=65536 count=4 2>/dev/null; printf \"\n__hf_latency_bandwidth_done__\n\";; *) printf \"%s\n\" \"$l\";; esac; done'",no-agent-forwarding,no-port-forwarding,no-pty,no-user-rc,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBERERERERERERERERERERERERERERERERERERERERER hf-latency-target:ctl-linux
+restrict,command="false",port-forwarding,no-agent-forwarding,no-pty,no-user-rc,no-X11-forwarding,permitopen="mac-arm:22",permitopen="192.0.2.10:2322" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIi hf-latency-jump:ctl-linux
+# <<< herdr-fleet 延迟探测授权 <<<

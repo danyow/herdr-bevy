@@ -1,0 +1,34 @@
+# 工作区容器的通用定义；项目目录的挂载写在每台宿主机自己的 override 文件里。
+services:
+  workspace:
+    image: ${HF_WORKSPACE_IMAGE:?请设置镜像}
+    container_name: ${HF_WORKSPACE_NAME:?请设置容器名}
+    hostname: ${HF_WORKSPACE_HOSTNAME:?请设置主机名}
+    restart: unless-stopped
+    read_only: true
+    user: '1000:1000'
+    mem_limit: ${HF_WORKSPACE_MEMORY:-4g}
+    cpus: ${HF_WORKSPACE_CPUS:-4.0}
+    pids_limit: 1024
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:exec,size=1g,mode=1777
+    ports:
+      # 只监听宿主机回环地址，外部经宿主机 SSH 转发进入。
+      - 127.0.0.1:${HF_WORKSPACE_SSH_PORT:?请设置宿主机端口}:2222
+    volumes:
+      - workspace_home:/agent-home
+      - ${HF_WORKSPACE_HOSTKEYS:?请设置主机密钥目录}:/run/hostkeys
+      - ${HF_WORKSPACE_AUTHORIZED:?请设置授权文件}:/run/keys/authorized_keys:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  workspace_home:
+    name: ${HF_WORKSPACE_HOME_VOLUME:?请设置家目录卷}

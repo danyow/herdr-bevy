@@ -1,0 +1,272 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "active": false,
+  "devices": {
+   "box-mnt": {
+    "account": "agent",
+    "alias": "box-mnt",
+    "endpoint": null,
+    "enrolled": false,
+    "external": false,
+    "keys": [],
+    "kind": "hf",
+    "level": 0,
+    "network": {},
+    "receipt": {
+     "detail": "等待回读",
+     "status": "待同步"
+    },
+    "role_label": "",
+    "roles": [],
+    "sessions": {},
+    "workspace": null
+   },
+   "cmd-node": {
+    "account": "alice",
+    "alias": "cmd-node",
+    "endpoint": null,
+    "enrolled": false,
+    "external": false,
+    "keys": [],
+    "kind": "hf",
+    "level": 0,
+    "network": {},
+    "receipt": {
+     "detail": "等待回读",
+     "status": "待同步"
+    },
+    "role_label": "",
+    "roles": [],
+    "sessions": {},
+    "workspace": null
+   },
+   "ctl-linux": {
+    "account": "alice",
+    "alias": "ctl",
+    "endpoint": null,
+    "enrolled": false,
+    "external": false,
+    "keys": [],
+    "kind": "hf",
+    "level": 0,
+    "network": {},
+    "receipt": {
+     "detail": "等待回读",
+     "status": "待同步"
+    },
+    "role_label": "",
+    "roles": [],
+    "sessions": {},
+    "workspace": null
+   },
+   "mac-arm": {
+    "account": "alice",
+    "alias": "mac",
+    "endpoint": null,
+    "enrolled": false,
+    "external": false,
+    "keys": [],
+    "kind": "hf",
+    "level": 0,
+    "network": {},
+    "receipt": {
+     "detail": "等待回读",
+     "status": "待同步"
+    },
+    "role_label": "",
+    "roles": [],
+    "sessions": {},
+    "workspace": null
+   },
+   "vps-a": {
+    "account": "root",
+    "alias": "vps",
+    "endpoint": null,
+    "enrolled": false,
+    "external": false,
+    "keys": [],
+    "kind": "ssh",
+    "level": 0,
+    "network": {},
+    "receipt": {
+     "detail": "等待回读",
+     "status": "待同步"
+    },
+    "role_label": "",
+    "roles": [],
+    "sessions": {},
+    "workspace": null
+   }
+  },
+  "grants": {},
+  "grants_drift": false,
+  "initialized": false,
+  "matrix": {
+   "box-mnt": {
+    "box-mnt": {
+     "account": "agent",
+     "allowed": false,
+     "reason": "本机",
+     "status": "待同步"
+    },
+    "cmd-node": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "ctl-linux": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "mac-arm": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "vps-a": {
+     "account": "root",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    }
+   },
+   "cmd-node": {
+    "box-mnt": {
+     "account": "agent",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "cmd-node": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "本机",
+     "status": "待同步"
+    },
+    "ctl-linux": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "mac-arm": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "vps-a": {
+     "account": "root",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    }
+   },
+   "ctl-linux": {
+    "box-mnt": {
+     "account": "agent",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "cmd-node": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "ctl-linux": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "本机",
+     "status": "待同步"
+    },
+    "mac-arm": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "vps-a": {
+     "account": "root",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    }
+   },
+   "mac-arm": {
+    "box-mnt": {
+     "account": "agent",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "cmd-node": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "ctl-linux": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "mac-arm": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "本机",
+     "status": "待同步"
+    },
+    "vps-a": {
+     "account": "root",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    }
+   },
+   "vps-a": {
+    "box-mnt": {
+     "account": "agent",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "cmd-node": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "ctl-linux": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "mac-arm": {
+     "account": "alice",
+     "allowed": false,
+     "reason": "未纳管",
+     "status": "待同步"
+    },
+    "vps-a": {
+     "account": "root",
+     "allowed": false,
+     "reason": "本机",
+     "status": "待同步"
+    }
+   }
+  },
+  "operator": false,
+  "problem": "",
+  "revision": 0
+ }
+}

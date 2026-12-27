@@ -1,0 +1,1779 @@
+{
+ "blobs": {
+  "b0": "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n",
+  "b1": "#!/bin/sh\ncase \"$1 $2\" in\n\"status --json\") cat <<'EOF'\n{\"BackendState\": \"Running\", \"Self\": {\"TailscaleIPs\": [\"100.64.0.1\"]},\n \"Peer\": {\"k1\": {\"DNSName\": \"mac-arm.tail.ts.net.\", \"HostName\": \"mac\", \"Online\": true},\n          \"k2\": {\"ID\": \"nPEER2\", \"Online\": true, \"PrimaryRoutes\": [\"10.10.0.0/16\"]},\n          \"k3\": \"skip\"}}\nEOF\n;;\n\"appc-routes --all\") printf 'corp.example:\\n  192.0.2.5\\n  192.0.2.6\\n  192.0.2.5\\n';;\n*) exit 1;;\nesac\n",
+  "b2": "#!/bin/sh\nif [ \"$1\" = \"-j\" ]; then\n  echo '[{\"ifname\": \"lo\", \"addr_info\": [{\"local\": \"127.0.0.1\", \"prefixlen\": 8}]},\n         {\"ifname\": \"eth0\", \"addr_info\": [{\"local\": \"192.168.70.20\", \"prefixlen\": 24}, {\"local\": \"fe80::1\", \"prefixlen\": 64}, {\"local\": \"x\"}]},\n         {\"ifname\": \"tailscale0\", \"addr_info\": [{\"local\": \"100.64.0.1\", \"prefixlen\": 32}]}]'\n  exit 0\nfi\ncase \"$4\" in\n  10.10.0.1) echo \"10.10.0.1 dev tailscale0 table 52 src 100.64.0.1 uid 1000\";;\n  *) echo \"$4 via 192.168.70.1 dev eth0 src 192.168.70.20 uid 1000\";;\nesac\n",
+  "b3": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n",
+  "b4": "mode: rule\nport: 7890\nallow-lan: false\nratio: 0.5\nlog-level: info\nexternal-controller: 127.0.0.1:9090\nempty-list: []\nempty-map: {}\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\n  fake-ip-filter: ['*.lan', 'localhost.ptlogin2.qq.com']\n  nameserver: [223.5.5.5, 'https://dns.alidns.com/dns-query']\nhosts:\n  git.corp.example: 10.1.2.3\n  other.example: 10.9.9.9\n  'yes': 'no'\nproxies:\n  - {name: 🇭🇰 香港 01, type: ss, server: hk.example, port: 443, cipher: aes-128-gcm, password: \"p@ss: word\", udp: true}\n  - name: '#井号开头'\n    type: trojan\n    server: 203.0.113.9\n    port: 8443\n    sni: a-very-long-server-name-that-will-go-on-and-on.example.com with spaces to force the emitter to fold this line\n    skip-cert-verify: false\nproxy-groups:\n  - name: 🔰 节点选择\n    type: select\n    proxies: [🇭🇰 香港 01, '#井号开头', DIRECT]\nrules:\n  - DOMAIN-SUFFIX,corp.example,DIRECT\n  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve\n  - MATCH,🔰 节点选择\n",
+  "b5": "# Generated by Clash Verge\nmode: rule\nmixed-port: 7897\nallow-lan: false\nipv6: true\nexternal-controller: ''\nsecret: \"s\\u00e9cret\"\nratio: 1.50\nbig: 1_000\ndns:\n  enable: true\n  fake-ip-filter:\n  - '*.lan'\n  - +.hf\n  nameserver-policy: {'+.corp.example': udp://100.100.100.100:53, other: ~}\nproxies:\n  - name: 节点 A\n    type: ss\n    port: 8388\n    udp: yes\n  - {name: b, type: vmess, alpn: [h2, http/1.1]}\nrules:\n- DOMAIN-SUFFIX,corp.example,DIRECT\n- MATCH,DIRECT   # 兜底\n",
+  "b6": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n",
+  "b7": "mode: rule\nport: 7890\nallow-lan: false\nratio: 0.5\nlog-level: info\nexternal-controller: 127.0.0.1:9090\nempty-list: []\nempty-map: {}\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\n  fake-ip-filter: ['*.lan', 'localhost.ptlogin2.qq.com']\n  nameserver: [223.5.5.5, 'https://dns.alidns.com/dns-query']\nhosts:\n  git.corp.example: 10.1.2.3\n  other.example: 10.9.9.9\n  'yes': 'no'\nproxies:\n  - {name: 🇭🇰 香港 01, type: ss, server: hk.example, port: 443, cipher: aes-128-gcm, password: \"p@ss: word\", udp: true}\n  - name: '#井号开头'\n    type: trojan\n    server: 203.0.113.9\n    port: 8443\n    sni: a-very-long-server-name-that-will-go-on-and-on.example.com with spaces to force the emitter to fold this line\n    skip-cert-verify: false\nproxy-groups:\n  - name: 🔰 节点选择\n    type: select\n    proxies: [🇭🇰 香港 01, '#井号开头', DIRECT]\nrules:\n  - DOMAIN-SUFFIX,corp.example,DIRECT\n  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve\n  - MATCH,🔰 节点选择\nx: &a 1\ny: *a\n",
+  "b8": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n",
+  "b9": "FAKE-AGE\nmode: rule\nport: 7890\nallow-lan: false\nratio: 0.5\nlog-level: info\nexternal-controller: 127.0.0.1:9090\nempty-list: []\nempty-map: {}\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\n  fake-ip-filter: ['*.lan', 'localhost.ptlogin2.qq.com']\n  nameserver: [223.5.5.5, 'https://dns.alidns.com/dns-query']\nhosts:\n  git.corp.example: 10.1.2.3\n  other.example: 10.9.9.9\n  'yes': 'no'\nproxies:\n  - {name: 🇭🇰 香港 01, type: ss, server: hk.example, port: 443, cipher: aes-128-gcm, password: \"p@ss: word\", udp: true}\n  - name: '#井号开头'\n    type: trojan\n    server: 203.0.113.9\n    port: 8443\n    sni: a-very-long-server-name-that-will-go-on-and-on.example.com with spaces to force the emitter to fold this line\n    skip-cert-verify: false\nproxy-groups:\n  - name: 🔰 节点选择\n    type: select\n    proxies: [🇭🇰 香港 01, '#井号开头', DIRECT]\nrules:\n  - DOMAIN-SUFFIX,corp.example,DIRECT\n  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve\n  - MATCH,🔰 节点选择\n",
+  "b10": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[clash.devices.box-mnt]\nmode = \"managed\"\nconfig_file = \"~/box.yaml\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n",
+  "b11": "dns:\n  use-hosts: true\n  fake-ip-filter: [+.hf, +.corp.example]\n  nameserver-policy: {+.corp.example: udp://100.100.100.100:53}\nhosts: {}\nrules: [DOMAIN-WILDCARD,derp*.tailscale.com,DIRECT, DOMAIN-SUFFIX,corp.example,DIRECT, \"IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\"]\n",
+  "b12": "FAKE-AGE\nmode: rule\nport: 7890\nallow-lan: false\nratio: 0.5\nlog-level: info\nexternal-controller: 127.0.0.1:9090\nempty-list: []\nempty-map: {}\ndns:\n  enable: true\n  fake-ip-range: 198.18.0.1/16\n  fake-ip-filter: ['*.lan', 'localhost.ptlogin2.qq.com']\n  nameserver: [223.5.5.5, 'https://dns.alidns.com/dns-query']\nhosts:\n  git.corp.example: 10.1.2.3\n  other.example: 10.9.9.9\n  'yes': 'no'\nproxies:\n  - {name: 🇭🇰 香港 01, type: ss, server: hk.example, port: 443, cipher: aes-128-gcm, password: \"p@ss: word\", udp: true}\n  - name: '#井号开头'\n    type: trojan\n    server: 203.0.113.9\n    port: 8443\n    sni: a-very-long-server-name-that-will-go-on-and-on.example.com with spaces to force the emitter to fold this line\n    skip-cert-verify: false\nproxy-groups:\n  - name: 🔰 节点选择\n    type: select\n    proxies: [🇭🇰 香港 01, '#井号开头', DIRECT]\nrules:\n  - DOMAIN-SUFFIX,corp.example,DIRECT\n  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve\n  - MATCH,🔰 节点选择\nz: |\n  block\n",
+  "b13": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n[clash_compose]\nzz = 1\naa = 2\n",
+  "b14": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n[clash_compose]\nself_group = \"g\"\n",
+  "b15": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n[clash_compose]\nupstream_secret = \"u\"\n[clash_compose.devices.a]\nclient = \"x\"\n",
+  "b16": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n\n[nodes.sub]\nuser = \"root\"\n\n[[nodes.sub.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"fake-sub\"\n\n[[nodes.sub.routes]]\nname = \"pub\"\ntype = \"ssh\"\nhost = \"8.8.4.4\"\n\n[clash_compose]\nupstream_secret = \"clash-up\"\nrules_repo = \"me/rules\"\nrules_direct = [\"direct.yaml\"]\nrules_proxy = [\"proxy.yaml\"]\nexclude_networks = [\"derp\"]\n\n[clash_compose.networks.extra]\ntype = \"direct\"\npatterns = [\"*.example.org\"]\n\n[clash_compose.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.20.0.0/16\"]\nprovider_name = \"mac-arm\"\nbypass_tun = false\n\n[clash_compose.devices.ctl-linux]\n\n[clash_compose.devices.mac-arm]\nclient = \"flclash\"\n\n[clash_compose.devices.phone]\nclient = \"mobile\"\n\n[clash_compose.devices.viadev]\nclient = \"mobile\"\ntailnet_via = [\"香港\"]\n",
+  "b17": "#!/bin/sh\necho \"argv: $1\" >&2\ncase \"$1\" in\n*\" provider\") cat \"$HOME/provider.json\";;\n*\" device-put \"*) cat > \"$HOME/put-$(basename \"$1\").yaml\"; cat \"$HOME/put-url\" 2>/dev/null; exit $(cat \"$HOME/put-code\" 2>/dev/null || echo 0);;\n*\" device-rm \"*) echo \"removed\"; exit $(cat \"$HOME/rm-code\" 2>/dev/null || echo 0);;\n*) exit 5;;\nesac\n",
+  "b18": "{\"proxies\": [{\"name\": \"\\u9999\\u6e2f\", \"type\": \"ss\", \"server\": \"1.1.1.1\", \"port\": 8388}, {\"name\": \"vps-trojan\", \"type\": \"trojan\", \"server\": \"10.0.0.1\", \"port\": 443, \"sni\": \"a b\"}, {\"name\": \"v6\", \"type\": \"ss\", \"server\": \"8.8.4.4\", \"port\": 1}]}",
+  "b19": "mixed-port: 7890\nexternal-controller: 127.0.0.1:9090\nsecret: panel\ndns:\n  enable: true\n  nameserver-policy: {'+.corp.example': 'udp://100.100.100.100:53#tailscale0'}\nproxies:\n  - {name: 香港, type: ss, server: hk.example, port: 1, password: x}\n  - {name: 日本, type: ss, server: jp.example, port: 2, password: y}\nproxy-groups:\n  - {name: 🔰 节点选择, type: select, proxies: [香港, 日本]}\n  - {name: 本地直连, type: select, proxies: [DIRECT]}\n  - {name: 自动, type: url-test, proxies: [香港, 日本], url: 'http://cp.cloudflare.com', interval: 300}\n  - {name: 坏组, type: select, proxies: [不存在]}\nrule-providers:\n  ads: {type: http, behavior: domain, url: 'https://rules.example/ads.yaml', interval: 86400}\nrules:\n  - RULE-SET,ads,REJECT\n  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\n  - DOMAIN-SUFFIX,missing.example,不存在的组\n  - MATCH,🔰 节点选择\n",
+  "b20": "mixed-port: 7890\nexternal-controller: 127.0.0.1:9090\nsecret: panel\ndns:\n  enable: true\n  nameserver-policy: {'+.corp.example': 'udp://100.100.100.100:53#tailscale0'}\nproxies:\n  - {name: 香港, type: ss, server: hk.example, port: 1, password: x}\n  - {name: 日本, type: ss, server: jp.example, port: 2, password: y}\nproxy-groups:\n  - {name: 🔰 节点选择, type: select, proxies: [香港, 日本]}\n  - {name: 本地直连, type: select, proxies: [DIRECT]}\n  - {name: 自动, type: url-test, proxies: [香港, 日本], url: 'http://cp.cloudflare.com', interval: 300}\nrule-providers:\n  ads: {type: http, behavior: domain, url: 'https://rules.example/ads.yaml', interval: 86400}\nrules:\n  - RULE-SET,ads,REJECT\n  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\n  - MATCH,🔰 节点选择\n",
+  "b21": "mixed-port: 7890\nexternal-controller: 127.0.0.1:9090\nsecret: panel\ndns:\n  enable: true\n  nameserver-policy: {'+.corp.example': 'udp://100.100.100.100:53#tailscale0'}\nproxies:\n  - {name: 香港, type: ss, server: hk.example, port: 1, password: x}\n  - {name: 日本, type: ss, server: jp.example, port: 2, password: y}\nproxy-groups:\n  - {name: 🔰 节点选择, type: select, proxies: [香港, 日本]}\n  - {name: 本地直连, type: select, proxies: [DIRECT]}\n  - {name: 自动, type: url-test, proxies: [香港, 日本], url: 'http://cp.cloudflare.com', interval: 300}\n  - {name: 坏组, type: select, proxies: [不存在]}\nrule-providers:\n  ads: {type: http, behavior: domain, url: 'https://rules.example/ads.yaml', interval: 86400}\nrules:\n  - RULE-SET,ads,REJECT\n  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\n  - DOMAIN-SUFFIX,missing.example,不存在的组\n"
+ },
+ "cases": [
+  {
+   "title": "import 帮助",
+   "argv": [
+    "clash",
+    "import",
+    "-h"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "import 缺参数",
+   "argv": [
+    "clash",
+    "import",
+    "home"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "import 多余参数",
+   "argv": [
+    "clash",
+    "import",
+    "a",
+    "b",
+    "c"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "import 未知选项",
+   "argv": [
+    "clash",
+    "import",
+    "a",
+    "b",
+    "--x"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "import 成功",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "~/src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "import 既有片段",
+   "argv": [
+    "clash",
+    "import",
+    "mac",
+    "~/a.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/a.yaml": {
+     "blob": "b5"
+    }
+   }
+  },
+  {
+   "title": "import 设备别名",
+   "argv": [
+    "clash",
+    "import",
+    "mac",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "import 源文件缺失",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "~//nope.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "import 源是目录",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "~"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "import 不是映射",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": "- a\n"
+   }
+  },
+  {
+   "title": "import 空文件",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": ""
+   }
+  },
+  {
+   "title": "import 缺 dns",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": "mode: rule\n"
+   }
+  },
+  {
+   "title": "import rules 不是数组",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": "dns: {}\nrules: x\n"
+   }
+  },
+  {
+   "title": "import proxies 不是数组",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": "dns: {}\nproxies: {}\n"
+   }
+  },
+  {
+   "title": "import 没有接收者",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b6"
+    },
+    "home/src.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "import 锚点与别名",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "home/src.yaml": {
+     "blob": "b7"
+    }
+   }
+  },
+  {
+   "title": "import 未配置 clash",
+   "argv": [
+    "clash",
+    "import",
+    "home",
+    "src.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b8"
+    },
+    "home/src.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "preview 帮助",
+   "argv": [
+    "clash",
+    "preview",
+    "--help"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "preview 加密 profile",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "preview 明文 profile",
+   "argv": [
+    "clash",
+    "preview",
+    "mac"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "preview profile 未导入",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "preview 未登记设备",
+   "argv": [
+    "clash",
+    "preview",
+    "nope"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "preview 客户端配置与差异",
+   "argv": [
+    "clash",
+    "preview",
+    "box-mnt"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b10"
+    },
+    "home/box.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "preview 客户端配置已是候选",
+   "argv": [
+    "clash",
+    "preview",
+    "box-mnt"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b10"
+    },
+    "home/box.yaml": {
+     "blob": "b11"
+    }
+   }
+  },
+  {
+   "title": "preview profile 不是映射",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": "FAKE-AGE\n- x\n"
+   }
+  },
+  {
+   "title": "preview dns 不是表",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": "FAKE-AGE\ndns: 1\n"
+   }
+  },
+  {
+   "title": "preview 规则不是数组",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": "FAKE-AGE\ndns: {}\nrules: {a: 1}\n"
+   }
+  },
+  {
+   "title": "preview fake-ip-range 无效",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": "FAKE-AGE\ndns: {fake-ip-range: bad, fake-ip-filter-mode: whitelist}\n"
+   }
+  },
+  {
+   "title": "preview fake-IP 重叠",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": "FAKE-AGE\ndns: {fake-ip-range: 10.10.0.1/16}\n"
+   }
+  },
+  {
+   "title": "preview 块标量",
+   "argv": [
+    "clash",
+    "preview",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b12"
+    }
+   }
+  },
+  {
+   "title": "verify 帮助",
+   "argv": [
+    "clash",
+    "verify",
+    "-h"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "verify 缺设备",
+   "argv": [
+    "clash",
+    "verify",
+    "--static"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "verify 静态",
+   "argv": [
+    "clash",
+    "verify",
+    "ctl-linux",
+    "--static"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "verify 静态缩写",
+   "argv": [
+    "clash",
+    "verify",
+    "--stat",
+    "ctl"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "verify 明文",
+   "argv": [
+    "clash",
+    "verify",
+    "mac",
+    "--static"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "verify 工具不可用",
+   "argv": [
+    "clash",
+    "verify",
+    "ctl-linux",
+    "--static"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "verify 未登记设备",
+   "argv": [
+    "clash",
+    "verify",
+    "nope",
+    "--static"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/clash/profiles/home.yaml.age": {
+     "blob": "b9"
+    },
+    "config/fleet/clash/profiles/mac.yaml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "refresh 缺订阅机密",
+   "argv": [
+    "clash",
+    "refresh",
+    "main"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "refresh 机密为空",
+   "argv": [
+    "clash",
+    "refresh",
+    "spare"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"clash-main\": \"http://not-https.example/sub\", \"clash-spare\": \"\"}\n"
+   }
+  },
+  {
+   "title": "refresh 非 HTTPS 地址",
+   "argv": [
+    "clash",
+    "refresh",
+    "home"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"clash-main\": \"http://not-https.example/sub\", \"clash-spare\": \"\"}\n"
+   }
+  },
+  {
+   "title": "refresh 机密无法解密",
+   "argv": [
+    "clash",
+    "refresh",
+    "main"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    },
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"clash-main\": \"http://not-https.example/sub\", \"clash-spare\": \"\"}\n"
+   }
+  },
+  {
+   "title": "compose 帮助",
+   "argv": [
+    "clash",
+    "compose",
+    "-h"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "publish 帮助",
+   "argv": [
+    "clash",
+    "publish",
+    "--help"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "compose 缺设备",
+   "argv": [
+    "clash",
+    "compose"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "compose 缺 [clash_compose]",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "compose 未知字段",
+   "argv": [
+    "clash",
+    "compose",
+    "x"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b13"
+    }
+   }
+  },
+  {
+   "title": "compose 缺订阅机密名",
+   "argv": [
+    "clash",
+    "compose",
+    "x"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    }
+   }
+  },
+  {
+   "title": "compose 客户端无效",
+   "argv": [
+    "clash",
+    "compose",
+    "x"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b15"
+    }
+   }
+  },
+  {
+   "title": "compose 未登记设备",
+   "argv": [
+    "clash",
+    "compose",
+    "nope"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 电脑",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 别名与写文件",
+   "argv": [
+    "clash",
+    "compose",
+    "mac",
+    "--write",
+    "~/out/c.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 手机",
+   "argv": [
+    "clash",
+    "compose",
+    "phone",
+    "--wr",
+    "p.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 名单有重复",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n  - DOMAIN-SUFFIX,cn.example\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 名单条目无效",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload: [DOMAIN-SUFFIX,a.example, \"IP-CIDR6,1.2.3.0/24\", 7, \"DOMAIN,*.x\"]\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 名单无缓存",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}"
+   }
+  },
+  {
+   "title": "compose 订阅缺 rules",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": "proxies: []\n",
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 缓存过期",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl-linux"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": 1}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose tailnet_via",
+   "argv": [
+    "clash",
+    "compose",
+    "viadev"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": 1}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 核对通过与流量取整",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl",
+    "--write",
+    "ok.yaml"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b20"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": \"{now}\", \"subscription-userinfo\": \"upload=268435456 ;download=0; total=2684354560;x\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "compose 流量字段无效",
+   "argv": [
+    "clash",
+    "compose",
+    "ctl"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b19"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now}, \"stale\": 1, \"subscription-userinfo\": \"upload=1_0; total=abc\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  },
+  {
+   "title": "publish 核对未通过",
+   "argv": [
+    "clash",
+    "publish",
+    "mac-arm"
+   ],
+   "files": {
+    "bin/age": {
+     "blob": "b0"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/ip": {
+     "blob": "b2"
+    },
+    "config/fleet/fleet.toml": {
+     "blob": "b16"
+    },
+    "bin/fake-sub": {
+     "blob": "b17"
+    },
+    "bin/gh": "#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+    "home/provider.json": {
+     "blob": "b18"
+    },
+    "home/direct.yaml": "payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+    "home/put-url": "https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+    "state/clash/compose/upstream.yaml": {
+     "blob": "b21"
+    },
+    "state/clash/compose/upstream.json": "{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+    "state/clash/compose/rules/me__rules/proxy.yaml": "payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n"
+   }
+  }
+ ]
+}

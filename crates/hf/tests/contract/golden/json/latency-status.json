@@ -1,0 +1,281 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "cache": null,
+  "completed": 0,
+  "config_digest": "45c13409457a9efdccddc37de84914abd67b642626ea177ef0b75720b1dbc144",
+  "failure_categories": {},
+  "outdated_receivers": [
+   "ctl-linux",
+   "mac-arm",
+   "box-mnt",
+   "cmd-node",
+   "vps-a"
+  ],
+  "paths": 65,
+  "protocol": 2,
+  "readiness": {
+   "box-mnt": {
+    "display": "box-mnt",
+    "ready": false,
+    "reason": "尚未准备延迟探测密钥",
+    "status": "unauthorized"
+   },
+   "cmd-node": {
+    "display": "cmd-node",
+    "ready": false,
+    "reason": "尚未准备延迟探测密钥",
+    "status": "unauthorized"
+   },
+   "ctl-linux": {
+    "display": "ctl（本机）",
+    "ready": false,
+    "reason": "尚未准备延迟探测密钥",
+    "status": "unauthorized"
+   },
+   "mac-arm": {
+    "display": "mac",
+    "ready": false,
+    "reason": "尚未准备延迟探测密钥",
+    "status": "unauthorized"
+   },
+   "vps-a": {
+    "display": "vps",
+    "ready": false,
+    "reason": "尚未准备延迟探测密钥",
+    "status": "unauthorized"
+   }
+  },
+  "rows": [
+   {
+    "cells": {
+     "box-mnt": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 19
+     },
+     "cmd-node": {
+      "best": null,
+      "completed": 0,
+      "reason": "源设备缺少直连出口；源设备缺少Clash出口；源设备不在 Tailnet",
+      "status": "no_path",
+      "total": 0
+     },
+     "ctl-linux": {
+      "best": null,
+      "completed": 0,
+      "reason": "同一设备",
+      "status": "no_path",
+      "total": 0
+     },
+     "mac-arm": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 19
+     },
+     "vps-a": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 16
+     }
+    },
+    "display": "ctl（本机）",
+    "source": "ctl-linux"
+   },
+   {
+    "cells": {
+     "box-mnt": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 19
+     },
+     "cmd-node": {
+      "best": null,
+      "completed": 0,
+      "reason": "源设备缺少直连出口；源设备缺少Clash出口；源设备不在 Tailnet",
+      "status": "no_path",
+      "total": 0
+     },
+     "ctl-linux": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 19
+     },
+     "mac-arm": {
+      "best": null,
+      "completed": 0,
+      "reason": "同一设备",
+      "status": "no_path",
+      "total": 0
+     },
+     "vps-a": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 16
+     }
+    },
+    "display": "mac",
+    "source": "mac-arm"
+   },
+   {
+    "cells": {
+     "box-mnt": {
+      "best": null,
+      "completed": 0,
+      "reason": "同一设备",
+      "status": "no_path",
+      "total": 0
+     },
+     "cmd-node": {
+      "best": null,
+      "completed": 0,
+      "reason": "源设备缺少直连出口；源设备缺少Clash出口；源设备不在 Tailnet",
+      "status": "no_path",
+      "total": 0
+     },
+     "ctl-linux": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 19
+     },
+     "mac-arm": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 19
+     },
+     "vps-a": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 16
+     }
+    },
+    "display": "box-mnt",
+    "source": "box-mnt"
+   },
+   {
+    "cells": {
+     "box-mnt": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 25
+     },
+     "cmd-node": {
+      "best": null,
+      "completed": 0,
+      "reason": "同一设备",
+      "status": "no_path",
+      "total": 0
+     },
+     "ctl-linux": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 25
+     },
+     "mac-arm": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 25
+     },
+     "vps-a": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 22
+     }
+    },
+    "display": "cmd-node",
+    "source": "cmd-node"
+   },
+   {
+    "cells": {
+     "box-mnt": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 15
+     },
+     "cmd-node": {
+      "best": null,
+      "completed": 0,
+      "reason": "源设备缺少直连出口；源设备缺少Clash出口；源设备不在 Tailnet",
+      "status": "no_path",
+      "total": 0
+     },
+     "ctl-linux": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 15
+     },
+     "mac-arm": {
+      "best": null,
+      "completed": 0,
+      "reason": "",
+      "status": "unmeasured",
+      "total": 15
+     },
+     "vps-a": {
+      "best": null,
+      "completed": 0,
+      "reason": "同一设备",
+      "status": "no_path",
+      "total": 0
+     }
+    },
+    "display": "vps",
+    "source": "vps-a"
+   }
+  ],
+  "schema": 1,
+  "sources": [
+   "ctl-linux",
+   "mac-arm",
+   "box-mnt",
+   "cmd-node",
+   "vps-a"
+  ],
+  "target_labels": {
+   "box-mnt": "box-mnt",
+   "cmd-node": "cmd-node",
+   "ctl-linux": "ctl（本机）",
+   "mac-arm": "mac",
+   "vps-a": "vps"
+  },
+  "targets": [
+   "ctl-linux",
+   "mac-arm",
+   "box-mnt",
+   "cmd-node",
+   "vps-a"
+  ],
+  "unavailable_paths": 251
+ }
+}

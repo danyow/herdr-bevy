@@ -1,0 +1,9 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "observed_at": "<TS>",
+  "orphans": [],
+  "worktrees": []
+ }
+}

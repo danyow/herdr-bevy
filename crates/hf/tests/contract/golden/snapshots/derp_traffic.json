@@ -1,0 +1,757 @@
+{
+ "derp derpMap 无效": [
+  1,
+  "vps-a\n  服务  正常  derper active，准入 active\n  证书  正常  derp.example.invalid\n  derpMap  未知  Expecting value: line 1 column 1 (char 0)\n",
+  "",
+  [
+   [
+    "home/derp-map",
+    "oops"
+   ]
+  ]
+ ],
+ "derp derpMap 未登记": [
+  1,
+  "vps-a\n  服务  正常  derper active，准入 active\n  证书  正常  derp.example.invalid\n  derpMap  缺失  ACL 的 derpMap 还没有登记这台 DERP\n",
+  "",
+  [
+   [
+    "home/derp-map",
+    "{\"Regions\": {}}"
+   ]
+  ]
+ ],
+ "derp sync 帮助": [
+  0,
+  "usage: hb derp sync [-h] [--force]\n\noptions:\n  -h, --help  show this help message and exit\n  --force     内容未变也重新推送\n",
+  "",
+  []
+ ],
+ "derp 区域号无效": [
+  1,
+  "mac-arm\n",
+  "hb: mac-arm 的 region_id 须在 900–999\n",
+  []
+ ],
+ "derp 参数无效": [
+  1,
+  "ctl-linux\n",
+  "hb: ctl-linux 的 DERP 地址无效：Octet 300 (> 255) not permitted in '192.0.2.300'\n",
+  []
+ ],
+ "derp 同步推送": [
+  0,
+  "vps-a 的 DERP 白名单已同步（2 个节点）\n",
+  "",
+  [
+   [
+    "home/pushed-00.73..0644.",
+    "[\n\"nodekey:aaa\",\n\"nodekey:bbb\"\n]\n"
+   ],
+   [
+    "home/ts-status",
+    "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}"
+   ],
+   [
+    "state/derp-allow.json",
+    "{\n  \"other\": \"x\",\n  \"vps-a\": \"37818761d561aa132a5c4bad51adcf85a53c437c969ef4b539a2cde6cc405e8b\"\n}\n"
+   ]
+  ]
+ ],
+ "derp 同步无变化": [
+  0,
+  "白名单无变化\n",
+  "",
+  [
+   [
+    "home/ts-status",
+    "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}"
+   ],
+   [
+    "state/derp-allow.json",
+    "{\n  \"vps-a\": \"37818761d561aa132a5c4bad51adcf85a53c437c969ef4b539a2cde6cc405e8b\"\n}\n"
+   ]
+  ]
+ ],
+ "derp 同步无设备": [
+  0,
+  "白名单无变化\n",
+  "",
+  []
+ ],
+ "derp 同步本机未部署": [
+  1,
+  "",
+  "hb: ctl-linux 还没有部署 DERP\n",
+  [
+   [
+    "home/ts-status",
+    "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}"
+   ]
+  ]
+ ],
+ "derp 同步读不到 tailnet": [
+  1,
+  "",
+  "hb: 读取本机 tailscale status 失败，控制端需要在 tailnet 中\n",
+  []
+ ],
+ "derp 同步远端失败": [
+  1,
+  "",
+  "hb: 同步 vps-a 的 DERP 白名单失败：o ServerAliveCountMax=3 -p 22 root@198.51.100.7 sh -c '[ -d /etc/hf-derp ] || exit 3; t=$(mktemp /etc/hf-derp/allow.json.XXXXXX) && cat > \"$t\" && chmod 0644 \"$t\" && mv -f \"$t\" /etc/hf-derp/allow.json'\n",
+  [
+   [
+    "home/ts-status",
+    "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}"
+   ]
+  ]
+ ],
+ "derp 多余参数": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: b\n",
+  []
+ ],
+ "derp 已登记": [
+  1,
+  "ctl-linux\n  服务  正常  derper active，准入 active\n  证书  正常  x\n  derpMap  偏差  区域 901 的 DERPPort 与部署不符\nvps-a\n  服务  正常  derper active，准入 active\n  证书  正常  derp.example.invalid\n  derpMap  正常  区域 900（hf-vps-a）\n",
+  "",
+  [
+   [
+    "home/active",
+    ""
+   ],
+   [
+    "home/certname",
+    "x\n"
+   ],
+   [
+    "home/derp-map",
+    "{\"Regions\": {\"1\": {\"RegionCode\": \"nyc\", \"Nodes\": [{\"HostName\": \"derp1.tailscale.com\"}]}, \"900\": {\"RegionCode\": \"hf-vps-a\", \"Nodes\": [{\"HostName\": \"198.51.100.7\", \"DERPPort\": 24380, \"STUNPort\": 3478, \"CertName\": \"derp.example.invalid\"}]}, \"901\": {\"RegionCode\": \"hf-ctl\", \"Nodes\": [{\"HostName\": \"192.0.2.10\", \"DERPPort\": 1, \"STUNPort\": 3478.0, \"CertName\": \"x\"}]}}}"
+   ]
+  ]
+ ],
+ "derp 帮助": [
+  0,
+  "usage: hb derp [-h] <操作> ...\n\npositional arguments:\n  <操作>\n    status    核对 DERP 服务、证书和 derpMap 登记\n    snippet   输出要并入 Tailscale ACL 的 derpMap 段\n    sync      把 tailnet 节点公钥同步到各台 DERP\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "",
+  []
+ ],
+ "derp 强制同步": [
+  0,
+  "vps-a 的 DERP 白名单已同步（0 个节点）\n",
+  "",
+  [
+   [
+    "home/pushed-00.73..0644.",
+    "[]\n"
+   ],
+   [
+    "home/ts-status",
+    "{\"Peer\": null}"
+   ],
+   [
+    "state/derp-allow.json",
+    "{\n  \"vps-a\": \"37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570\"\n}\n"
+   ]
+  ]
+ ],
+ "derp 无设备": [
+  0,
+  "没有设备声明 tailnet-derp 角色\n",
+  "",
+  []
+ ],
+ "derp 未知操作": [
+  2,
+  "",
+  "usage: hb derp [-h] <操作> ...\nhb derp: error: argument <操作>: invalid choice: 'bogus' (choose from status, snippet, sync)\n",
+  []
+ ],
+ "derp 未知设备": [
+  1,
+  "nope\n",
+  "hb: 缺少 [role_params.nope.tailnet-derp] 的 public_ip\n",
+  []
+ ],
+ "derp 片段": [
+  0,
+  "\"derpMap\": {\n\t\t\"OmitDefaultRegions\": false,\n\t\t\"Regions\": {\n\t\t\t\"900\": {\n\t\t\t\t\"RegionID\": 900,\n\t\t\t\t\"RegionCode\": \"hf-vps-a\",\n\t\t\t\t\"RegionName\": \"hb 自建 vps-a\",\n\t\t\t\t\"Nodes\": [\n\t\t\t\t\t{\n\t\t\t\t\t\t\"Name\": \"900a\",\n\t\t\t\t\t\t\"RegionID\": 900,\n\t\t\t\t\t\t\"HostName\": \"198.51.100.7\",\n\t\t\t\t\t\t\"IPv4\": \"198.51.100.7\",\n\t\t\t\t\t\t\"DERPPort\": 24380,\n\t\t\t\t\t\t\"STUNPort\": 3478,\n\t\t\t\t\t\t\"CertName\": \"derp.example.invalid\"\n\t\t\t\t\t}\n\t\t\t\t]\n\t\t\t}\n\t\t}\n\t},\n",
+  "",
+  [
+   [
+    "home/certname",
+    "ctl.example\n"
+   ]
+  ]
+ ],
+ "derp 片段无设备": [
+  0,
+  "\"derpMap\": {\n\t\t\"OmitDefaultRegions\": false,\n\t\t\"Regions\": {}\n\t},\n",
+  "",
+  []
+ ],
+ "derp 片段未部署": [
+  1,
+  "",
+  "hb: ctl-linux 还没有部署 DERP，先执行 hb role change ctl-linux --add tailnet-derp\n",
+  []
+ ],
+ "derp 端口相同": [
+  1,
+  "vps-a\n",
+  "hb: vps-a 的 DERP、STUN 与准入端口不能相同\n",
+  []
+ ],
+ "derp 缺操作": [
+  2,
+  "",
+  "usage: hb derp [-h] <操作> ...\nhb derp: error: the following arguments are required: <操作>\n",
+  []
+ ],
+ "derp 默认状态": [
+  1,
+  "ctl-linux\n  服务  缺失  derper inactive，准入 未知\n  证书  缺失  未生成\n  derpMap  未知  读取本机 derpMap 失败\nvps-a\n  服务  缺失  derper 未知，准入 未知\n  证书  缺失  未生成\n  derpMap  未知  读取本机 derpMap 失败\n",
+  "",
+  []
+ ],
+ "easytier 全部": [
+  0,
+  "ctl\n  服务 inactive\nmac-arm\n  服务 未知\nold-mac\n  old-mac 的系统 macos 不支持 EasyTier\nvps\n  服务 未知\n",
+  "",
+  []
+ ],
+ "easytier 帮助": [
+  0,
+  "usage: hb easytier status [-h] [设备]\n\npositional arguments:\n  设备\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "",
+  []
+ ],
+ "easytier 提权转交": [
+  1,
+  "",
+  "hb: ctl-linux 不是 macOS；Linux 直接用 hb role change ctl-linux --add easytier 部署\n",
+  []
+ ],
+ "easytier 无设备": [
+  0,
+  "没有设备声明 easytier 角色\n",
+  "",
+  []
+ ],
+ "easytier 未知设备": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  []
+ ],
+ "easytier 运行中": [
+  0,
+  "vps\n  active\n",
+  "",
+  []
+ ],
+ "easytier 远端": [
+  0,
+  "mac-arm\n  服务 未知\n",
+  "",
+  []
+ ],
+ "easytier 重新部署转交": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  []
+ ],
+ "punch 回复失败": [
+  0,
+  "mac-arm\n  mac-arm：端口守护配置必须是 JSON 对象\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": false, \"message\": \"\\u7aef\\u53e3\\u5b88\\u62a4\\u914d\\u7f6e\\u5fc5\\u987b\\u662f JSON \\u5bf9\\u8c61\"}"
+   ],
+   [
+    "home/ssh-task",
+    "{}"
+   ]
+  ]
+ ],
+ "punch 回复无效": [
+  0,
+  "mac-arm\n  mac-arm 没有返回结果（退出码 0）：{bad\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{bad"
+   ],
+   [
+    "home/ssh-task",
+    "{}"
+   ]
+  ]
+ ],
+ "punch 安装": [
+  0,
+  "ctl：已安装端口守护，每 5 分钟检查一次 mac-arm\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "afd820b0fd55e589\ninstall --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"config\": {\"peers\": [\"mac-arm\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [41641, 41700], \"egress\": [\"192.0.2.1\"], \"fails\": 1, \"cooldown\": 1800, \"random\": 8}}"
+   ]
+  ]
+ ],
+ "punch 安装失败": [
+  1,
+  "",
+  "hb: mac-arm 没有返回结果（退出码 127）： | tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has punch-guard >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal punch-guard install --json\n'\n",
+  []
+ ],
+ "punch 安装远端": [
+  0,
+  "mac-arm：已安装端口守护，每 5 分钟检查一次 ctl-linux\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"config\": {\"peers\": [\"ctl-linux\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [], \"egress\": [], \"fails\": 2, \"cooldown\": 1800, \"random\": 8}}"
+   ]
+  ]
+ ],
+ "punch 帮助": [
+  0,
+  "usage: hb punch-guard [-h] <操作> ...\n\npositional arguments:\n  <操作>\n    install   安装或更新守护（推送脚本、配置与定时器）\n    uninstall\n              移除守护，保留当前端口\n    probe     只读探测候选端口的公网映射，不改配置\n    status    查看守护状态与切换历史\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "",
+  []
+ ],
+ "punch 探测": [
+  0,
+  "ctl  当前端口 41641（被 tailscaled 占用，不探测）\n  41700  203.0.113.5:41700       可用\n      5  203.0.113.5:5           出口不符\n  41800  -                       无回包\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"port\": 41641, \"probes\": [{\"port\": 41700, \"mapped\": \"203.0.113.5:41700\", \"ok\": true}, {\"port\": 5, \"mapped\": \"203.0.113.5:5\", \"ok\": false}, {\"port\": 41800, \"mapped\": null, \"ok\": false}]}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "f91986e6706e47f5\nprobe --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"config\": {\"peers\": [\"mac-arm\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [41641, 41700], \"egress\": [\"192.0.2.1\"], \"fails\": 1, \"cooldown\": 1800, \"random\": 8}}"
+   ]
+  ]
+ ],
+ "punch 无设备": [
+  0,
+  "没有设备登记 [role_params.<设备>.punch-guard]\n",
+  "",
+  []
+ ],
+ "punch 未安装": [
+  0,
+  "ctl\n  未安装\nmac-arm\n  未安装\n",
+  "",
+  [
+   [
+    "home/reply",
+    "noise\n{\"ok\": true, \"result\": {\"installed\": false}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{}"
+   ],
+   [
+    "home/sudo-argv",
+    "3c07db686d1b114a\nstatus --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{}"
+   ]
+  ]
+ ],
+ "punch 未知设备": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  []
+ ],
+ "punch 没有 DERP": [
+  1,
+  "",
+  "hb: 没有登记自建 DERP，端口守护需要它的 STUN 探测出口映射\n",
+  []
+ ],
+ "punch 状态": [
+  0,
+  "ctl\n  定时器 active  当前端口 41641\n  mac-arm  直连 1.2.3.4:41641\n  vps  中转\n  连续中转 2 次\n  2026-11-01 10:00  41641 → 41700  成功  直连\n  2026-11-02 10:00  41700 → 41641  已回滚  None\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"timer\": \"active\", \"port\": 41641, \"config\": {}, \"state\": {\"peers\": {\"mac-arm\": \"直连 1.2.3.4:41641\", \"vps\": \"中转\"}, \"fails\": 2, \"history\": [{\"time\": \"2026-11-01 10:00\", \"from\": 41641, \"to\": 41700, \"ok\": true, \"detail\": \"直连\"}, {\"time\": \"2026-11-02 10:00\", \"from\": 41700, \"to\": 41641, \"ok\": false, \"detail\": null}]}}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "3c07db686d1b114a\nstatus --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{}"
+   ]
+  ]
+ ],
+ "punch 状态失败": [
+  0,
+  "ctl\n  ctl 没有返回结果（退出码 1）：sudo: a password is required\nmac-arm\n  mac-arm 没有返回结果（退出码 127）：1 | tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has punch-guard >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal punch-guard status --json\n'\n",
+  "",
+  [
+   [
+    "home/sudo-argv",
+    "3c07db686d1b114a\nstatus --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{}"
+   ]
+  ]
+ ],
+ "punch 移除": [
+  0,
+  "ctl：已移除端口守护\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": null}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "34c63c92f1475e18\nuninstall --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{}"
+   ]
+  ]
+ ],
+ "punch 移除超时以外的失败": [
+  1,
+  "",
+  "hb: vps 没有返回结果（退出码 127）： tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has punch-guard >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal punch-guard uninstall --json\n'\n",
+  []
+ ],
+ "punch 缺参数": [
+  1,
+  "",
+  "hb: 缺少 [role_params.vps-b.punch-guard]，至少要登记 peers\n",
+  []
+ ],
+ "punch 缺设备": [
+  2,
+  "",
+  "usage: hb punch-guard probe [-h] 设备\nhb punch-guard probe: error: the following arguments are required: 设备\n",
+  []
+ ],
+ "traffic JSON": [
+  1,
+  "[\n  {\n    \"device\": \"vps-a\",\n    \"at\": 1000000000.25,\n    \"checked\": 1000000001,\n    \"error\": \"\",\n    \"installed\": true,\n    \"interface\": \"eth0\",\n    \"period_start\": \"2026-11-05\",\n    \"period_end\": \"2026-12-04\",\n    \"rx\": 990000000000,\n    \"tx\": 12000000000,\n    \"quota\": 1000000000000,\n    \"mode\": \"max\",\n    \"reset_day\": 5,\n    \"daily\": [\n      [\n        \"2026-12-01\",\n        1,\n        2\n      ]\n    ],\n    \"updated\": 999999999.5,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 990000000000,\n    \"percent\": 99.0,\n    \"findings\": [\n      {\n        \"level\": \"error\",\n        \"text\": \"本期已用 990.0GB / 额度 1.0TB（99%，出入站取大），2026-12-05 重置\"\n      }\n    ]\n  },\n  {\n    \"device\": \"ctl-linux\",\n    \"at\": 1000000000,\n    \"checked\": 0,\n    \"error\": \"连接超时\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"2026-11-05\",\n    \"period_end\": \"2026-11-30\",\n    \"rx\": 5000,\n    \"tx\": 7000,\n    \"quota\": 10000,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 1500000000,\n    \"seed_base\": 1000,\n    \"seed_period\": \"2026-11-05\",\n    \"counted\": 1500011000,\n    \"percent\": 15000110.0,\n    \"findings\": [\n      {\n        \"level\": \"error\",\n        \"text\": \"本期已用 1.5GB / 额度 10KB（15000110%，出入站之和），2026-12-01 重置\"\n      }\n    ]\n  },\n  {\n    \"device\": \"gone\",\n    \"at\": 1000000000,\n    \"checked\": 0,\n    \"error\": \"\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"2026-12-31\",\n    \"rx\": 1,\n    \"tx\": 2,\n    \"quota\": 4,\n    \"mode\": \"out\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 2,\n    \"percent\": 50.0,\n    \"findings\": []\n  },\n  {\n    \"device\": \"vps-b\",\n    \"at\": 0,\n    \"checked\": 1000000002,\n    \"error\": \"未安装，运行 hb traffic install vps-b\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"\",\n    \"rx\": 0,\n    \"tx\": 0,\n    \"quota\": 0,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 0,\n    \"percent\": null,\n    \"findings\": []\n  }\n]\n",
+  "",
+  [
+   [
+    "state/traffic.json",
+    "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+   ]
+  ]
+ ],
+ "traffic show JSON": [
+  1,
+  "[\n  {\n    \"device\": \"vps-a\",\n    \"at\": 1000000000.25,\n    \"checked\": 1000000001,\n    \"error\": \"\",\n    \"installed\": true,\n    \"interface\": \"eth0\",\n    \"period_start\": \"2026-11-05\",\n    \"period_end\": \"2026-12-04\",\n    \"rx\": 990000000000,\n    \"tx\": 12000000000,\n    \"quota\": 1000000000000,\n    \"mode\": \"max\",\n    \"reset_day\": 5,\n    \"daily\": [\n      [\n        \"2026-12-01\",\n        1,\n        2\n      ]\n    ],\n    \"updated\": 999999999.5,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 990000000000,\n    \"percent\": 99.0,\n    \"findings\": [\n      {\n        \"level\": \"error\",\n        \"text\": \"本期已用 990.0GB / 额度 1.0TB（99%，出入站取大），2026-12-05 重置\"\n      }\n    ]\n  },\n  {\n    \"device\": \"ctl-linux\",\n    \"at\": 1000000000,\n    \"checked\": 0,\n    \"error\": \"连接超时\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"2026-11-05\",\n    \"period_end\": \"2026-11-30\",\n    \"rx\": 5000,\n    \"tx\": 7000,\n    \"quota\": 10000,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 1500000000,\n    \"seed_base\": 1000,\n    \"seed_period\": \"2026-11-05\",\n    \"counted\": 1500011000,\n    \"percent\": 15000110.0,\n    \"findings\": [\n      {\n        \"level\": \"error\",\n        \"text\": \"本期已用 1.5GB / 额度 10KB（15000110%，出入站之和），2026-12-01 重置\"\n      }\n    ]\n  },\n  {\n    \"device\": \"gone\",\n    \"at\": 1000000000,\n    \"checked\": 0,\n    \"error\": \"\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"2026-12-31\",\n    \"rx\": 1,\n    \"tx\": 2,\n    \"quota\": 4,\n    \"mode\": \"out\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 2,\n    \"percent\": 50.0,\n    \"findings\": []\n  },\n  {\n    \"device\": \"vps-b\",\n    \"at\": 0,\n    \"checked\": 1000000002,\n    \"error\": \"未安装，运行 hb traffic install vps-b\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"\",\n    \"rx\": 0,\n    \"tx\": 0,\n    \"quota\": 0,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 0,\n    \"percent\": null,\n    \"findings\": []\n  }\n]\n",
+  "",
+  [
+   [
+    "state/traffic.json",
+    "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+   ]
+  ]
+ ],
+ "traffic show 帮助": [
+  0,
+  "usage: hb traffic show [-h] [--refresh] [--json]\n\noptions:\n  -h, --help  show this help message and exit\n  --refresh   先立即读取全部设备\n  --json\n",
+  "",
+  []
+ ],
+ "traffic 上游": [
+  0,
+  "还没有读取结果；控制端守护进程会定时读取，或运行 hb traffic --refresh\nx（上游）  本机还没有下载过订阅（只在控制端下载）\n",
+  "",
+  []
+ ],
+ "traffic 刷新": [
+  0,
+  "没有设备登记 [role_params.<设备>.traffic]\n",
+  "",
+  []
+ ],
+ "traffic 参数无效 ctl-linux": [
+  1,
+  "",
+  "hb: role_params.ctl-linux.traffic.interface：网卡名无效：'eth 0'\n",
+  []
+ ],
+ "traffic 参数无效 mac-arm": [
+  1,
+  "",
+  "hb: role_params.mac-arm.traffic 有未知字段：bogus、zz\n",
+  []
+ ],
+ "traffic 参数无效 old-mac": [
+  1,
+  "",
+  "hb: role_params.old-mac.traffic.mode 须为 out、sum 或 max：'both'\n",
+  []
+ ],
+ "traffic 参数无效 vps-a": [
+  1,
+  "",
+  "hb: role_params.vps-a.traffic.seed_period 须为日期，例如 \"2026-01-05\"：'2026-02-30'\n",
+  []
+ ],
+ "traffic 参数无效 vps-b": [
+  1,
+  "",
+  "hb: role_params.vps-b.traffic.quota_gb 须为正数（GB）：-1\n",
+  []
+ ],
+ "traffic 安装": [
+  0,
+  "ctl：已安装流量累计，每 5 分钟累计一次网卡 eth0，本期 2026-11-05–2026-12-04\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"config\": {}, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 123456789, \"tx\": 98765, \"updated\": 0, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "e27db2a2be097777\ninstall --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"config\": {\"interface\": \"eth0\", \"reset_day\": 1}}"
+   ]
+  ]
+ ],
+ "traffic 安装远端": [
+  0,
+  "vps-b：已安装流量累计，每 5 分钟累计一次网卡 ?，本期 None–None\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"config\": {}}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"config\": {\"interface\": \"\", \"reset_day\": 1}}"
+   ]
+  ]
+ ],
+ "traffic 帮助": [
+  0,
+  "usage: hb traffic [-h] [--refresh] [--json] <操作> ...\n\npositional arguments:\n  <操作>\n    show      显示最近一次读取的结果（默认操作）\n    calibrate\n              用服务商面板上本期已用量校准（先登记好 reset_day 和 mode）\n    install   安装或更新设备上的流量累计（推送脚本、配置与定时器）\n    uninstall\n              移除设备上的定时器、脚本和配置，保留累计数据\n    status    查看设备上的配置、定时器状态和当前累计\n\noptions:\n  -h, --help  show this help message and exit\n  --refresh   先立即读取全部设备\n  --json\n",
+  "",
+  []
+ ],
+ "traffic 无设备": [
+  0,
+  "没有设备登记 [role_params.<设备>.traffic]\n",
+  "",
+  []
+ ],
+ "traffic 无设备 JSON": [
+  0,
+  "[]\n",
+  "",
+  []
+ ],
+ "traffic 显示": [
+  1,
+  "ctl  本期 2026-11-05–2026-11-30  出站 7KB  入站 5KB  计费 1.5GB / 10KB（15000110%）  含面板校准  读取于 N 小时前  最近一次失败：连接超时\n  [错误] 本期已用 1.5GB / 额度 10KB（15000110%，出入站之和），2026-12-01 重置\nvps  本期 2026-11-05–2026-12-04  出站 12.0GB  入站 990.0GB  计费 990.0GB / 1.0TB（99%）  读取于 N 小时前\n  [错误] 本期已用 990.0GB / 额度 1.0TB（99%，出入站取大），2026-12-05 重置\nvps-b  最近一次失败：未安装，运行 hb traffic install vps-b\n",
+  "",
+  [
+   [
+    "state/traffic.json",
+    "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+   ]
+  ]
+ ],
+ "traffic 未登记": [
+  1,
+  "",
+  "hb: 缺少 [role_params.mac-arm.traffic]\n",
+  []
+ ],
+ "traffic 未知操作": [
+  2,
+  "",
+  "usage: hb traffic [-h] [--refresh] [--json] <操作> ...\nhb traffic: error: argument <操作>: invalid choice: 'bogus' (choose from show, calibrate, install, uninstall, status)\n",
+  []
+ ],
+ "traffic 未知设备": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  []
+ ],
+ "traffic 未读取": [
+  0,
+  "还没有读取结果；控制端守护进程会定时读取，或运行 hb traffic --refresh\n",
+  "",
+  []
+ ],
+ "traffic 校准": [
+  1,
+  "",
+  "hb: 舰队中没有设备 nope\n",
+  []
+ ],
+ "traffic 状态损坏": [
+  0,
+  "还没有读取结果；控制端守护进程会定时读取，或运行 hb traffic --refresh\n",
+  "",
+  [
+   [
+    "state/traffic.json",
+    "{\"rows\": [{\"x\": 1}]}"
+   ]
+  ]
+ ],
+ "traffic 状态时间无效": [
+  0,
+  "还没有读取结果；控制端守护进程会定时读取，或运行 hb traffic --refresh\n",
+  "",
+  [
+   [
+    "state/traffic.json",
+    "{\"at\": \"x\", \"rows\": [{\"device\": \"vps-a\"}]}"
+   ]
+  ]
+ ],
+ "traffic 移除": [
+  0,
+  "ctl：已移除流量累计，累计数据保留在 /var/lib/hf-traffic/state.json\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "002e9776a19ff547\nuninstall --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{}"
+   ]
+  ]
+ ],
+ "traffic 缺设备": [
+  2,
+  "",
+  "usage: hb traffic status [-h] 设备\nhb traffic status: error: the following arguments are required: 设备\n",
+  []
+ ],
+ "traffic 设备状态": [
+  0,
+  "ctl\n  已安装  定时器 active  网卡 默认路由  每月 5 号重置\n  本期 2026-11-05–2026-12-04  eth0  出站 99KB  入站 123.5MB  最后累计 N 小时前\n  2026-11-30  出站    2.5MB  入站      2KB\n  2026-12-01  出站 3200.0TB  入站       0B\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": true, \"timer\": \"active\", \"config\": {\"interface\": \"\", \"reset_day\": 5}, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 123456789, \"tx\": 98765, \"updated\": 0, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+   ],
+   [
+    "home/sudo-argv",
+    "993f7f648659478e\nstatus --json\n"
+   ],
+   [
+    "home/sudo-task",
+    "{\"days\": 14, \"reset_day\": 1}"
+   ]
+  ]
+ ],
+ "traffic 设备状态参数无效": [
+  1,
+  "",
+  "hb: mac-arm 没有返回结果（退出码 127）：tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal traffic-agent status --json\n'\n",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": null}\n"
+   ]
+  ]
+ ],
+ "traffic 设备状态失败": [
+  1,
+  "",
+  "hb: vps 没有返回结果（退出码 127）：tr -d '\"'\"'\"\\'\"'\"'; }\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"\nh=$(hf_find hb); if [ -z \"$h\" ] || ! \"$h\" internal --has traffic-agent >/dev/null 2>&1; then echo hf-internal-missing >&2; exit 97; fi\nexec sudo -n \"$h\" internal traffic-agent status --json\n'\n",
+  []
+ ],
+ "traffic 设备状态无数据": [
+  0,
+  "vps-b\n  未安装  定时器 inactive\n  还没有累计数据\n",
+  "",
+  [
+   [
+    "home/reply",
+    "{\"ok\": true, \"result\": {\"installed\": false, \"timer\": \"inactive\"}}\n"
+   ],
+   [
+    "home/ssh-task",
+    "{\"days\": 14, \"reset_day\": 1}"
+   ]
+  ]
+ ],
+ "traffic 阈值": [
+  1,
+  "ctl  本期 2026-11-05–2026-11-30  出站 7KB  入站 5KB  计费 1.5GB / 10KB（15000110%）  含面板校准  读取于 N 小时前  最近一次失败：连接超时\n  [错误] 本期已用 1.5GB / 额度 10KB（15000110%，出入站之和），2026-12-01 重置\nvps  本期 2026-11-05–2026-12-04  出站 12.0GB  入站 990.0GB  计费 990.0GB / 1.0TB（99%）  读取于 N 小时前\n  [错误] 本期已用 990.0GB / 额度 1.0TB（99%，出入站取大），2026-12-05 重置\nvps-b  最近一次失败：未安装，运行 hb traffic install vps-b\n",
+  "",
+  [
+   [
+    "state/traffic.json",
+    "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+   ]
+  ]
+ ],
+ "traffic 阈值 2": [
+  1,
+  "[\n  {\n    \"device\": \"vps-a\",\n    \"at\": 1000000000.25,\n    \"checked\": 1000000001,\n    \"error\": \"\",\n    \"installed\": true,\n    \"interface\": \"eth0\",\n    \"period_start\": \"2026-11-05\",\n    \"period_end\": \"2026-12-04\",\n    \"rx\": 990000000000,\n    \"tx\": 12000000000,\n    \"quota\": 1000000000000,\n    \"mode\": \"max\",\n    \"reset_day\": 5,\n    \"daily\": [\n      [\n        \"2026-12-01\",\n        1,\n        2\n      ]\n    ],\n    \"updated\": 999999999.5,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 990000000000,\n    \"percent\": 99.0,\n    \"findings\": [\n      {\n        \"level\": \"warn\",\n        \"text\": \"本期已用 990.0GB / 额度 1.0TB（99%，出入站取大），2026-12-05 重置\"\n      }\n    ]\n  },\n  {\n    \"device\": \"ctl-linux\",\n    \"at\": 1000000000,\n    \"checked\": 0,\n    \"error\": \"连接超时\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"2026-11-05\",\n    \"period_end\": \"2026-11-30\",\n    \"rx\": 5000,\n    \"tx\": 7000,\n    \"quota\": 10000,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 1500000000,\n    \"seed_base\": 1000,\n    \"seed_period\": \"2026-11-05\",\n    \"counted\": 1500011000,\n    \"percent\": 15000110.0,\n    \"findings\": [\n      {\n        \"level\": \"error\",\n        \"text\": \"本期已用 1.5GB / 额度 10KB（15000110%，出入站之和），2026-12-01 重置\"\n      }\n    ]\n  },\n  {\n    \"device\": \"gone\",\n    \"at\": 1000000000,\n    \"checked\": 0,\n    \"error\": \"\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"2026-12-31\",\n    \"rx\": 1,\n    \"tx\": 2,\n    \"quota\": 4,\n    \"mode\": \"out\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 2,\n    \"percent\": 50.0,\n    \"findings\": [\n      {\n        \"level\": \"warn\",\n        \"text\": \"本期已用 2B / 额度 4B（50%，只算出站），2027-01-01 重置\"\n      }\n    ]\n  },\n  {\n    \"device\": \"vps-b\",\n    \"at\": 0,\n    \"checked\": 1000000002,\n    \"error\": \"未安装，运行 hb traffic install vps-b\",\n    \"installed\": false,\n    \"interface\": \"\",\n    \"period_start\": \"\",\n    \"period_end\": \"\",\n    \"rx\": 0,\n    \"tx\": 0,\n    \"quota\": 0,\n    \"mode\": \"sum\",\n    \"reset_day\": 1,\n    \"daily\": [],\n    \"updated\": 0,\n    \"seed\": 0,\n    \"seed_base\": 0,\n    \"seed_period\": \"\",\n    \"counted\": 0,\n    \"percent\": null,\n    \"findings\": []\n  }\n]\n",
+  "",
+  [
+   [
+    "state/traffic.json",
+    "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+   ]
+  ]
+ ]
+}

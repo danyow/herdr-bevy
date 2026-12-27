@@ -1,0 +1,18 @@
+# 仅使用密钥认证，并限制 Agent 账户与端口转发。
+Port 2222
+ListenAddress 0.0.0.0
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile /run/keys/authorized_keys
+AllowUsers agent
+AllowTcpForwarding yes
+GatewayPorts no
+PermitTunnel no
+# 新建 SSH 会话可直接找到持久目录中的开发工具，临时文件写到持久盘，登录页交给同容器 Chromium。
+# sshd 只采用第一条 SetEnv，所有变量必须写在同一行。
+SetEnv PATH=/agent-home/.local/bin:/agent-home/.dotnet:/usr/local/bin:/usr/bin:/bin DOTNET_ROOT=/agent-home/.dotnet TMPDIR=/agent-home/.cache/tmp CLAUDE_CODE_TMPDIR=/agent-home/.cache/claude-tmp BROWSER=/usr/local/bin/herdr-open-browser
+UsePAM no
+PidFile /run/sshd.pid
+Subsystem sftp internal-sftp

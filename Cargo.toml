@@ -1,0 +1,18 @@
+# hb 的核心工作区。测试说明见 docs/testing.md。
+[workspace]
+members = ["crates/hf", "crates/hf-ext-sdk", "crates/hf-testkit", "crates/hf-tui", "examples/ext-hello"]
+resolver = "3"
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/danyow/herdr-bevy"
+
+# 不做 LTO、分 16 个单元并行编译：全量 LTO 时每个平台要多编译约 5 分钟，发布太慢。
+[profile.release]
+opt-level = 3
+lto = "off"
+codegen-units = 16
+strip = true
+panic = "abort"

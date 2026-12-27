@@ -1,0 +1,18 @@
+[package]
+name = "hf-ext-sdk"
+description = "hb 的扩展协议：清单、登记、校验、环境变量、部署包、任务锁与扩展入口的分派"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "0.10"
+toml = { version = "0.9", features = ["preserve_order"] }

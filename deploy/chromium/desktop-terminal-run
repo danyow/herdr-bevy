@@ -1,0 +1,11 @@
+#!/usr/bin/with-contenv sh
+# ttyd 只监听 Unix 套接字，由 Nginx 的独立终端入口转发。
+set -eu
+cd /agent-home
+base=${SUBFOLDER:-/}
+# 套接字继承 Nginx 工作进程的组；目录只对 agent 和该组开放。
+install -d -m 2750 -o agent -g www-data /run/herdr-terminal
+umask 007
+exec s6-setuidgid agent env HOME=/agent-home USER=agent LOGNAME=agent \
+  /usr/local/bin/ttyd --writable --check-origin --interface /run/herdr-terminal/ttyd.sock \
+  --base-path "${base%/}/terminal" /bin/bash -l

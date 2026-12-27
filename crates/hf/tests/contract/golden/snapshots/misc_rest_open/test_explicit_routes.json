@@ -1,0 +1,404 @@
+{
+ "01 open sn/web --no-browser --route clash": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "clash"
+  ],
+  0,
+  "SSH 网页（经本机 Clash）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb#clash": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "02 转发": [
+  "转发",
+  [
+   "--route",
+   "clash"
+  ],
+  "echo:hi"
+ ],
+ "03 open sn/web --no-browser --route clash": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "clash"
+  ],
+  0,
+  "SSH 网页（经本机 Clash）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb#clash": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "04 open sn/web --route clash --stop": [
+  [
+   "open",
+   "sn/web",
+   "--route",
+   "clash",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "05 停止后": [
+  "停止后",
+  [
+   "--route",
+   "clash"
+  ],
+  true
+ ],
+ "06 open sn/web --no-browser --route tailscale": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "tailscale"
+  ],
+  0,
+  "SSH 网页（经 Tailscale）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb#tailscale": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "07 转发": [
+  "转发",
+  [
+   "--route",
+   "tailscale"
+  ],
+  "echo:hi"
+ ],
+ "08 open sn/web --no-browser --route tailscale": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "tailscale"
+  ],
+  0,
+  "SSH 网页（经 Tailscale）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb#tailscale": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "09 open sn/web --route tailscale --stop": [
+  [
+   "open",
+   "sn/web",
+   "--route",
+   "tailscale",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "10 停止后": [
+  "停止后",
+  [
+   "--route",
+   "tailscale"
+  ],
+  true
+ ],
+ "11 open sn/web --no-browser --via jb": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "jb"
+  ],
+  0,
+  "SSH 网页（经 jb）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb@jumpbox": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "12 转发": [
+  "转发",
+  [
+   "--via",
+   "jb"
+  ],
+  "echo:hi"
+ ],
+ "13 open sn/web --no-browser --via jb": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "jb"
+  ],
+  0,
+  "SSH 网页（经 jb）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb@jumpbox": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "14 open sn/web --via jb --stop": [
+  [
+   "open",
+   "sn/web",
+   "--via",
+   "jb",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "15 停止后": [
+  "停止后",
+  [
+   "--via",
+   "jb"
+  ],
+  true
+ ],
+ "16 open sn/web --no-browser --via jumpbox --egress tailscale": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "jumpbox",
+   "--egress",
+   "tailscale"
+  ],
+  0,
+  "SSH 网页（经 jb · 首跳 自动选路 · 出站 Tailscale）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb@jumpbox!!tailscale!<SIG>": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "17 转发": [
+  "转发",
+  [
+   "--via",
+   "jumpbox",
+   "--egress",
+   "tailscale"
+  ],
+  "echo:hi"
+ ],
+ "18 open sn/web --no-browser --via jumpbox --egress tailscale": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "jumpbox",
+   "--egress",
+   "tailscale"
+  ],
+  0,
+  "SSH 网页（经 jb · 首跳 自动选路 · 出站 Tailscale）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb@jumpbox!!tailscale!<SIG>": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "stamp": "<STAMP>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "19 open sn/web --via jumpbox --egress tailscale --stop": [
+  [
+   "open",
+   "sn/web",
+   "--via",
+   "jumpbox",
+   "--egress",
+   "tailscale",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "20 停止后": [
+  "停止后",
+  [
+   "--via",
+   "jumpbox",
+   "--egress",
+   "tailscale"
+  ],
+  true
+ ],
+ "21 open sn/web --no-browser --route clash": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "clash"
+  ],
+  1,
+  "",
+  "hb: ssh-node/web 的「经本机 Clash」不可用，请核对目标 SSH 地址和本机网络配置\n",
+  {}
+ ],
+ "22 open sn/web --no-browser --via nobody": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "nobody"
+  ],
+  1,
+  "",
+  "hb: ssh-node/web 无法经 nobody 打开，请核对跳板策略与两端的 SSH 路由\n",
+  {}
+ ],
+ "23 open sn/web --no-browser --via ctl-linux": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "ctl-linux"
+  ],
+  1,
+  "",
+  "hb: ssh-node/web 无法经 ctl-linux 打开，请核对跳板策略与两端的 SSH 路由\n",
+  {}
+ ],
+ "24 open sn/web --no-browser --via jb --egress direct": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "jb",
+   "--egress",
+   "direct"
+  ],
+  1,
+  "",
+  "hb: 第二跳从 jb 到 sn 无法使用「网卡直连」\n",
+  {}
+ ],
+ "25 open sn/web --no-browser --entry direct": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--entry",
+   "direct"
+  ],
+  1,
+  "",
+  "hb: 首跳和出站方式需要同时指定 --via 跳板\n",
+  {}
+ ],
+ "26 open sn/web --no-browser --via jb --route direct": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--via",
+   "jb",
+   "--route",
+   "direct"
+  ],
+  2,
+  "",
+  "usage: hb open [-h] [--json] [--via 节点 | --route {direct,clash,tailscale}]\n               [--entry {auto,direct,clash,tailscale}]\n               [--egress {system,direct,clash,tailscale}] [--no-browser]\n               [--terminal] [--resolution 尺寸] [--stop]\n               [service]\nhb open: error: argument --route: not allowed with argument --via\n",
+  {}
+ ],
+ "27 open sn/web --no-browser --route tailscale": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "tailscale"
+  ],
+  1,
+  "",
+  "hb: 转发没有建立起来，SSH 认证或主机指纹校验失败（bob@127.0.0.1: Permission denied (publickey).），见 <SANDBOX>/state/forward.log\n",
+  {}
+ ],
+ "28 open sn/box --no-browser --route tailscale": [
+  [
+   "open",
+   "sn/box",
+   "--no-browser",
+   "--route",
+   "tailscale"
+  ],
+  1,
+  "",
+  "hb: sn/box 启动失败：bob@127.0.0.1: Permission denied (publickey).\n",
+  {}
+ ],
+ "29 文件": {
+  "home/docker.log": null,
+  "home/remmina.log": null,
+  "home/ssh.log": [
+   "ssh -S none -o PermitLocalCommand=yes -o LocalCommand=echo hf-ssh-ready -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<PORT>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 -o ProxyUseFdpass=no -o ProxyCommand=<HB_BIN> proxy-connect http://127.0.0.1:<PORT> %h %p bob@127.0.0.1",
+   "ssh -S none -o PermitLocalCommand=yes -o LocalCommand=echo hf-ssh-ready -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<PORT>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 -J jumpbox.hf bob@127.0.0.1",
+   "ssh -S none -o PermitLocalCommand=yes -o LocalCommand=echo hf-ssh-ready -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<PORT>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2224 -o ProxyUseFdpass=no -o ProxyCommand=ssh -W 127.0.0.9:2224 -S none -a -x -o PermitLocalCommand=no -o RemoteCommand=none -o ForkAfterAuthentication=no -o ClearAllForwardings=yes -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 22 carol@127.0.0.2 bob@127.0.0.9",
+   "ssh -S none -o PermitLocalCommand=yes -o LocalCommand=echo hf-ssh-ready -o ProxyCommand=none -o ProxyJump=none -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<PORT>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2224 bob@127.0.0.9",
+   "ssh -S none -o PermitLocalCommand=yes -o LocalCommand=echo hf-ssh-ready -o ProxyCommand=none -o ProxyJump=none -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<PORT>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2224 bob@127.0.0.9",
+   "ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}}' box",
+   "ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}}' box",
+   "ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1 docker start box >/dev/null"
+  ]
+ }
+}

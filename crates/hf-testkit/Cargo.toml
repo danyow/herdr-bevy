@@ -1,0 +1,20 @@
+[package]
+name = "hf-testkit"
+description = "约定测试的公共设施：沙盒、桩、归一化、金样与快照、伪终端；核心与扩展的测试共用"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+hf-ext-sdk = { path = "../hf-ext-sdk" }
+base64 = "0.22"
+libc = "0.2"
+regex = "1"
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+unicode-width = "0.2"

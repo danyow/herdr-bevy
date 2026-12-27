@@ -1,0 +1,729 @@
+{
+ "scripts": {
+  "tick_hc": "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n",
+  "ref_tick": "\nimport sys\nfrom hf.util import setup_logging, log\nsetup_logging()\nname = sys.argv[1]\nif name == 'configsync':\n    from hb import configsync\n    configsync.dispatch_once()\nelif name == 'monitor':\n    from hb import monitor\n    monitor.tick()\nelif name == 'derp':\n    from hb import derp\n    try:\n        note = derp.tick()\n    except Exception:\n        log.exception('DERP 白名单同步失败')\n    else:\n        if note:\n            log.info('DERP %s', note)\nelif name == 'residue':\n    from hb import residue\n    residue.tick()\nelif name == 'machines':\n    from hf.fleet import sync_machines\n    try:\n        for note in sync_machines(herdr_machines=False):\n            log.info('hc 机器网格：%s', note)\n    except Exception:\n        log.exception('补登记 hc 机器失败')\nelif name == 'maintenance':\n    from hf.daemon import maintenance\n    maintenance()\n"
+ },
+ "run_seconds": 18,
+ "cases": [
+  {
+   "title": "桥接：上报、关闭窗格、命名与 herdr-app",
+   "node": "ctl-linux",
+   "files": [
+    [
+     "bin/hc",
+     "{fake_hc}"
+    ],
+    [
+     "bin/herdr",
+     "#!/bin/sh\nif [ \"$1 $2\" = \"session list\" ]; then cat \"$HOME/herdr/sessions.json\"; exit 0; fi\necho \"herdr $* @ ${XDG_STATE_HOME:-无}\" >> \"$HOME/herdr-calls\"\nif [ \"$1 $2\" = \"machine list\" ]; then cat \"$HOME/herdr/machines.json\"; exit 0; fi\n[ \"$2\" = add ] && [ -f \"$HOME/herdr/add-fails\" ] && { echo \"连接失败\" >&2; exit 1; }\necho '{}'\n"
+    ],
+    [
+     "bin/herdr-app",
+     "#!/bin/sh\nif [ \"$1\" = ls ]; then cat \"$HOME/app/layout.json\"; exit 0; fi\necho \"herdr-app $*\" >> \"$HOME/app-calls\"\n"
+    ],
+    [
+     "home/herdr/names",
+     "main legacy"
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "home/hc/terminals.json",
+     "[{\"address\": \"t1\", \"state\": \"live\", \"labels\": {\"hf.pane.ctl-linux.main\": \"p1\", \"hf.agent\": \"claude\", \"hf.session\": \"sess-1\", \"herdr.space\": \"sphfaaa\", \"herdr.tab\": \"tbhfbbb\"}, \"status\": {\"app\": \"claude\", \"state\": \"working\", \"message\": \"读文件\"}, \"foreground\": {\"name\": \"claude\", \"cwd\": \"{root}/home/repo/sub\"}, \"title\": \"✳ 修复登录问题\"}, {\"address\": \"t2\", \"state\": \"live\", \"labels\": {\"hf.pane.ctl-linux.main\": \"p2\"}, \"foreground\": {\"name\": \"bash\", \"cwd\": \"{root}/home\"}, \"title\": \"bash\"}, {\"address\": \"t3\", \"state\": \"live\", \"labels\": {\"hf.pane.ctl-linux.main\": \"p3\", \"hf.pane.ctl-linux.legacy\": \"m1\", \"hf.agent\": \"codex\"}, \"status\": {\"app\": \"codex\", \"state\": \"idle\"}, \"foreground\": {\"name\": \"codex\", \"cwd\": \"/srv/work/proj\"}, \"title\": \"整理 | proj\"}, {\"address\": \"t4\", \"state\": \"live\", \"labels\": {\"hf.pane.ctl-linux.legacy\": \"m2\"}, \"foreground\": {\"name\": \"zsh\"}}, {\"address\": \"t5\", \"state\": \"live\", \"labels\": {\"hf.pane.ctl-linux.main\": \"p5\"}, \"status\": {\"app\": \"agy\", \"state\": \"error\", \"message\": \"崩溃\"}, \"foreground\": {\"name\": \"agy\"}}, {\"address\": \"t6\", \"state\": \"live\", \"labels\": {\"hf.agent\": \"claude\", \"whip.transcript.agent\": \"claude\", \"whip.transcript.kind\": \"id\", \"whip.transcript.value\": \"old\"}}, {\"address\": \"mac/t7\", \"state\": \"live\", \"labels\": {\"hf.pane.ctl-linux.main\": \"p7\"}, \"foreground\": {\"name\": \"claude\"}, \"status\": {\"app\": \"claude\", \"state\": \"done\"}}, {\"address\": \"t8\", \"state\": \"exited\", \"labels\": {\"other\": \"x\"}}]"
+    ],
+    [
+     "home/hc/events.json",
+     "[{\"at\": 2, \"set\": {\"t1\": {\"status\": {\"app\": \"claude\", \"state\": \"blocked\", \"message\": \"等待确认\"}}}, \"emit\": {\"method\": \"terminal.status\", \"params\": {\"terminal\": \"t1\"}}}, {\"at\": 2.5, \"emit\": \"not json\"}, {\"at\": 3, \"set\": {\"t3\": {\"labels\": {\"hf.pane.ctl-linux.main\": \"p3\", \"hf.pane.ctl-linux.legacy\": \"m1\", \"hf.agent\": \"codex\", \"hf.session\": \"cx-9\"}}}, \"emit\": {\"method\": \"terminal.labels\", \"params\": {\"data\": {\"address\": \"t3\"}}}}, {\"at\": 4, \"emit\": {\"method\": \"terminal.created\", \"params\": {\"data\": {\"address\": \"gone\"}}}}, {\"at\": 8, \"core\": 200, \"emit\": {\"method\": \"noop\", \"params\": {}}}]"
+    ],
+    [
+     "home/hc/core_pid",
+     "100"
+    ],
+    [
+     "home/herdr/sessions.json",
+     "{\"sessions\": [{\"name\": \"main\", \"socket_path\": \"{root}/home/run/main.sock\", \"running\": true}, {\"name\": \"legacy\", \"socket_path\": \"{root}/home/run/legacy.sock\", \"running\": true}, {\"name\": \"idle\", \"socket_path\": \"{root}/home/run/idle.sock\", \"running\": false}]}"
+    ],
+    [
+     "home/herdr/main.snapshot.json",
+     "{\"workspaces\": [{\"workspace_id\": \"w1\", \"label\": \"开发\"}], \"tabs\": [{\"tab_id\": \"tab1\", \"label\": \"1\"}, {\"tab_id\": \"tab2\", \"label\": \"手动名\"}, {\"tab_id\": \"tab3\", \"label\": \"3\"}], \"panes\": [{\"pane_id\": \"p1\", \"tab_id\": \"tab1\", \"workspace_id\": \"w1\", \"agent\": \"claude\", \"terminal_id\": \"term-p1\", \"focused\": true}, {\"pane_id\": \"p2\", \"tab_id\": \"tab1\", \"workspace_id\": \"w1\", \"agent\": null, \"terminal_id\": \"term-p2\"}, {\"pane_id\": \"p3\", \"tab_id\": \"tab2\", \"workspace_id\": \"w1\", \"agent\": \"codex\", \"terminal_id\": \"term-p3\"}, {\"pane_id\": \"p5\", \"tab_id\": \"tab3\", \"workspace_id\": \"w1\", \"agent\": \"agy\", \"terminal_id\": \"term-p5\", \"terminal_title_stripped\": \"忙碌中\", \"cwd\": \"/srv/work/proj\"}, {\"pane_id\": \"p6\", \"tab_id\": \"tab3\", \"workspace_id\": \"w1\", \"agent\": \"claude\", \"terminal_id\": \"term-p6\", \"terminal_title_stripped\": \"Claude Code\"}, {\"pane_id\": \"p7\", \"tab_id\": \"tab3\", \"workspace_id\": \"w1\", \"agent\": \"claude\", \"terminal_id\": \"term-p7\"}]}"
+    ],
+    [
+     "home/herdr/main.official.json",
+     "{\"p1\": {\"source\": \"herdr:claude\", \"agent\": \"claude\"}, \"p3\": {\"source\": \"herdr:codex\", \"agent\": \"codex\", \"sticky\": true}, \"p5\": {\"source\": \"hb\", \"agent\": \"hc\"}}"
+    ],
+    [
+     "home/herdr/main.events.json",
+     "[{\"at\": 5, \"pane\": \"p2\", \"remove\": true}, {\"at\": 6, \"pane\": \"p3\"}, {\"at\": 6.5, \"pane\": \"p5\"}, {\"at\": 7, \"pane\": \"p9\"}]"
+    ],
+    [
+     "home/herdr/legacy.snapshot.json",
+     "{\"tabs\": [{\"tab_id\": \"lt\", \"label\": \"镜像\"}], \"panes\": [{\"pane_id\": \"m1\", \"tab_id\": \"lt\", \"workspace_id\": \"w1\", \"agent\": \"codex\", \"terminal_id\": \"term-m1\"}, {\"pane_id\": \"m2\", \"tab_id\": \"lt\", \"workspace_id\": \"w1\", \"agent\": null, \"terminal_id\": \"term-m2\"}]}"
+    ],
+    [
+     "home/herdr/legacy.events.json",
+     "[{\"at\": 5.5, \"pane\": \"m2\", \"remove\": true}]"
+    ],
+    [
+     "home/app/layout.json",
+     "{\"spaces\": [{\"id\": \"sphfaaa\", \"name\": \"\", \"tabs\": [{\"id\": \"tbhfbbb\", \"name\": \"\"}]}]}"
+    ],
+    [
+     "home/repo/.git/HEAD",
+     "ref: refs/heads/main\n"
+    ],
+    [
+     "state/naming.json",
+     "{\"tabs\": {\"main|tab2\": {\"set\": \"旧主题\", \"original\": \"2\"}, \"main|gone\": {\"set\": \"x\", \"original\": \"y\"}}, \"pinned\": [\"main|old\"], \"tokens\": {\"main|p0|term-p0\": {\"hf_title\": \"x\", \"hf_repo\": null}}}"
+    ]
+   ]
+  },
+  {
+   "title": "桥接：关闭 herdr-app 联动且采集工作台",
+   "node": "cmd-node",
+   "files": [
+    [
+     "bin/hc",
+     "{fake_hc}"
+    ],
+    [
+     "bin/herdr",
+     "#!/bin/sh\nif [ \"$1 $2\" = \"session list\" ]; then cat \"$HOME/herdr/sessions.json\"; exit 0; fi\necho \"herdr $* @ ${XDG_STATE_HOME:-无}\" >> \"$HOME/herdr-calls\"\nif [ \"$1 $2\" = \"machine list\" ]; then cat \"$HOME/herdr/machines.json\"; exit 0; fi\n[ \"$2\" = add ] && [ -f \"$HOME/herdr/add-fails\" ] && { echo \"连接失败\" >&2; exit 1; }\necho '{}'\n"
+    ],
+    [
+     "bin/herdr-app",
+     "#!/bin/sh\nif [ \"$1\" = ls ]; then cat \"$HOME/app/layout.json\"; exit 0; fi\necho \"herdr-app $*\" >> \"$HOME/app-calls\"\n"
+    ],
+    [
+     "home/herdr/names",
+     "main legacy"
+    ],
+    [
+     "config/node.toml",
+     "name = \"cmd-node\"\n"
+    ],
+    [
+     "home/hc/terminals.json",
+     "[{\"address\": \"t1\", \"state\": \"live\", \"labels\": {\"hf.pane.cmd-node.main\": \"p1\", \"hf.agent\": \"claude\", \"hf.session\": \"sess-1\", \"herdr.space\": \"sphfaaa\", \"herdr.tab\": \"tbhfbbb\"}, \"status\": {\"app\": \"claude\", \"state\": \"working\", \"message\": \"读文件\"}, \"foreground\": {\"name\": \"claude\", \"cwd\": \"{root}/home/repo/sub\"}, \"title\": \"✳ 修复登录问题\"}, {\"address\": \"t2\", \"state\": \"live\", \"labels\": {\"hf.pane.cmd-node.main\": \"p2\"}, \"foreground\": {\"name\": \"bash\", \"cwd\": \"{root}/home\"}, \"title\": \"bash\"}, {\"address\": \"t3\", \"state\": \"live\", \"labels\": {\"hf.pane.cmd-node.main\": \"p3\", \"hf.pane.cmd-node.legacy\": \"m1\", \"hf.agent\": \"codex\"}, \"status\": {\"app\": \"codex\", \"state\": \"idle\"}, \"foreground\": {\"name\": \"codex\", \"cwd\": \"/srv/work/proj\"}, \"title\": \"整理 | proj\"}, {\"address\": \"t4\", \"state\": \"live\", \"labels\": {\"hf.pane.cmd-node.legacy\": \"m2\"}, \"foreground\": {\"name\": \"zsh\"}}, {\"address\": \"t5\", \"state\": \"live\", \"labels\": {\"hf.pane.cmd-node.main\": \"p5\"}, \"status\": {\"app\": \"agy\", \"state\": \"error\", \"message\": \"崩溃\"}, \"foreground\": {\"name\": \"agy\"}}, {\"address\": \"t6\", \"state\": \"live\", \"labels\": {\"hf.agent\": \"claude\", \"whip.transcript.agent\": \"claude\", \"whip.transcript.kind\": \"id\", \"whip.transcript.value\": \"old\"}}, {\"address\": \"mac/t7\", \"state\": \"live\", \"labels\": {\"hf.pane.cmd-node.main\": \"p7\"}, \"foreground\": {\"name\": \"claude\"}, \"status\": {\"app\": \"claude\", \"state\": \"done\"}}, {\"address\": \"t8\", \"state\": \"exited\", \"labels\": {\"other\": \"x\"}}]"
+    ],
+    [
+     "home/hc/events.json",
+     "[{\"at\": 2, \"set\": {\"t1\": {\"status\": {\"app\": \"claude\", \"state\": \"blocked\", \"message\": \"等待确认\"}}}, \"emit\": {\"method\": \"terminal.status\", \"params\": {\"terminal\": \"t1\"}}}, {\"at\": 2.5, \"emit\": \"not json\"}, {\"at\": 3, \"set\": {\"t3\": {\"labels\": {\"hf.pane.cmd-node.main\": \"p3\", \"hf.pane.cmd-node.legacy\": \"m1\", \"hf.agent\": \"codex\", \"hf.session\": \"cx-9\"}}}, \"emit\": {\"method\": \"terminal.labels\", \"params\": {\"data\": {\"address\": \"t3\"}}}}, {\"at\": 4, \"emit\": {\"method\": \"terminal.created\", \"params\": {\"data\": {\"address\": \"gone\"}}}}, {\"at\": 8, \"core\": 200, \"emit\": {\"method\": \"noop\", \"params\": {}}}]"
+    ],
+    [
+     "home/hc/core_pid",
+     "100"
+    ],
+    [
+     "home/herdr/sessions.json",
+     "{\"sessions\": [{\"name\": \"main\", \"socket_path\": \"{root}/home/run/main.sock\", \"running\": true}, {\"name\": \"legacy\", \"socket_path\": \"{root}/home/run/legacy.sock\", \"running\": true}, {\"name\": \"idle\", \"socket_path\": \"{root}/home/run/idle.sock\", \"running\": false}]}"
+    ],
+    [
+     "home/herdr/main.snapshot.json",
+     "{\"workspaces\": [{\"workspace_id\": \"w1\", \"label\": \"开发\"}], \"tabs\": [{\"tab_id\": \"tab1\", \"label\": \"1\"}, {\"tab_id\": \"tab2\", \"label\": \"手动名\"}, {\"tab_id\": \"tab3\", \"label\": \"3\"}], \"panes\": [{\"pane_id\": \"p1\", \"tab_id\": \"tab1\", \"workspace_id\": \"w1\", \"agent\": \"claude\", \"terminal_id\": \"term-p1\", \"focused\": true}, {\"pane_id\": \"p2\", \"tab_id\": \"tab1\", \"workspace_id\": \"w1\", \"agent\": null, \"terminal_id\": \"term-p2\"}, {\"pane_id\": \"p3\", \"tab_id\": \"tab2\", \"workspace_id\": \"w1\", \"agent\": \"codex\", \"terminal_id\": \"term-p3\"}, {\"pane_id\": \"p5\", \"tab_id\": \"tab3\", \"workspace_id\": \"w1\", \"agent\": \"agy\", \"terminal_id\": \"term-p5\", \"terminal_title_stripped\": \"忙碌中\", \"cwd\": \"/srv/work/proj\"}, {\"pane_id\": \"p6\", \"tab_id\": \"tab3\", \"workspace_id\": \"w1\", \"agent\": \"claude\", \"terminal_id\": \"term-p6\", \"terminal_title_stripped\": \"Claude Code\"}, {\"pane_id\": \"p7\", \"tab_id\": \"tab3\", \"workspace_id\": \"w1\", \"agent\": \"claude\", \"terminal_id\": \"term-p7\"}]}"
+    ],
+    [
+     "home/herdr/main.official.json",
+     "{\"p1\": {\"source\": \"herdr:claude\", \"agent\": \"claude\"}, \"p3\": {\"source\": \"herdr:codex\", \"agent\": \"codex\", \"sticky\": true}, \"p5\": {\"source\": \"hb\", \"agent\": \"hc\"}}"
+    ],
+    [
+     "home/herdr/main.events.json",
+     "[{\"at\": 5, \"pane\": \"p2\", \"remove\": true}, {\"at\": 6, \"pane\": \"p3\"}, {\"at\": 6.5, \"pane\": \"p5\"}, {\"at\": 7, \"pane\": \"p9\"}]"
+    ],
+    [
+     "home/herdr/legacy.snapshot.json",
+     "{\"tabs\": [{\"tab_id\": \"lt\", \"label\": \"镜像\"}], \"panes\": [{\"pane_id\": \"m1\", \"tab_id\": \"lt\", \"workspace_id\": \"w1\", \"agent\": \"codex\", \"terminal_id\": \"term-m1\"}, {\"pane_id\": \"m2\", \"tab_id\": \"lt\", \"workspace_id\": \"w1\", \"agent\": null, \"terminal_id\": \"term-m2\"}]}"
+    ],
+    [
+     "home/herdr/legacy.events.json",
+     "[{\"at\": 5.5, \"pane\": \"m2\", \"remove\": true}]"
+    ],
+    [
+     "home/app/layout.json",
+     "{\"spaces\": [{\"id\": \"sphfaaa\", \"name\": \"\", \"tabs\": [{\"id\": \"tbhfbbb\", \"name\": \"\"}]}]}"
+    ],
+    [
+     "home/repo/.git/HEAD",
+     "ref: refs/heads/main\n"
+    ],
+    [
+     "state/naming.json",
+     "{\"tabs\": {\"main|tab2\": {\"set\": \"旧主题\", \"original\": \"2\"}, \"main|gone\": {\"set\": \"x\", \"original\": \"y\"}}, \"pinned\": [\"main|old\"], \"tokens\": {\"main|p0|term-p0\": {\"hf_title\": \"x\", \"hf_repo\": null}}}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[app]\nlink = false\n\n[mirror]\nsession = \"legacy\"\n\n[naming]\nmax = 4\n"
+    ]
+   ]
+  },
+  {
+   "title": "已有守护进程持锁",
+   "node": "ctl-linux",
+   "files": [
+    [
+     "bin/hc",
+     "{fake_hc}"
+    ],
+    [
+     "bin/herdr",
+     "#!/bin/sh\nif [ \"$1 $2\" = \"session list\" ]; then cat \"$HOME/herdr/sessions.json\"; exit 0; fi\necho \"herdr $* @ ${XDG_STATE_HOME:-无}\" >> \"$HOME/herdr-calls\"\nif [ \"$1 $2\" = \"machine list\" ]; then cat \"$HOME/herdr/machines.json\"; exit 0; fi\n[ \"$2\" = add ] && [ -f \"$HOME/herdr/add-fails\" ] && { echo \"连接失败\" >&2; exit 1; }\necho '{}'\n"
+    ],
+    [
+     "bin/herdr-app",
+     "#!/bin/sh\nif [ \"$1\" = ls ]; then cat \"$HOME/app/layout.json\"; exit 0; fi\necho \"herdr-app $*\" >> \"$HOME/app-calls\"\n"
+    ],
+    [
+     "home/herdr/names",
+     ""
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "home/hold-lock",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "窗口挂载对齐",
+   "node": "ctl-linux",
+   "files": [
+    [
+     "bin/hc",
+     "{fake_hc}"
+    ],
+    [
+     "bin/herdr",
+     "#!/bin/sh\nif [ \"$1 $2\" = \"session list\" ]; then cat \"$HOME/herdr/sessions.json\"; exit 0; fi\necho \"herdr $* @ ${XDG_STATE_HOME:-无}\" >> \"$HOME/herdr-calls\"\nif [ \"$1 $2\" = \"machine list\" ]; then cat \"$HOME/herdr/machines.json\"; exit 0; fi\n[ \"$2\" = add ] && [ -f \"$HOME/herdr/add-fails\" ] && { echo \"连接失败\" >&2; exit 1; }\necho '{}'\n"
+    ],
+    [
+     "bin/herdr-app",
+     "#!/bin/sh\nif [ \"$1\" = ls ]; then cat \"$HOME/app/layout.json\"; exit 0; fi\necho \"herdr-app $*\" >> \"$HOME/app-calls\"\n"
+    ],
+    [
+     "home/herdr/names",
+     ""
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "home/herdr/sessions.json",
+     "{\"sessions\": []}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[sessions.work]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/dev\", \"vps-a/ops\"]\n\n[sessions.other]\nnode = \"mac-arm\"\nmachines = [\"ctl-linux/x\"]\n"
+    ],
+    [
+     "state/herdr-clients/work/x",
+     ""
+    ],
+    [
+     "state/herdr-clients/other/x",
+     ""
+    ],
+    [
+     "state/herdr-clients/bad name/x",
+     ""
+    ],
+    [
+     "home/herdr/machines.json",
+     "[{\"id\": \"m1\", \"label\": \"旧\", \"target\": \"gone.hf\", \"session\": \"dev\", \"enabled\": true}, {\"id\": \"m2\", \"label\": \"默认\", \"target\": \"mac-arm.hf\", \"session\": \"default\", \"enabled\": true}, {\"id\": \"m3\", \"label\": \"vps-a/ops\", \"target\": \"vps-a.hf\", \"session\": \"ops\", \"enabled\": true}]"
+    ],
+    [
+     "home/herdr/add-fails",
+     ""
+    ]
+   ]
+  },
+  {
+   "title": "hc 与 herdr 不可用",
+   "node": "ctl-linux",
+   "files": [
+    [
+     "bin/hc",
+     null
+    ],
+    [
+     "bin/herdr",
+     null
+    ],
+    [
+     "bin/herdr-app",
+     "#!/bin/sh\nif [ \"$1\" = ls ]; then cat \"$HOME/app/layout.json\"; exit 0; fi\necho \"herdr-app $*\" >> \"$HOME/app-calls\"\n"
+    ],
+    [
+     "home/herdr/names",
+     ""
+    ],
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ]
+   ]
+  }
+ ],
+ "tick_cases": [
+  {
+   "title": "配置通知：应用、失败、回读不符、离线与跳过",
+   "name": "configsync",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"vps-a\", \"state\": \"connected\"}, {\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"gone\", \"state\": \"connected\"}, {\"name\": \"cmd-node\", \"state\": \"disconnected\"}]}"
+    ],
+    [
+     "state/config-notifications.json",
+     "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": 1500000000.0, \"updated_at\": 1500000000.0, \"last_error\": \"\", \"nodes\": {\"mac-arm\": {\"machine\": \"mac-arm\", \"display\": \"MAC-ARM\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}, \"vps-a\": {\"machine\": \"vps-a\", \"display\": \"VPS-A\", \"state\": \"pending\", \"attempts\": 2, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"box\": {\"machine\": \"box\", \"display\": \"BOX\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}, \"cmd-node\": {\"machine\": \"cmd-node\", \"display\": \"CMD-NODE\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}, \"done\": {\"machine\": \"gone\", \"display\": \"GONE\", \"state\": \"applied\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}, \"later\": {\"machine\": \"gone\", \"display\": \"GONE\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 4000000000.0, \"last_error\": \"\", \"head\": \"\"}, \"gone\": {\"machine\": \"gone\", \"display\": \"GONE\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}, \"odd\": \"x\"}}"
+    ],
+    [
+     "home/exec/mac-arm/out",
+     "pulled\nHB_CONFIG_STATE {\"head\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"applied_head\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"last_error\": \"\"}\n"
+    ],
+    [
+     "home/exec/vps-a/err",
+     "拉取失败：冲突\n"
+    ],
+    [
+     "home/exec/vps-a/code",
+     "1"
+    ],
+    [
+     "home/exec/vps-a/out",
+     "HB_CONFIG_STATE {\"head\": \"cccccccccccccccccccccccccccccccccccccccc\", \"applied_head\": \"cccccccccccccccccccccccccccccccccccccccc\", \"last_error\": \"\"}\n"
+    ],
+    [
+     "home/exec/box/out",
+     "HB_CONFIG_STATE {\"head\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"applied_head\": \"dddddddddddddddddddddddddddddddddddddddd\", \"last_error\": \"\"}\n"
+    ],
+    [
+     "home/exec/gone/out",
+     "x\n"
+    ],
+    [
+     "home/exec/gone/code",
+     "3"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "配置通知：全部应用后清空队列",
+   "name": "configsync",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"vps-a\", \"state\": \"connected\"}, {\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"gone\", \"state\": \"connected\"}, {\"name\": \"cmd-node\", \"state\": \"disconnected\"}]}"
+    ],
+    [
+     "state/config-notifications.json",
+     "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": 1500000000.0, \"updated_at\": 1500000000.0, \"last_error\": \"\", \"nodes\": {\"mac-arm\": {\"machine\": \"mac-arm\", \"display\": \"MAC-ARM\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}, \"done\": {\"machine\": \"gone\", \"display\": \"GONE\", \"state\": \"applied\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}}}"
+    ],
+    [
+     "home/exec/mac-arm/out",
+     "HB_CONFIG_STATE {\"head\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"applied_head\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"last_error\": \"\"}\n"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "配置通知：读不到在线节点",
+   "name": "configsync",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "state/config-notifications.json",
+     "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": 1500000000.0, \"updated_at\": 1500000000.0, \"last_error\": \"\", \"nodes\": {\"mac-arm\": {\"machine\": \"mac-arm\", \"display\": \"MAC-ARM\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}}}"
+    ],
+    [
+     "home/machines-fail",
+     ""
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "配置通知：没有节点时删除队列",
+   "name": "configsync",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "state/config-notifications.json",
+     "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": 1500000000.0, \"updated_at\": 1500000000.0, \"last_error\": \"\", \"nodes\": {}}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "配置通知：队列损坏",
+   "name": "configsync",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "state/config-notifications.json",
+     "[1, 2]"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "配置通知：非控制端不处理",
+   "name": "configsync",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "state/config-notifications.json",
+     "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": 1500000000.0, \"updated_at\": 1500000000.0, \"last_error\": \"\", \"nodes\": {\"mac-arm\": {\"machine\": \"mac-arm\", \"display\": \"MAC-ARM\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": 0, \"last_error\": \"\", \"head\": \"\"}}}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "资源采样：未到间隔",
+   "name": "monitor",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "state/monitor.json",
+     "{\"at\": 4000000000.0, \"rows\": []}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "资源采样：已关闭",
+   "name": "monitor",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[monitor]\nenabled = false\n"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "资源采样：采样失败的设备",
+   "name": "monitor",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"vps-a\", \"state\": \"connected\"}, {\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"gone\", \"state\": \"connected\"}, {\"name\": \"cmd-node\", \"state\": \"disconnected\"}]}"
+    ],
+    [
+     "state/monitor.json",
+     "{\"at\": \"bad\", \"rows\": []}"
+    ]
+   ],
+   "env": {
+    "HB_NODE": "outsider"
+   }
+  },
+  {
+   "title": "DERP：没有 DERP 设备",
+   "name": "derp",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "DERP：读取 tailscale 失败",
+   "name": "derp",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n"
+    ],
+    [
+     "config/fleet/roles-patch",
+     ""
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "残留扫描：未启用",
+   "name": "residue",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "残留扫描：扫描失败的设备",
+   "name": "residue",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}, {\"name\": \"vps-a\", \"state\": \"connected\"}, {\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"gone\", \"state\": \"connected\"}, {\"name\": \"cmd-node\", \"state\": \"disconnected\"}]}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[residue]\nenabled = true\ninterval = 10\n"
+    ]
+   ],
+   "env": {
+    "HB_NODE": "outsider"
+   }
+  },
+  {
+   "title": "残留扫描：未到间隔",
+   "name": "residue",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[residue]\nenabled = true\n"
+    ],
+    [
+     "state/residue.json",
+     "{\"at\": 4000000000.0, \"rows\": []}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "hc 机器网格",
+   "name": "machines",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": [{\"name\": \"mac-arm\", \"state\": \"connected\"}]}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "hc 机器网格：读不到登记",
+   "name": "machines",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "home/machines-fail",
+     ""
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "维护：配置未过期且没有备份目标",
+   "name": "maintenance",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "state/applied.json",
+     "{\"pulled\": 4000000000.0}"
+    ]
+   ],
+   "env": {}
+  },
+  {
+   "title": "维护：没有 rclone 时备份失败",
+   "name": "maintenance",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\")\n    [ -f \"$HOME/machines-fail\" ] && { echo \"hc core 未运行\" >&2; exit 1; }\n    cat \"$HOME/machines.json\"; exit 0 ;;\n  \"machine add\") exit 0 ;;\n  \"machine rm\") exit 0 ;;\nesac\nif [ \"$1\" = exec ]; then\n  m=\"$3\"; d=\"$HOME/exec/$m\"\n  [ -d \"$d\" ] || { echo \"machine $m offline\" >&2; exit 1; }\n  [ -f \"$d/out\" ] && cat \"$d/out\"\n  [ -f \"$d/err\" ] && cat \"$d/err\" >&2\n  exit \"$(cat \"$d/code\" 2>/dev/null || echo 0)\"\nfi\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "home/machines.json",
+     "{\"machines\": []}"
+    ],
+    [
+     "state/applied.json",
+     "{\"pulled\": 4000000000.0}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{targets}"
+    ]
+   ],
+   "env": {
+    "HB_TICK_GIT": "1"
+   }
+  }
+ ]
+}

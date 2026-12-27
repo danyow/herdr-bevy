@@ -1,0 +1,101 @@
+{
+ "variants": {
+  "乱序表": "# 写操作用的虚构舰队\n[defaults]\nyolo = true\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\n\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\ntags = []\n\n[ssh_hosts.vps-a]\nuser = \"root\"\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[node_aliases]\nmac-arm = \"mac\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[[nodes.cmd-node.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.30\"\n\n[nodes.cmd-node.latency_probe]\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH t\"\njump_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH j\"\n\n# 后来追加的表\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.2\"\n\n[role_params.ctl-linux.punch-guard]\nport = 41700\n\n[clash.networks.lan]\ntype = \"tailnet\"\n\n[nodes.ctl-linux.services.web]\nport = 8000\n\n[nodes.mac-arm.services.ssh]\nport = 22\n\n[sessions.main]\nnode = \"mac-arm\"\nmachines = [\"mac-arm/dev\", \"cmd-node\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n",
+  "末尾无换行": "# 写操作用的虚构舰队\n[defaults]\nyolo = true\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\n\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\ntags = []\n\n[ssh_hosts.vps-a]\nuser = \"root\"\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[node_aliases]\nmac-arm = \"mac\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[[nodes.cmd-node.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.30\"\n\n[nodes.cmd-node.latency_probe]\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH t\"\njump_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH j\"\n\n# 后来追加的表\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.2\"\n\n[role_params.ctl-linux.punch-guard]\nport = 41700\n\n[clash.networks.lan]\ntype = \"tailnet\"\n\n[nodes.ctl-linux.services.web]\nport = 8000\n\n[nodes.mac-arm.services.ssh]\nport = 22\n\n[sessions.main]\nnode = \"mac-arm\"\nmachines = [\"mac-arm/dev\", \"cmd-node\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"",
+  "CRLF": "# 写操作用的虚构舰队\r\n[defaults]\r\nyolo = true\r\n\r\n[secrets]\r\nrecipients = [\"age1x\"]\r\n\r\n[nodes.ctl-linux]\r\nuser = \"alice\"\r\nplatform = \"linux\"\r\nroles = [\"controller\"]\r\n\r\n[[nodes.ctl-linux.routes]]\r\nname = \"lan\"\r\ntype = \"ssh\"\r\nhost = \"192.0.2.10\"\r\n\r\n[nodes.mac-arm]\r\nuser = \"alice\"\r\nplatform = \"macos\"\r\n\r\n[nodes.cmd-node]\r\nuser = \"alice\"\r\nplatform = \"linux\"\r\ntags = []\r\n\r\n[ssh_hosts.vps-a]\r\nuser = \"root\"\r\n\r\n[[ssh_hosts.vps-a.routes]]\r\nname = \"direct\"\r\ntype = \"ssh\"\r\nhost = \"198.51.100.7\"\r\n\r\n[node_aliases]\r\nmac-arm = \"mac\"\r\n\r\n[clash.networks.tailnet]\r\ntype = \"tailnet\"\r\n\r\n[[nodes.cmd-node.routes]]\r\nname = \"lan\"\r\ntype = \"ssh\"\r\nhost = \"192.0.2.30\"\r\n\r\n[nodes.cmd-node.latency_probe]\r\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH t\"\r\njump_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH j\"\r\n\r\n# 后来追加的表\r\n[role_params.ctl-linux.easytier]\r\nip = \"10.144.0.1\"\r\n\r\n[role_params.mac-arm.easytier]\r\nip = \"10.144.0.2\"\r\n\r\n[role_params.ctl-linux.punch-guard]\r\nport = 41700\r\n\r\n[clash.networks.lan]\r\ntype = \"tailnet\"\r\n\r\n[nodes.ctl-linux.services.web]\r\nport = 8000\r\n\r\n[nodes.mac-arm.services.ssh]\r\nport = 22\r\n\r\n[sessions.main]\r\nnode = \"mac-arm\"\r\nmachines = [\"mac-arm/dev\", \"cmd-node\"]\r\n\r\n[session_aliases]\r\n\"mac-arm/dev\" = \"开发\"\r\n"
+ },
+ "keys": {
+  "config/fleet/fleet.toml": "# 写操作用的虚构舰队\n[defaults]\nyolo = true\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\n\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\ntags = []\n\n[ssh_hosts.vps-a]\nuser = \"root\"\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[node_aliases]\nmac-arm = \"mac\"\n",
+  "bin/age": "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n",
+  "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+  "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+  "config/fleet/secrets.age": "FAKE-AGE\n{\"other\": \"x\", \"demo-keys\": {\"version\": 1, \"nodes\": {\"ctl-linux\": {\"alpha\": {\"keys\": {\"claude\": \"sk-fake-a1\", \"codex\": \"sk-fake-a2\"}, \"password\": \"\"}, \"managed\": {\"password\": \"pw\", \"keys\": {\"claude\": \"sk-fake-m\"}}, \"mix1\": {\"keys\": {\"claude\": \"sk-fake-x\", \"codex\": \"sk-fake-x\"}}}, \"mac-arm\": {\"gamma\": {\"keys\": {\"codex\": \"sk-fake-g\"}}}}}}\n"
+ },
+ "commands": [
+  [
+   "rename 被隔开的节点",
+   [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "mac2",
+    "--apply"
+   ]
+  ],
+  [
+   "rename 线路被隔开的节点",
+   [
+    "fleet",
+    "rename",
+    "cmd-node",
+    "cmd2",
+    "--apply"
+   ]
+  ],
+  [
+   "config set 嵌套乱序表",
+   [
+    "config",
+    "set",
+    "nodes.ctl-linux.yolo",
+    "false"
+   ]
+  ],
+  [
+   "config set 新子表",
+   [
+    "config",
+    "set",
+    "nodes.mac-arm.services.web.port",
+    "81"
+   ]
+  ],
+  [
+   "config set 乱序表里新表",
+   [
+    "config",
+    "set",
+    "clash.networks.wg.type",
+    "tailnet"
+   ]
+  ],
+  [
+   "config unset 乱序表里的表",
+   [
+    "config",
+    "unset",
+    "clash.networks.lan"
+   ]
+  ],
+  [
+   "config unset 拆开的 role_params",
+   [
+    "config",
+    "unset",
+    "role_params.mac-arm.easytier.ip"
+   ]
+  ],
+  [
+   "config set 拆开的表数组旁",
+   [
+    "config",
+    "set",
+    "nodes.cmd-node.latency_probe.jump_key",
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH k"
+   ]
+  ],
+  [
+   "config set 拆开的 role_params",
+   [
+    "config",
+    "set",
+    "role_params.ctl-linux.punch-guard.port",
+    "1"
+   ]
+  ]
+ ],
+ "git_env": {
+  "GIT_AUTHOR_DATE": "2001-02-03T04:05:06Z",
+  "GIT_COMMITTER_DATE": "2001-02-03T04:05:06Z"
+ }
+}

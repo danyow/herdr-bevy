@@ -1,0 +1,1108 @@
+[
+ {
+  "title": "derp 无设备",
+  "argv": [
+   "derp",
+   "status"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "derp 默认状态",
+  "argv": [
+   "derp",
+   "status"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "derp 已登记",
+  "argv": [
+   "derp",
+   "status"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/derp-map": "{\"Regions\": {\"1\": {\"RegionCode\": \"nyc\", \"Nodes\": [{\"HostName\": \"derp1.tailscale.com\"}]}, \"900\": {\"RegionCode\": \"hf-vps-a\", \"Nodes\": [{\"HostName\": \"198.51.100.7\", \"DERPPort\": 24380, \"STUNPort\": 3478, \"CertName\": \"derp.example.invalid\"}]}, \"901\": {\"RegionCode\": \"hf-ctl\", \"Nodes\": [{\"HostName\": \"192.0.2.10\", \"DERPPort\": 1, \"STUNPort\": 3478.0, \"CertName\": \"x\"}]}}}",
+   "home/active": "",
+   "home/certname": "x\n"
+  }
+ },
+ {
+  "title": "derp derpMap 无效",
+  "argv": [
+   "derp",
+   "status",
+   "vps-a"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/derp-map": "oops"
+  }
+ },
+ {
+  "title": "derp derpMap 未登记",
+  "argv": [
+   "derp",
+   "status",
+   "vps-a"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/derp-map": "{\"Regions\": {}}"
+  }
+ },
+ {
+  "title": "derp 未知设备",
+  "argv": [
+   "derp",
+   "status",
+   "nope"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "derp 参数无效",
+  "argv": [
+   "derp",
+   "status"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "derp 区域号无效",
+  "argv": [
+   "derp",
+   "status",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "derp 端口相同",
+  "argv": [
+   "derp",
+   "status",
+   "vps-a"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "derp 片段未部署",
+  "argv": [
+   "derp",
+   "snippet"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "derp 片段",
+  "argv": [
+   "derp",
+   "snippet"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/certname": "ctl.example\n"
+  }
+ },
+ {
+  "title": "derp 片段无设备",
+  "argv": [
+   "derp",
+   "snippet"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "derp 同步无设备",
+  "argv": [
+   "derp",
+   "sync"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "derp 同步读不到 tailnet",
+  "argv": [
+   "derp",
+   "sync"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "derp 同步本机未部署",
+  "argv": [
+   "derp",
+   "sync"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/ts-status": "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}"
+  }
+ },
+ {
+  "title": "derp 同步推送",
+  "argv": [
+   "derp",
+   "sync"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 3479\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/ts-status": "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}",
+   "state/derp-allow.json": "{\"other\": \"x\"}"
+  }
+ },
+ {
+  "title": "derp 同步无变化",
+  "argv": [
+   "derp",
+   "sync"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 3479\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/ts-status": "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}",
+   "state/derp-allow.json": "{\"vps-a\": \"37818761d561aa132a5c4bad51adcf85a53c437c969ef4b539a2cde6cc405e8b\"}"
+  }
+ },
+ {
+  "title": "derp 强制同步",
+  "argv": [
+   "derp",
+   "sync",
+   "--force"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 3479\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/ts-status": "{\"Peer\": null}",
+   "state/derp-allow.json": "[1"
+  }
+ },
+ {
+  "title": "derp 同步远端失败",
+  "argv": [
+   "derp",
+   "sync"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 3479\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/ts-status": "{\"Self\": {\"PublicKey\": \"nodekey:bbb\"}, \"Peer\": {\"a\": {\"PublicKey\": \"nodekey:aaa\"}, \"b\": {\"PublicKey\": \"mkey:x\"}, \"c\": {}}}"
+  }
+ },
+ {
+  "title": "derp 缺操作",
+  "argv": [
+   "derp"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "derp 未知操作",
+  "argv": [
+   "derp",
+   "bogus"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "derp 多余参数",
+  "argv": [
+   "derp",
+   "status",
+   "a",
+   "b"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "derp 帮助",
+  "argv": [
+   "derp",
+   "--help"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "derp sync 帮助",
+  "argv": [
+   "derp",
+   "sync",
+   "-h"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "punch 无设备",
+  "argv": [
+   "punch-guard",
+   "status"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "punch 状态失败",
+  "argv": [
+   "punch-guard",
+   "status"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "punch 状态",
+  "argv": [
+   "punch-guard",
+   "status",
+   "ctl"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": {\"installed\": true, \"timer\": \"active\", \"port\": 41641, \"config\": {}, \"state\": {\"peers\": {\"mac-arm\": \"直连 1.2.3.4:41641\", \"vps\": \"中转\"}, \"fails\": 2, \"history\": [{\"time\": \"2026-11-01 10:00\", \"from\": 41641, \"to\": 41700, \"ok\": true, \"detail\": \"直连\"}, {\"time\": \"2026-11-02 10:00\", \"from\": 41700, \"to\": 41641, \"ok\": false, \"detail\": null}]}}}\n"
+  }
+ },
+ {
+  "title": "punch 未安装",
+  "argv": [
+   "punch-guard",
+   "status"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/reply": "noise\n{\"ok\": true, \"result\": {\"installed\": false}}\n"
+  }
+ },
+ {
+  "title": "punch 回复失败",
+  "argv": [
+   "punch-guard",
+   "status",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/reply": "{\"ok\": false, \"message\": \"\\u7aef\\u53e3\\u5b88\\u62a4\\u914d\\u7f6e\\u5fc5\\u987b\\u662f JSON \\u5bf9\\u8c61\"}"
+  }
+ },
+ {
+  "title": "punch 回复无效",
+  "argv": [
+   "punch-guard",
+   "status",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/reply": "{bad"
+  }
+ },
+ {
+  "title": "punch 未知设备",
+  "argv": [
+   "punch-guard",
+   "status",
+   "nope"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "punch 安装",
+  "argv": [
+   "punch-guard",
+   "install",
+   "ctl-linux"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": {\"installed\": true}}\n"
+  }
+ },
+ {
+  "title": "punch 安装远端",
+  "argv": [
+   "punch-guard",
+   "install",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/reply": "{\"ok\": true, \"result\": {}}\n"
+  }
+ },
+ {
+  "title": "punch 安装失败",
+  "argv": [
+   "punch-guard",
+   "install",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "punch 缺参数",
+  "argv": [
+   "punch-guard",
+   "install",
+   "vps-b"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "punch 没有 DERP",
+  "argv": [
+   "punch-guard",
+   "probe",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\nstun = [{host = \"192.0.2.9\"}]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "punch 探测",
+  "argv": [
+   "punch-guard",
+   "probe",
+   "ctl"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": {\"port\": 41641, \"probes\": [{\"port\": 41700, \"mapped\": \"203.0.113.5:41700\", \"ok\": true}, {\"port\": 5, \"mapped\": \"203.0.113.5:5\", \"ok\": false}, {\"port\": 41800, \"mapped\": null, \"ok\": false}]}}\n"
+  }
+ },
+ {
+  "title": "punch 移除",
+  "argv": [
+   "punch-guard",
+   "uninstall",
+   "ctl"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": null}\n"
+  }
+ },
+ {
+  "title": "punch 移除超时以外的失败",
+  "argv": [
+   "punch-guard",
+   "uninstall",
+   "vps"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "punch 缺设备",
+  "argv": [
+   "punch-guard",
+   "probe"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "punch 帮助",
+  "argv": [
+   "punch-guard",
+   "-h"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "easytier 无设备",
+  "argv": [
+   "easytier",
+   "status"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "easytier 全部",
+  "argv": [
+   "easytier",
+   "status"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "easytier 运行中",
+  "argv": [
+   "easytier",
+   "status",
+   "vps"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n"
+  }
+ },
+ {
+  "title": "easytier 远端",
+  "argv": [
+   "easytier",
+   "status",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n"
+  }
+ },
+ {
+  "title": "easytier 未知设备",
+  "argv": [
+   "easytier",
+   "status",
+   "nope"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "easytier 重新部署转交",
+  "argv": [
+   "easytier",
+   "apply",
+   "nope"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "easytier 提权转交",
+  "argv": [
+   "easytier",
+   "bootstrap",
+   "ctl"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "easytier 帮助",
+  "argv": [
+   "easytier",
+   "status",
+   "--help"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "traffic 无设备",
+  "argv": [
+   "traffic"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "traffic 无设备 JSON",
+  "argv": [
+   "traffic",
+   "show",
+   "--json"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "traffic 未读取",
+  "argv": [
+   "traffic"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "traffic 显示",
+  "argv": [
+   "traffic"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "state/traffic.json": "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+  }
+ },
+ {
+  "title": "traffic JSON",
+  "argv": [
+   "traffic",
+   "--json"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "state/traffic.json": "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+  }
+ },
+ {
+  "title": "traffic show JSON",
+  "argv": [
+   "traffic",
+   "show",
+   "--json"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "state/traffic.json": "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+  }
+ },
+ {
+  "title": "traffic 阈值",
+  "argv": [
+   "traffic"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n\n[traffic]\nwarn = 99.5\nerror = 50\n",
+   "state/traffic.json": "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+  }
+ },
+ {
+  "title": "traffic 阈值 2",
+  "argv": [
+   "traffic",
+   "--json"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n\n[traffic]\nwarn = 10\nerror = 99.1\n",
+   "state/traffic.json": "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"checked\": 1000000001, \"installed\": true, \"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 990000000000, \"tx\": 12000000000, \"quota\": 1000000000000, \"mode\": \"max\", \"reset_day\": 5, \"daily\": [[\"2026-12-01\", 1, 2]], \"updated\": 999999999.5}, {\"device\": \"ctl-linux\", \"at\": 1000000000, \"period_start\": \"2026-11-05\", \"period_end\": \"2026-11-30\", \"rx\": 5000, \"tx\": 7000, \"quota\": 10000, \"seed\": 1500000000, \"seed_base\": 1000, \"seed_period\": \"2026-11-05\", \"error\": \"连接超时\", \"extra\": \"忽略\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1, \"tx\": 2, \"quota\": 4, \"mode\": \"out\", \"period_end\": \"2026-12-31\"}, {\"device\": \"vps-b\", \"error\": \"未安装，运行 hb traffic install vps-b\", \"checked\": 1000000002}]}"
+  }
+ },
+ {
+  "title": "traffic 状态损坏",
+  "argv": [
+   "traffic"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "state/traffic.json": "{\"rows\": [{\"x\": 1}]}"
+  }
+ },
+ {
+  "title": "traffic 状态时间无效",
+  "argv": [
+   "traffic"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "state/traffic.json": "{\"at\": \"x\", \"rows\": [{\"device\": \"vps-a\"}]}"
+  }
+ },
+ {
+  "title": "traffic 设备状态",
+  "argv": [
+   "traffic",
+   "status",
+   "ctl"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": {\"installed\": true, \"timer\": \"active\", \"config\": {\"interface\": \"\", \"reset_day\": 5}, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 123456789, \"tx\": 98765, \"updated\": 0, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+  }
+ },
+ {
+  "title": "traffic 设备状态无数据",
+  "argv": [
+   "traffic",
+   "status",
+   "vps-b"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/reply": "{\"ok\": true, \"result\": {\"installed\": false, \"timer\": \"inactive\"}}\n"
+  }
+ },
+ {
+  "title": "traffic 设备状态失败",
+  "argv": [
+   "traffic",
+   "status",
+   "vps"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "traffic 设备状态参数无效",
+  "argv": [
+   "traffic",
+   "status",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": null}\n"
+  }
+ },
+ {
+  "title": "traffic 安装",
+  "argv": [
+   "traffic",
+   "install",
+   "ctl"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": {\"config\": {}, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 123456789, \"tx\": 98765, \"updated\": 0, \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n"
+  }
+ },
+ {
+  "title": "traffic 安装远端",
+  "argv": [
+   "traffic",
+   "install",
+   "vps-b"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "bin/ssh": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+   "home/reply": "{\"ok\": true, \"result\": {\"config\": {}}}\n"
+  }
+ },
+ {
+  "title": "traffic 参数无效 vps-b",
+  "argv": [
+   "traffic",
+   "install",
+   "vps-b"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "traffic 参数无效 mac-arm",
+  "argv": [
+   "traffic",
+   "install",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "traffic 参数无效 old-mac",
+  "argv": [
+   "traffic",
+   "install",
+   "old-mac"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "traffic 参数无效 ctl-linux",
+  "argv": [
+   "traffic",
+   "install",
+   "ctl-linux"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "traffic 参数无效 vps-a",
+  "argv": [
+   "traffic",
+   "install",
+   "vps-a"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.300\"\n\n[role_params.mac-arm.tailnet-derp]\npublic_ip = \"198.51.100.20\"\nregion_id = 5\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\nstun_port = 24380\n\n[role_params.vps-b.traffic]\nquota_gb = -1\n\n[role_params.mac-arm.traffic]\nbogus = 1\nzz = 2\n\n[role_params.old-mac.traffic]\nmode = \"both\"\n\n[role_params.ctl-linux.traffic]\ninterface = \"eth 0\"\n\n[role_params.vps-a.traffic]\nseed_gb = 1\nseed_period = \"2026-02-30\"\n\n[role_params.mac-arm.punch-guard]\npeers = [\"x\"]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "traffic 未登记",
+  "argv": [
+   "traffic",
+   "install",
+   "mac-arm"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n"
+  }
+ },
+ {
+  "title": "traffic 移除",
+  "argv": [
+   "traffic",
+   "uninstall",
+   "ctl"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+   "bin/tailscale": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+   "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+   "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+   "bin/sudo": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+   "home/reply": "{\"ok\": true, \"result\": {}}\n"
+  }
+ },
+ {
+  "title": "traffic 未知设备",
+  "argv": [
+   "traffic",
+   "status",
+   "nope"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "traffic 刷新",
+  "argv": [
+   "traffic",
+   "--refresh"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "traffic 上游",
+  "argv": [
+   "traffic"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n\n[clash_compose]\nupstream_secret = \"clash-x-url\"\n"
+  }
+ },
+ {
+  "title": "traffic 校准",
+  "argv": [
+   "traffic",
+   "calibrate",
+   "nope",
+   "1.5"
+  ],
+  "env": {},
+  "files": {
+   "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n"
+  }
+ },
+ {
+  "title": "traffic 未知操作",
+  "argv": [
+   "traffic",
+   "--json",
+   "bogus"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "traffic 缺设备",
+  "argv": [
+   "traffic",
+   "status"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "traffic 帮助",
+  "argv": [
+   "traffic",
+   "-h"
+  ],
+  "env": {},
+  "files": {}
+ },
+ {
+  "title": "traffic show 帮助",
+  "argv": [
+   "traffic",
+   "show",
+   "-h"
+  ],
+  "env": {},
+  "files": {}
+ }
+]

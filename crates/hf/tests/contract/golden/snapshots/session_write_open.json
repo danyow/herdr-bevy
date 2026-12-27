@@ -1,0 +1,1626 @@
+{
+ "rules 下标越界": [
+  1,
+  "",
+  "hb: IndexError: string index out of range\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project[99]}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 不允许符号": [
+  1,
+  "",
+  "hb: ValueError: Sign not allowed in string format specifier\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project:+}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 专属模板格式": [
+  0,
+  "ctl-linux：入口根目录 <SANDBOX>/home/entries，源端 box\n  正常     boxy/src/alpha               <SANDBOX>/home/entries/boxy/src/alpha/AGENTS.md 另需 CLAUDE.md（已从 oldalias/src/alpha 迁移）\n  手写，未接管 boxy/src/beta                <SANDBOX>/home/entries/boxy/src/beta/AGENTS.md 另需 CLAUDE.md\n  正常     boxy/src/gamma               <SANDBOX>/home/entries/boxy/src/gamma/AGENTS.md 另需 CLAUDE.md（已创建）\n  残留     boxy/src/gone                <SANDBOX>/home/entries/boxy/src/gone/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n  残留     boxy/src/kept                <SANDBOX>/home/entries/boxy/src/kept/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n  残留     flat                         <SANDBOX>/home/entries/flat/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n",
+  "",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "{via_alias!r:-^20}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# alpha 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/alpha`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- alpha 的开发仓库在 `box:src/alpha`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/alpha -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\n-------'box'--------\n"
+   ],
+   [
+    "home/entries/boxy/src/alpha/CLAUDE.md",
+    "link:AGENTS.md"
+   ],
+   [
+    "home/entries/boxy/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gamma/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n# gamma 工作入口\n\n## 代码位置\n\n- 本目录（ctl-linux 的 `~/entries/boxy/src/gamma`）只是工作入口，不放源码，不克隆仓库，也不在这里提交。\n- gamma 的开发仓库在 `box:src/gamma`。阅读、修改、提交和测试都通过 `hc` 在那台机器上进行，例如 `hc exec --on box --cwd src/gamma -- …`。\n- 推送、合并和发布由用户执行，或先经用户确认。\n\n## 工具手册\n\n- 需要 hb、hc、herdr 的用法时，先看已安装的 skill；没有 skill 的 agent 运行 `hb --skill`、`hc --skill`、`herdr --skill` 读取手册。\n- 需要开一个用户看得见的 agent 或 shell 会话时，用 `hb spawn`，不要用 `hc run --bg`。\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+   ],
+   [
+    "home/entries/boxy/src/gamma/CLAUDE.md",
+    "link:AGENTS.md"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 位置参数": [
+  1,
+  "",
+  "hb: ValueError: Format string contains positional fields\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{0}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 单个右花括号": [
+  1,
+  "",
+  "hb: ValueError: Single '}' encountered in format string\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "a } b\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 单个左花括号": [
+  1,
+  "",
+  "hb: ValueError: expected '}' before end of string\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "a {\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 字符串下标": [
+  1,
+  "",
+  "hb: TypeError: string indices must be integers, not 'str'\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project[x]}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 嵌套宽度": [
+  1,
+  "",
+  "hb: ValueError: Invalid format specifier '>{w}' for object of type 'str'\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "{device_alias!s:.2}{{}}\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "[{project:>{w}}] {project:0^9}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 嵌套格式说明": [
+  1,
+  "",
+  "hb: ValueError: Invalid format specifier 'box' for object of type 'str'\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{device:{via}}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 未知属性": [
+  1,
+  "",
+  "hb: AttributeError: 'str' object has no attribute 'name'\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project.name}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 未知格式码": [
+  1,
+  "",
+  "hb: ValueError: Unknown format code 'd' for object of type 'str'\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project:d}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 未知转换": [
+  1,
+  "",
+  "hb: ValueError: Unknown conversion specifier x\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project!x}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 未闭合字段": [
+  1,
+  "",
+  "hb: ValueError: expected '}' before end of string\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 格式说明": [
+  1,
+  "",
+  "hb: ValueError: Invalid format specifier 'alpha' for object of type 'str'\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project!r:>12}|{device:^11.3}|{via_alias!a}|{repo[0]}{repo[01]}|{entry:*<30}|{unknown!r}|{x:{project}}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 类型属性": [
+  0,
+  "ctl-linux：入口根目录 <SANDBOX>/home/entries，源端 box\n  正常     boxy/src/alpha               <SANDBOX>/home/entries/boxy/src/alpha/AGENTS.md 另需 CLAUDE.md（已从 oldalias/src/alpha 迁移）\n  手写，未接管 boxy/src/beta                <SANDBOX>/home/entries/boxy/src/beta/AGENTS.md 另需 CLAUDE.md\n  正常     boxy/src/gamma               <SANDBOX>/home/entries/boxy/src/gamma/AGENTS.md 另需 CLAUDE.md（已创建）\n  残留     boxy/src/gone                <SANDBOX>/home/entries/boxy/src/gone/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n  残留     boxy/src/kept                <SANDBOX>/home/entries/boxy/src/kept/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n  残留     flat                         <SANDBOX>/home/entries/flat/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n",
+  "",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project.__class__}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+   ],
+   [
+    "home/entries/boxy/src/alpha/CLAUDE.md",
+    "link:AGENTS.md"
+   ],
+   [
+    "home/entries/boxy/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gamma/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n<class 'str'>\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+   ],
+   [
+    "home/entries/boxy/src/gamma/CLAUDE.md",
+    "link:AGENTS.md"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 自动编号": [
+  1,
+  "",
+  "hb: ValueError: Format string contains positional fields\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 递归过深": [
+  1,
+  "",
+  "hb: ValueError: Max string recursion exceeded\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{a:{b:{c}}}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 通用模板出错": [
+  1,
+  "",
+  "hb: ValueError: '=' alignment not allowed in string format specifier\n",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "{x:=5}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/oldalias/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ],
+ "rules 非 ASCII 数字": [
+  0,
+  "ctl-linux：入口根目录 <SANDBOX>/home/entries，源端 box\n  正常     boxy/src/alpha               <SANDBOX>/home/entries/boxy/src/alpha/AGENTS.md 另需 CLAUDE.md（已从 oldalias/src/alpha 迁移）\n  手写，未接管 boxy/src/beta                <SANDBOX>/home/entries/boxy/src/beta/AGENTS.md 另需 CLAUDE.md\n  正常     boxy/src/gamma               <SANDBOX>/home/entries/boxy/src/gamma/AGENTS.md 另需 CLAUDE.md（已创建）\n  残留     boxy/src/gone                <SANDBOX>/home/entries/boxy/src/gone/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n  残留     boxy/src/kept                <SANDBOX>/home/entries/boxy/src/kept/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n  残留     flat                         <SANDBOX>/home/entries/flat/AGENTS.md（源端或布局已没有这个入口，只列出不删除；hb rules sync --prune 删除）\n",
+  "",
+  [
+   [
+    "config/fleet/agent-rules/_common.md",
+    "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n"
+   ],
+   [
+    "config/fleet/agent-rules/_entry.md",
+    "{project:٣}\n"
+   ],
+   [
+    "config/fleet/agent-rules/alpha.md",
+    "alpha 专属：{via_alias} {device_alias} {entry}\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/entries/boxy/src/alpha/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\nalpha\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- alpha 位于 src/alpha，未知 {unknown}，字面 {x}。\n\nalpha 专属：box ctl-linux ~/entries/boxy/src/alpha\n"
+   ],
+   [
+    "home/entries/boxy/src/alpha/CLAUDE.md",
+    "link:AGENTS.md"
+   ],
+   [
+    "home/entries/boxy/src/alpha/mine.txt",
+    "随目录迁移\n"
+   ],
+   [
+    "home/entries/boxy/src/beta/AGENTS.md",
+    "手写的规范\n"
+   ],
+   [
+    "home/entries/boxy/src/gamma/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\ngamma\n\n## 警告：boxy 是临时控制端（待办）\n\n- boxy 当前带 `temp-controller` 角色，进入了控制端互信，能免密登录全舰队。经它工作时，工作区容器的隔离不生效。\n- 原因：过渡用。\n- 只在项目目录内工作。除非用户明确要求，不要经它登录其他机器，不要改舰队配置、角色或 SSH 授权，也不要依赖它的控制端身份写新流程。\n- 用户执行 `hb role retire box-mnt temp-controller` 撤掉角色、再运行 `hb rules sync` 后，本段会消失。\n\n## 通用\n\n- gamma 位于 src/gamma，未知 {unknown}，字面 {x}。\n"
+   ],
+   [
+    "home/entries/boxy/src/gamma/CLAUDE.md",
+    "link:AGENTS.md"
+   ],
+   [
+    "home/entries/boxy/src/gone/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/entries/boxy/src/kept/notes.txt",
+    "保留\n"
+   ],
+   [
+    "home/entries/flat/AGENTS.md",
+    "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n"
+   ],
+   [
+    "home/hc.log",
+    "exec --on box --timeout 60 sh -c cd src || exit 3; for d in */; do d=${d%/}; [ -e \"$d/.git\" ] || continue; printf \"%s\\n\" \"$d\"; done\n"
+   ],
+   [
+    "home/src/.hidden/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/alpha/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/beta/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/gamma/.git/HEAD",
+    "x\n"
+   ],
+   [
+    "home/src/nogit/readme",
+    "x\n"
+   ],
+   [
+    "home/src/skipme/.git/HEAD",
+    "x\n"
+   ]
+  ],
+  []
+ ]
+}

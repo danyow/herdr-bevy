@@ -1,0 +1,61 @@
+{
+ "files": {
+  "applied.json": {
+   "head": "str",
+   "pulled": "number"
+  },
+  "monitor.json": {
+   "at": "str",
+   "rows": [
+    {
+     "at": "str",
+     "checked": "str",
+     "container": "bool",
+     "cores": "number",
+     "cpu": "number",
+     "cpu_limit": "number",
+     "device": "str",
+     "disks": [
+      {
+       "free": "number",
+       "mount": "str",
+       "total": "number",
+       "used": "number"
+      }
+     ],
+     "error": "str",
+     "history": [
+      "number"
+     ],
+     "load": [
+      "number"
+     ],
+     "memory_limited": "bool",
+     "memory_total": "number",
+     "memory_used": "number",
+     "top": [
+      "str"
+     ]
+    },
+    {
+     "at": "number",
+     "checked": "str",
+     "container": "bool",
+     "cores": "number",
+     "cpu": "null",
+     "cpu_limit": "number",
+     "device": "str",
+     "disks": [],
+     "error": "str",
+     "history": [],
+     "load": [],
+     "memory_limited": "bool",
+     "memory_total": "number",
+     "memory_used": "number",
+     "top": []
+    }
+   ]
+  }
+ },
+ "second_instance_exit": 0
+}

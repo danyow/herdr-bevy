@@ -1,0 +1,1803 @@
+{
+ "scripts": {
+  "ref_tick": "\nimport sys\nfrom hf.util import setup_logging, log\nsetup_logging(len(sys.argv) > 2)\nname = sys.argv[1]\nif name == 'probe':\n    from hf.daemon import probe_routes\n    from hf.config import load_fleet\n    probe_routes(load_fleet())\nelif name == 'clash':\n    from hb import clash\n    for tick in (clash.auto_tick, clash.guard_tick):\n        try:\n            note = tick()\n        except Exception:\n            log.exception('Clash 定时任务失败')\n            continue\n        if note:\n            log.info('Clash %s', note)\nelif name == 'patrol':\n    from hb import patrol\n    patrol.tick()\nelif name == 'traffic':\n    from hb import traffic\n    traffic.tick()\nelif name == 'gateway':\n    from hb import tailnet_gateway\n    try:\n        note = tailnet_gateway.tick()\n    except Exception:\n        log.exception('局域网网关检查失败')\n    else:\n        if note:\n            log.info('局域网网关：%s', note)\n",
+  "gateway": "[nodes.ctl-linux]\ntailnet_gateway = { address = \"{address}\" }\n"
+ },
+ "tick_cases": [
+  {
+   "title": "选路探测：切换、钉住与经宿主机",
+   "name": "probe",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[nodes.a]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.a.routes]]\nname = \"dead\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[[nodes.a.routes]]\nname = \"live\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {sshd}\n\n[nodes.b]\nuser = \"alice\"\n\n[[nodes.b.routes]]\nname = \"old\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[[nodes.b.routes]]\nname = \"new\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {sshd}\n\n[nodes.c]\nuser = \"alice\"\n\n[[nodes.c.routes]]\nname = \"only\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {sshd}\n\n[nodes.box]\nuser = \"agent\"\nparent = \"a\"\ncontainer = \"box\"\n\n[[nodes.box.routes]]\nname = \"cmd\"\ntype = \"command\"\ncommand = \"sh -c\"\n"
+    ],
+    [
+     "state/routes.json",
+     "{\"b\": {\"current\": \"old\", \"pinned\": null, \"history\": {\"old\": [3.0], \"new\": [null]}}, \"c\": {\"current\": \"only\", \"pinned\": \"only\", \"history\": {}}, \"gone\": {\"current\": \"x\", \"pinned\": null, \"history\": {}}}"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "sshd": true
+   },
+   "rules": null
+  },
+  {
+   "title": "选路探测：没有状态文件",
+   "name": "probe",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[nodes.a]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.a.routes]]\nname = \"dead\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[[nodes.a.routes]]\nname = \"live\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {sshd}\n\n[nodes.b]\nuser = \"alice\"\n\n[[nodes.b.routes]]\nname = \"old\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[[nodes.b.routes]]\nname = \"new\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {sshd}\n\n[nodes.c]\nuser = \"alice\"\n\n[[nodes.c.routes]]\nname = \"only\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {sshd}\n\n[nodes.box]\nuser = \"agent\"\nparent = \"a\"\ncontainer = \"box\"\n\n[[nodes.box.routes]]\nname = \"cmd\"\ntype = \"command\"\ncommand = \"sh -c\"\n"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "sshd": true
+   },
+   "rules": null
+  },
+  {
+   "title": "Clash：没有 [clash]",
+   "name": "clash",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "Clash：场景切换与规则齐全",
+   "name": "clash",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\necho \"no:Other\"\necho \"yes:HomeWifi\"\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n"
+    ],
+    [
+     "state/clash/devices/ctl-linux.json",
+     "{rules}"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "http": true,
+    "rules": "all"
+   },
+   "rules": [
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
+    "IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve"
+   ]
+  },
+  {
+   "title": "Clash：场景已生效、受管规则缺失时修复失败",
+   "name": "clash",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\necho \"no:Other\"\necho \"yes:HomeWifi\"\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n"
+    ],
+    [
+     "home/clash/runtime.yaml",
+     "mode: rule\nmixed-port: 7897\nproxies:\n- name: a\n  type: ss\n  server: 192.0.2.1\n  port: 1\n  cipher: aes-128-gcm\n  password: x\nproxy-groups:\n- name: scene\n  type: select\n  proxies:\n  - a\nrules:\n- MATCH,scene\n"
+    ],
+    [
+     "state/clash/scenes/ctl-linux.json",
+     "{\"scene\": \"home\", \"option\": \"外网\", \"failures\": 2}"
+    ],
+    [
+     "state/clash/guard/ctl-linux.json",
+     "{\"failures\": 1, \"next_attempt\": 0}"
+    ],
+    [
+     "state/clash/devices/ctl-linux.json",
+     "{rules}"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "http": true,
+    "rules": "none"
+   },
+   "rules": [
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
+    "IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve"
+   ]
+  },
+  {
+   "title": "Clash：场景无法判定、控制接口不可达",
+   "name": "clash",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{closed}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n"
+    ],
+    [
+     "state/clash/devices/ctl-linux.json",
+     "{rules}"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": [
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
+    "IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve"
+   ]
+  },
+  {
+   "title": "Clash：退避中",
+   "name": "clash",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n"
+    ],
+    [
+     "state/clash/scenes/ctl-linux.json",
+     "{\"next_attempt\": 4000000000.0}"
+    ],
+    [
+     "state/clash/guard/ctl-linux.json",
+     "{\"next_attempt\": 4000000000.0}"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "http": true
+   },
+   "rules": null
+  },
+  {
+   "title": "Clash：没有应用过、配置无效",
+   "name": "clash",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = \"yes\"\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "http": true
+   },
+   "rules": null
+  },
+  {
+   "title": "巡检：未启用",
+   "name": "patrol",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "巡检：未到时间",
+   "name": "patrol",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[patrol]\nenabled = true\ninterval = 300\n"
+    ],
+    [
+     "state/patrol.json",
+     "{\"at\": 4000000000.0}"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "巡检：角色核对",
+   "name": "patrol",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[patrol]\nenabled = true\ninterval = 300\n"
+    ],
+    [
+     "state/patrol.json",
+     "{\"at\": 1, \"keys\": [\"mac-arm|-|declared|missing\"]}"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "巡检：在线核对 EasyTier 角色",
+   "name": "patrol",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[patrol]\nenabled = true\ninterval = 300\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "流量：没有采集目标",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "流量：读取失败",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[role_params.vps-a.traffic]\nquota_gb = 1000\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "流量：已关闭",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[role_params.vps-a.traffic]\nquota_gb = 1000\n\n[traffic]\nenabled = false\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "流量：未到间隔",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[role_params.vps-a.traffic]\nquota_gb = 1000\n"
+    ],
+    [
+     "state/traffic.json",
+     "{\"at\": 4000000000.0, \"rows\": []}"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "上游订阅：缓存未过期",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "state/clash/compose/upstream.json",
+     "{\"fetched_at\": 4000000000.0}"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "上游订阅：缺少机密",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{}\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "上游订阅：配置无效",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash_compose]\nbogus = 1\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "上游订阅：下载并刷新额度",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{\"clash-air-url\": \"http://127.0.0.1:{http}/sub\"}\n"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "http": true,
+    "sub": {
+     "code": 200,
+     "headers": {
+      "subscription-userinfo": "upload=1; download=2; total=30; expire=4000000000"
+     },
+     "body": "proxies:\n- name: a\n  type: ss\n  server: 192.0.2.1\n  port: 1\n  cipher: aes-128-gcm\n  password: x\nrules:\n- MATCH,DIRECT\n"
+    }
+   },
+   "rules": null
+  },
+  {
+   "title": "上游订阅：没有流量信息",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{\"clash-air-url\": \"http://127.0.0.1:{http}/sub\"}\n"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "http": true,
+    "sub": {
+     "code": 200,
+     "headers": {},
+     "body": "proxies:\n- name: a\n  type: ss\n  server: 192.0.2.1\n  port: 1\n  cipher: aes-128-gcm\n  password: x\nrules:\n- MATCH,DIRECT\n"
+    }
+   },
+   "rules": null
+  },
+  {
+   "title": "上游订阅：下载失败沿用旧缓存",
+   "name": "traffic",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{fleet}\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{\"clash-air-url\": \"http://127.0.0.1:{http}/sub\"}\n"
+    ],
+    [
+     "state/clash/compose/upstream.yaml",
+     "proxies:\n- name: a\n  type: ss\n  server: 192.0.2.1\n  port: 1\n  cipher: aes-128-gcm\n  password: x\nrules:\n- MATCH,DIRECT\n"
+    ],
+    [
+     "state/clash/compose/upstream.json",
+     "{\"fetched_at\": 1, \"x\": \"y\"}"
+    ]
+   ],
+   "env": {},
+   "services": {
+    "http": true,
+    "sub": {
+     "code": 500,
+     "headers": {},
+     "body": "oops"
+    }
+   },
+   "rules": null
+  },
+  {
+   "title": "局域网网关：本机没有网关",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：地址未变",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.5\nbound=192.168.1.5:24450\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：hb -v 时的调试日志",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "bin/docker",
+     null
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.9\n"
+    ],
+    [
+     "home/gw/detect.code",
+     "3"
+    ]
+   ],
+   "env": {
+    "HB_TICK_VERBOSE": "1"
+   },
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：读不到地址",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "home/gw/status.err",
+     "  docker: 权限不足  \n"
+    ],
+    [
+     "home/gw/status.code",
+     "2"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：读到的不是局域网地址",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "home/gw/status.out",
+     "100.64.0.9\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：登记无效",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:8.8.8.8}"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：地址变化时重建，没有私钥",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.9\nbound=192.168.1.5:24450\n"
+    ],
+    [
+     "home/gw/detect.out",
+     "192.168.1.9\n"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：重建、登记与发布",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{\"tailnet-gateway.ctl-linux\": \"pw-1\"}\n"
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.9\nbound=\n"
+    ],
+    [
+     "home/gw/detect.out",
+     "192.168.1.9\n"
+    ],
+    [
+     "home/gw/deploy.out",
+     "ok\n"
+    ]
+   ],
+   "env": {
+    "HB_TICK_GIT": "1"
+   },
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：重建后没有要重新发布的手机",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{\"tailnet-gateway.ctl-linux\": \"pw-1\"}\n"
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.9\nbound=\n"
+    ],
+    [
+     "home/gw/detect.out",
+     "192.168.1.9\n"
+    ],
+    [
+     "home/gw/deploy.out",
+     "ok\n"
+    ]
+   ],
+   "env": {
+    "HB_TICK_GIT": "1"
+   },
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：重建后重新发布手机订阅",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n\n[clash_compose.devices.phone]\nclient = \"mobile\"\ntailnet_via = [\"vps-a\"]\n"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{\"tailnet-gateway.ctl-linux\": \"pw-1\"}\n"
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.9\nbound=\n"
+    ],
+    [
+     "home/gw/detect.out",
+     "192.168.1.9\n"
+    ],
+    [
+     "home/gw/deploy.out",
+     "ok\n"
+    ]
+   ],
+   "env": {
+    "HB_TICK_GIT": "1"
+   },
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：部署失败",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{\"tailnet-gateway.ctl-linux\": \"pw-1\"}\n"
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.9\n"
+    ],
+    [
+     "home/gw/detect.out",
+     "192.168.1.9\n"
+    ],
+    [
+     "home/gw/deploy.err",
+     "第一行\n\n容器没有保持运行\n  \n"
+    ],
+    [
+     "home/gw/deploy.code",
+     "6"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  },
+  {
+   "title": "局域网网关：探测不到新地址",
+   "name": "gateway",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "#!/bin/sh\necho \"hc $*\" | head -n 1 | cut -c1-600 >> \"$HOME/tick-calls\"\ncase \"$1 $2\" in\n  \"machine ls\") echo '{\"machines\": []}'; exit 0 ;;\nesac\necho \"contract stub: hc $*\" >&2\nexit 127\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/pgrep",
+     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "{gateway:192.168.1.5}"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "home/gw/status.out",
+     "10.0.0.3\n"
+    ],
+    [
+     "home/gw/detect.code",
+     "3"
+    ]
+   ],
+   "env": {},
+   "services": {},
+   "rules": null
+  }
+ ],
+ "verbose_cases": [
+  [
+   "-v",
+   "daemon",
+   "nope"
+  ],
+  [
+   "--verbose",
+   "daemon",
+   "-h"
+  ],
+  [
+   "-vv",
+   "daemon",
+   "run",
+   "extra"
+  ],
+  [
+   "--verb",
+   "daemon",
+   "--bogus"
+  ],
+  [
+   "--ve",
+   "daemon"
+  ],
+  [
+   "-v",
+   "-v",
+   "daemon",
+   "restart",
+   "x"
+  ]
+ ],
+ "run_seconds": 20,
+ "loop_cases": [
+  {
+   "title": "控制端：各定时任务跑一轮",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "{fake_hc}"
+    ],
+    [
+     "bin/herdr",
+     "#!/bin/sh\nif [ \"$1 $2\" = \"session list\" ]; then cat \"$HOME/herdr/sessions.json\"; exit 0; fi\necho \"herdr $* @ ${XDG_STATE_HOME:-无}\" >> \"$HOME/herdr-calls\"\nif [ \"$1 $2\" = \"machine list\" ]; then cat \"$HOME/herdr/machines.json\"; exit 0; fi\n[ \"$2\" = add ] && [ -f \"$HOME/herdr/add-fails\" ] && { echo \"连接失败\" >&2; exit 1; }\necho '{}'\n"
+    ],
+    [
+     "bin/herdr-app",
+     "#!/bin/sh\nif [ \"$1\" = ls ]; then cat \"$HOME/app/layout.json\"; exit 0; fi\necho \"herdr-app $*\" >> \"$HOME/app-calls\"\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "home/hc/terminals.json",
+     "[]"
+    ],
+    [
+     "home/hc/core_pid",
+     "100"
+    ],
+    [
+     "home/herdr/sessions.json",
+     "{\"sessions\": []}"
+    ],
+    [
+     "home/app/layout.json",
+     "{\"spaces\": []}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "[backup]\ntargets = []\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"workstation\"]\ntailnet_gateway = { address = \"192.168.1.5\" }\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[role_params.vps-a.traffic]\nquota_gb = 100\n\n[patrol]\nenabled = true\n\n[residue]\nenabled = true\n\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "bin/sh",
+     "{fake_sh}"
+    ],
+    [
+     "home/gw/status.out",
+     "192.168.1.5\nbound=192.168.1.5:24450\n"
+    ],
+    [
+     "state/applied.json",
+     "{\"pulled\": 4000000000.0}"
+    ],
+    [
+     "bin/age",
+     "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n"
+    ],
+    [
+     "bin/age-keygen",
+     "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n"
+    ],
+    [
+     "config/age.key",
+     "AGE-SECRET-KEY-FAKE\n"
+    ],
+    [
+     "config/fleet/secrets.age",
+     "FAKE-AGE\n{}\n"
+    ]
+   ]
+  },
+  {
+   "title": "控制端：已有守护进程持锁",
+   "files": [
+    [
+     "config/node.toml",
+     "name = \"ctl-linux\"\ncontroller = true\n"
+    ],
+    [
+     "bin/hc",
+     "{fake_hc}"
+    ],
+    [
+     "bin/herdr",
+     "#!/bin/sh\nif [ \"$1 $2\" = \"session list\" ]; then cat \"$HOME/herdr/sessions.json\"; exit 0; fi\necho \"herdr $* @ ${XDG_STATE_HOME:-无}\" >> \"$HOME/herdr-calls\"\nif [ \"$1 $2\" = \"machine list\" ]; then cat \"$HOME/herdr/machines.json\"; exit 0; fi\n[ \"$2\" = add ] && [ -f \"$HOME/herdr/add-fails\" ] && { echo \"连接失败\" >&2; exit 1; }\necho '{}'\n"
+    ],
+    [
+     "bin/herdr-app",
+     "#!/bin/sh\nif [ \"$1\" = ls ]; then cat \"$HOME/app/layout.json\"; exit 0; fi\necho \"herdr-app $*\" >> \"$HOME/app-calls\"\n"
+    ],
+    [
+     "bin/sudo",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/nmcli",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "bin/resolvectl",
+     "#!/bin/sh\nexit 1\n"
+    ],
+    [
+     "home/hc/terminals.json",
+     "[]"
+    ],
+    [
+     "home/hc/core_pid",
+     "100"
+    ],
+    [
+     "home/herdr/sessions.json",
+     "{\"sessions\": []}"
+    ],
+    [
+     "home/app/layout.json",
+     "{\"spaces\": []}"
+    ],
+    [
+     "config/fleet/fleet.toml",
+     "[backup]\ntargets = []\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"workstation\"]\ntailnet_gateway = { address = \"192.168.1.5\" }\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[role_params.vps-a.traffic]\nquota_gb = 100\n\n[patrol]\nenabled = true\n\n[residue]\nenabled = true\n\n[clash_compose]\nupstream_secret = \"clash-air-url\"\n"
+    ],
+    [
+     "home/hold-lock",
+     ""
+    ]
+   ]
+  }
+ ]
+}

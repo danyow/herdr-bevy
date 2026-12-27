@@ -1,0 +1,1432 @@
+{
+ "blobs": {
+  "b0": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.ctl.traffic]\nmode = \"out\"\nseed_gb = 1.5   # 面板\nseed_base=1000\nseed_period = \"2026-11-05\"\n\n# 结尾注释\n\n[role_params.vps-a.traffic]\nreset_day = 5\n",
+  "b1": "#!/bin/sh\ncase \"$1\" in\n  status) f=\"$HOME/ts-status\" ;;\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\ncat \"$f\"\n",
+  "b2": "#!/bin/sh\n# 本机直接 sudo -n <被测 hb> internal …：hb 的路径随构建目录变化，记账时换成 hb\nif [ \"$2\" != \"${2%/hb}\" ] && [ \"$3\" = internal ]; then a1=$1; shift 2; set -- \"$a1\" hb \"$@\"; fi\nprintf '%s\\0' \"$@\" | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16 > \"$HOME/sudo-argv\"\nfor last; do :; done\neval \"action=\\${$(($# - 1))}\"\necho \"$action $last\" >> \"$HOME/sudo-argv\"\n/bin/cat > \"$HOME/sudo-task\"\n[ -f \"$HOME/reply\" ] || { echo \"sudo: a password is required\" >&2; exit 1; }\n/bin/cat \"$HOME/reply\"\n",
+  "b3": "{\"ok\": true, \"result\": {\"installed\": true, \"usage\": {\"interface\": \"eth0\", \"period_start\": \"2026-11-05\", \"period_end\": \"2026-12-04\", \"rx\": 5000000000, \"tx\": 1250000000, \"updated\": \"12.5\", \"daily\": [[\"2026-11-30\", 1500, 2500000], [\"2026-12-01\", 0, 3200000000000000.0]]}}}\n",
+  "b4": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n",
+  "b5": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.traffic]\nquota_gb = 1000\nreset_day = 5\nmode = \"max\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.punch-guard]\npeers = [\"mac-arm\"]\nports = [41641, 41700]\negress = [\"192.0.2.1\"]\nfails = 0\n\n[role_params.mac-arm.punch-guard]\npeers = [\"ctl-linux\"]\n\n[role_params.ctl.traffic]\ninterface = \"eth0\"\nseed_gb = 1.5   # 面板\nseed_base = 1000\nseed_period = \"2026-11-05\"\n\n[role_params.vps-b.traffic]\n\n# 结尾注释\n\n",
+  "b6": "{\"at\": 1000000000.5, \"rows\": [{\"device\": \"vps-a\", \"at\": 1000000000.25, \"rx\": 1, \"tx\": 2, \"quota\": 3, \"period_start\": \"2026-11-05\"}, {\"device\": \"gone\", \"at\": 1000000000, \"rx\": 1}, {\"device\": \"vps-b\", \"error\": \"旧错误\", \"checked\": 5}]}",
+  "b7": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+  "b8": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.\"vps-a\".traffic] # 表头注释\nmode = \"out\"",
+  "b9": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a]\ntraffic = {reset_day = 5}\n",
+  "b10": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params]\nvps-a.traffic.reset_day = 5\n",
+  "b11": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a.traffic]\nreset_day = 5\n[role_params.vps-a.traffic.x]\nq = 1\n",
+  "b12": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\", \"easytier\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"tailnet-derp\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[role_params.vps-a]\ntraffic = {reset_day = 5}\n\n[bogus_section]\n",
+  "b13": "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in\n  *\"internal traffic-agent\"*|*\"internal punch-guard\"*) /bin/cat > \"$HOME/ssh-task-$(echo \"$*\" | cksum | cut -c1-8)\"; [ -f \"$HOME/reply\" ] && /bin/cat \"$HOME/reply\" ;;\n  *is-active*) printf 'active\\nactive\\n' ;;\n  *certname*) echo derp.example.invalid ;;\n  *allow.json*) /bin/cat > \"$HOME/pushed-$(echo \"$*\" | tr -dc 0-9. | tail -c 12)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+  "b14": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b15": "#!/bin/sh\necho \"$*\" >> \"$HOME/ssh-log\"\nfor last; do :; done\ncase \"$last\" in\n  *\"uname -m\"*) [ -f \"$HOME/arch\" ] && /bin/cat \"$HOME/arch\" || echo x86_64 ;;\n  *\"sudo -n -l\"*) [ -f \"$HOME/mac-state\" ] && /bin/cat \"$HOME/mac-state\" || echo ready ;;\n  *easytier-bootstrap*) /bin/cat > \"$HOME/bundle-bootstrap\"; echo \"解包中\"; echo \"/Users/alice/.local/share/hf/easytier-bootstrap/easytier/bootstrap-macos.sh\"\n    exit \"$(/bin/cat \"$HOME/code\" 2>/dev/null || echo 0)\" ;;\n  *\"base64 -d\"*) /bin/cat > \"$HOME/bundle-install\"; echo \"已安装 hf-easytier\"; echo \"警告\" >&2\n    exit \"$(/bin/cat \"$HOME/code\" 2>/dev/null || echo 0)\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+  "b16": "#!/bin/sh\necho \"$*\" >> \"$HOME/curl-log\"\nout=\nwhile [ $# -gt 0 ]; do [ \"$1\" = -o ] && out=$2; shift; done\n[ -f \"$HOME/release.zip\" ] || { echo \"curl: (22) The requested URL returned error: 404\" >&2; exit 22; }\n/bin/cp \"$HOME/release.zip\" \"$out\"\n",
+  "b17": "#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n",
+  "b18": "UEsDBBQAAAAIANQYQunzhjWHCAAAAAYAAAAfAAAAZWFzeXRpZXItbGludXgteDg2XzY0L1JFQURNRS5tZCtKTUzJTQUAUEsDBBQAAAAIANQYQult+PchLAAAAKoFAAAjAAAAZWFzeXRpZXItbGludXgteDg2XzY0L2Vhc3l0aWVyLWNvcmVTVtRPyszTL87gSk3OyFdITSyuLMlMLdJNzi9K5VIelRyVHJUclRyVHHhJAFBLAwQUAAAACADUGELpErJIZSsAAAB4BQAAIgAAAGVhc3l0aWVyLWxpbnV4LXg4Nl82NC9lYXN5dGllci1jbGlTVtRPyszTL87gSk3OyFdITSyuLMlMLdJNzsnkUh6VG5UblRuVG5WjuhwAUEsBAhQDFAAAAAgA1BhC6fOGNYcIAAAABgAAAB8AAAAAAAAAAAAAAIABAAAAAGVhc3l0aWVyLWxpbnV4LXg4Nl82NC9SRUFETUUubWRQSwECFAMUAAAACADUGELpbfj3ISwAAACqBQAAIwAAAAAAAAAAAAAAgAFFAAAAZWFzeXRpZXItbGludXgteDg2XzY0L2Vhc3l0aWVyLWNvcmVQSwECFAMUAAAACADUGELpErJIZSsAAAB4BQAAIgAAAAAAAAAAAAAAgAGyAAAAZWFzeXRpZXItbGludXgteDg2XzY0L2Vhc3l0aWVyLWNsaVBLBQYAAAAAAwADAO4AAAAdAQAAAAA=",
+  "b19": "UEsDBBQAAAAIANQYQunzhjWHCAAAAAYAAAAgAAAAZWFzeXRpZXItbWFjb3MtYWFyY2g2NC9SRUFETUUubWQrSk1MyU0FAFBLAwQUAAAACADUGELpErJIZSsAAAB4BQAAIwAAAGVhc3l0aWVyLW1hY29zLWFhcmNoNjQvZWFzeXRpZXItY2xpU1bUT8rM0y/O4EpNzshXSE0srizJTC3STc7J5FIelRuVG5UblRuVo7ocAFBLAwQUAAAACADUGELpbfj3ISwAAACqBQAAJAAAAGVhc3l0aWVyLW1hY29zLWFhcmNoNjQvZWFzeXRpZXItY29yZVNW1E/KzNMvzuBKTc7IV0hNLK4syUwt0k3OL0rlUh6VHJUclRyVHJUceEkAUEsBAhQDFAAAAAgA1BhC6fOGNYcIAAAABgAAACAAAAAAAAAAAAAAAIABAAAAAGVhc3l0aWVyLW1hY29zLWFhcmNoNjQvUkVBRE1FLm1kUEsBAhQDFAAAAAgA1BhC6RKySGUrAAAAeAUAACMAAAAAAAAAAAAAAIABRgAAAGVhc3l0aWVyLW1hY29zLWFhcmNoNjQvZWFzeXRpZXItY2xpUEsBAhQDFAAAAAgA1BhC6W349yEsAAAAqgUAACQAAAAAAAAAAAAAAIABsgAAAGVhc3l0aWVyLW1hY29zLWFhcmNoNjQvZWFzeXRpZXItY29yZVBLBQYAAAAAAwADAPEAAAAgAQAAAAA=",
+  "b20": "UEsDBBQAAAAIANQYQunzhjWHCAAAAAYAAAAfAAAAZWFzeXRpZXItbGludXgteDg2XzY0L1JFQURNRS5tZCtKTUzJTQUAUEsDBBQAAAAIANQYQult+PchLAAAAKoFAAAjAAAAZWFzeXRpZXItbGludXgteDg2XzY0L2Vhc3l0aWVyLWNvcmVTVtRPyszTL87gSk3OyFdITSyuLMlMLdJNzi9K5VIelRyVHJUclRyVHHhJAFBLAQIUAxQAAAAIANQYQunzhjWHCAAAAAYAAAAfAAAAAAAAAAAAAACAAQAAAABlYXN5dGllci1saW51eC14ODZfNjQvUkVBRE1FLm1kUEsBAhQDFAAAAAgA1BhC6W349yEsAAAAqgUAACMAAAAAAAAAAAAAAIABRQAAAGVhc3l0aWVyLWxpbnV4LXg4Nl82NC9lYXN5dGllci1jb3JlUEsFBgAAAAACAAIAngAAALIAAAAAAA==",
+  "b21": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nip = \"10.144.0.1\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b22": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.2/33\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b23": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.2/255.0.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b24": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.2/0.0.0.255\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b25": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0/8\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b26": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.1/8/8\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b27": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.1\"\nport = 70000\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b28": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.0.0.1\"\nflag = 1\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = \"no\"\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b29": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"stun.example:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"90a2516a34d4303d4cd64b456eec0f60e8a6dddc18515a06c3581724c626e07b\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b14e": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\nversion = \"2.6.9\"\nsha256 = \"71ec13681557ccd9a26b2f78aea0affc4b6b7df1b62d3bcb4f4580f42e94fe7a\"\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\nversion = \"2.6.9\"\nsha256 = \"71ec13681557ccd9a26b2f78aea0affc4b6b7df1b62d3bcb4f4580f42e94fe7a\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n",
+  "b14d": "[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nroles = [\"controller\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.old-mac]\nuser = \"alice\"\nplatform = \"macos\"\nroles = [\"easytier\"]\n\n[[nodes.old-mac.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.30\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nroles = [\"easytier\"]\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.9\"\n\n[node_aliases]\nvps-b = \"vb\"\nmac-arm = \"mac\"\n\n[secrets]\nrecipients = [\"age1x\"]\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\nport = 11020\n\n[role_params.vps-b.easytier]\nip = \"10.144.0.2/255.255.255.0\"\nstun = [\"192.0.2.1:3478\", \"192.0.2.2:3479\"]\np2p = false\ntcp_punch = false\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.3/24\"\nversion = \"2.7.0\"\nsha256 = \"ed629edd0339efa41a9118e63a385ad3d1c593f6513ec5601b1fe9cfadeb5dff\"\n"
+ },
+ "cases": [
+  {
+   "title": "校准别名表",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "ctl",
+    "120.4567"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b0"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准本机（先遇到同设备的其他段）",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "ctl",
+    "120.4567"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准原位换值",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "ctl-linux",
+    "1_000"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b5"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "home/reply": {
+     "blob": "b3"
+    },
+    "state/traffic.json": {
+     "blob": "b6"
+    }
+   }
+  },
+  {
+   "title": "校准远端",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps",
+    "0.0625"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": {
+     "blob": "b3"
+    },
+    "state/traffic.json": {
+     "blob": "b6"
+    }
+   }
+  },
+  {
+   "title": "校准空表",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps-b",
+    "2e3"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准表在文件末尾",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps-a",
+    " 7 "
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b8"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准内联表",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps-a",
+    "1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b9"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准点分键",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps-a",
+    "1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b10"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准子表",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps-a",
+    "1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b11"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准非有限数",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps",
+    "nan"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "校准带警告",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps-a",
+    "inf"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b12"
+    }
+   }
+  },
+  {
+   "title": "校准读取失败",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps",
+    "1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    }
+   }
+  },
+  {
+   "title": "校准未安装",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps",
+    "1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": "{\"ok\": true, \"result\": {\"installed\": false}}\n"
+   }
+  },
+  {
+   "title": "校准未登记",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "mac-arm",
+    "1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b7"
+    },
+    "home/reply": {
+     "blob": "b3"
+    }
+   }
+  },
+  {
+   "title": "校准负数",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps",
+    "-1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "校准未知设备",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "nope",
+    "1"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    }
+   }
+  },
+  {
+   "title": "校准取值无效",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps",
+    "1x"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "校准缺参数",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "vps"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "校准帮助",
+   "argv": [
+    "traffic",
+    "calibrate",
+    "-h"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "刷新",
+   "argv": [
+    "traffic",
+    "--refresh"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b13"
+    },
+    "home/reply": {
+     "blob": "b3"
+    },
+    "state/traffic.json": {
+     "blob": "b6"
+    }
+   }
+  },
+  {
+   "title": "刷新 JSON",
+   "argv": [
+    "traffic",
+    "show",
+    "--refresh",
+    "--json"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "state/traffic.json": {
+     "blob": "b6"
+    }
+   }
+  },
+  {
+   "title": "刷新无设备",
+   "argv": [
+    "traffic",
+    "--refresh"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "部署成员",
+   "argv": [
+    "easytier",
+    "apply",
+    "vb"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署发现节点",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-a"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署 Mac",
+   "argv": [
+    "easytier",
+    "apply",
+    "mac"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b19"
+    },
+    "home/arch": "arm64\n"
+   }
+  },
+  {
+   "title": "部署 Mac 未提权",
+   "argv": [
+    "easytier",
+    "apply",
+    "mac-arm"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    },
+    "home/mac-state": "no-helper\n"
+   }
+  },
+  {
+   "title": "部署 Mac 无免密",
+   "argv": [
+    "easytier",
+    "apply",
+    "mac-arm"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    },
+    "home/mac-state": "no-sudo\n"
+   }
+  },
+  {
+   "title": "部署用缓存",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    },
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-core": "cached easytier-core\n",
+    "state/easytier/2.6.9-linux-x86_64-90a2516a34d4/easytier-cli": "cached easytier-cli\n"
+   }
+  },
+  {
+   "title": "部署生成密钥",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署远端失败",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    },
+    "home/code": "3\n"
+   }
+  },
+  {
+   "title": "部署下载失败",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n"
+   }
+  },
+  {
+   "title": "部署发布包缺文件",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14e"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b20"
+    }
+   }
+  },
+  {
+   "title": "部署架构不支持",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    },
+    "home/arch": "mips\n"
+   }
+  },
+  {
+   "title": "部署没有发现节点",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b21"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署未声明",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-c"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署缺参数",
+   "argv": [
+    "easytier",
+    "apply",
+    "old-mac"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署未知设备",
+   "argv": [
+    "easytier",
+    "apply",
+    "nope"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署掩码无效",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b22"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署点分掩码无效",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b23"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署反掩码",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b24"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署地址无效",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b25"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署多个斜杠",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b26"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署端口无效",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b27"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署开关无效",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b28"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "部署 STUN 无效",
+   "argv": [
+    "easytier",
+    "apply",
+    "vps-b"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b29"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "提权推送",
+   "argv": [
+    "easytier",
+    "bootstrap",
+    "mac"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b19"
+    },
+    "home/arch": "arm64\n"
+   }
+  },
+  {
+   "title": "提权推送失败",
+   "argv": [
+    "easytier",
+    "bootstrap",
+    "mac-arm"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b19"
+    },
+    "home/code": "1\n"
+   }
+  },
+  {
+   "title": "提权不是 Mac",
+   "argv": [
+    "easytier",
+    "bootstrap",
+    "vb"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "提权系统不支持",
+   "argv": [
+    "easytier",
+    "bootstrap",
+    "old-mac"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "提权未知设备",
+   "argv": [
+    "easytier",
+    "bootstrap",
+    "nope"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  },
+  {
+   "title": "提权缺设备",
+   "argv": [
+    "easytier",
+    "bootstrap"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "部署多余参数",
+   "argv": [
+    "easytier",
+    "apply",
+    "a",
+    "b"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "部署帮助",
+   "argv": [
+    "easytier",
+    "apply",
+    "-h"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "刷新回复异常",
+   "argv": [
+    "traffic",
+    "--refresh"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b4"
+    },
+    "bin/tailscale": {
+     "blob": "b1"
+    },
+    "bin/systemctl": "#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+    "bin/cat": "#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+    "bin/sudo": {
+     "blob": "b2"
+    },
+    "bin/ssh": {
+     "blob": "b13"
+    },
+    "home/reply": "{\"ok\": true, \"result\": [1]}\n"
+   }
+  },
+  {
+   "title": "部署成员：发布包哈希不符",
+   "argv": [
+    "easytier",
+    "apply",
+    "vb"
+   ],
+   "env": {},
+   "files": {
+    "config/fleet/fleet.toml": {
+     "blob": "b14d"
+    },
+    "bin/ssh": {
+     "blob": "b15"
+    },
+    "bin/curl": {
+     "blob": "b16"
+    },
+    "bin/age": {
+     "blob": "b17"
+    },
+    "bin/age-keygen": "#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+    "config/age.key": "AGE-SECRET-KEY-FAKE\n",
+    "config/fleet/secrets.age": "FAKE-AGE\n{\"easytier-secret\": \"s3cret\", \"other\": \"x\"}\n",
+    "home/release.zip.b64": {
+     "blob": "b18"
+    }
+   }
+  }
+ ]
+}

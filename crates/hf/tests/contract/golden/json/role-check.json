@@ -1,0 +1,24 @@
+{
+ "exit": 1,
+ "mode": "shape",
+ "stdout": {
+  "findings": [
+   {
+    "check": "str",
+    "detail": "str",
+    "device": "str",
+    "level": "str",
+    "role": "str",
+    "state": "str",
+    "step": "str"
+   }
+  ],
+  "summary": {
+   "blocked": "number",
+   "drift": "number",
+   "missing": "number",
+   "ok": "number",
+   "unknown": "number"
+  }
+ }
+}

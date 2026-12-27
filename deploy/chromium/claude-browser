@@ -1,0 +1,19 @@
+#!/bin/sh
+# 未指定其他浏览器时，把 Claude Code 的登录页交给同容器 Chromium。
+set -eu
+if [ -z "${BROWSER:-}" ]; then
+    BROWSER=/usr/local/bin/herdr-open-browser
+    export BROWSER
+fi
+# /tmp 是 256M 内存盘，会话 scratchpad 容易写满；临时目录默认放到持久家目录所在磁盘。
+if [ -z "${CLAUDE_CODE_TMPDIR:-}" ]; then
+    CLAUDE_CODE_TMPDIR=/agent-home/.cache/claude-tmp
+    export CLAUDE_CODE_TMPDIR
+fi
+# agent 角色会把能自更新的 Claude Code 装到家目录，有就用它；镜像里的固定版本只读，作兜底时关掉自动更新。
+if [ -x /agent-home/.local/bin/claude ]; then
+    exec /agent-home/.local/bin/claude "$@"
+fi
+DISABLE_AUTOUPDATER=1
+export DISABLE_AUTOUPDATER
+exec /usr/local/bin/claude-cli "$@"

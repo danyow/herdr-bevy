@@ -1,0 +1,58 @@
+id = "herdr.bevy"
+name = "舰队"
+version = "0.3.0"
+min_herdr_version = "0.9.5"
+description = "hc 优先的 agent 启动、会话恢复与多机器管理"
+platforms = ["linux", "macos"]
+
+# 插件启动时确认控制端守护进程在运行；已运行时不重复启动。
+[[startup]]
+command = ["hb", "daemon", "ensure"]
+
+[[actions]]
+id = "open"
+title = "打开舰队看板"
+contexts = ["workspace"]
+command = ["hb", "board-popup"]
+
+[[actions]]
+id = "machines"
+title = "挂载远程会话"
+contexts = ["workspace"]
+command = ["herdr", "plugin", "pane", "open", "--plugin", "herdr.bevy", "--entrypoint", "machines"]
+
+[[actions]]
+id = "work"
+title = "工作台：工作树与会话"
+contexts = ["workspace"]
+command = ["herdr", "plugin", "pane", "open", "--plugin", "herdr.bevy", "--entrypoint", "work"]
+
+[[actions]]
+id = "reclaim"
+title = "一键回收工作树"
+contexts = ["workspace"]
+command = ["herdr", "plugin", "pane", "open", "--plugin", "herdr.bevy", "--entrypoint", "reclaim"]
+
+[[panes]]
+id = "machines"
+title = " 挂载远程会话 "
+placement = "overlay"
+command = ["hb", "session-picker"]
+
+[[panes]]
+id = "board"
+title = " 舰队 "
+placement = "overlay"
+command = ["hb", "board"]
+
+[[panes]]
+id = "work"
+title = " 工作台 "
+placement = "overlay"
+command = ["hb", "board", "--popup", "--tab", "work-trees"]
+
+[[panes]]
+id = "reclaim"
+title = " 一键回收 "
+placement = "overlay"
+command = ["hb", "board", "--popup", "--reclaim"]

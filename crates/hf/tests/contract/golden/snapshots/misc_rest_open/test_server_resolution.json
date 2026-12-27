@@ -1,0 +1,182 @@
+{
+ "01 open sn/web --no-browser --resolution 1600×900": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--resolution",
+   "1600×900"
+  ],
+  0,
+  "远端画面已调为 1600 × 900\nSSH 网页：http://127.0.0.1:<lp1>/ui/\n",
+  "",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "02 open sn/web --no-browser --resolution auto": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--resolution",
+   "auto"
+  ],
+  1,
+  "",
+  "hb: 此桌面由服务端固定尺寸，请填写宽x高\n",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "03 open sn/web --no-browser --resolution 1600x901": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--resolution",
+   "1600x901"
+  ],
+  1,
+  "",
+  "hb: 分辨率须为 auto 或宽x高（例如 1920x1080，宽 640～3840、高 360～2160，均为偶数）\n",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "04 open sn/web --no-browser --resolution 1366x768": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--resolution",
+   "1366x768"
+  ],
+  1,
+  "",
+  "hb: sn/web 调整分辨率失败，已恢复原尺寸：X11 时序对齐后的可用尺寸为 1368×768\n",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "05 open sn/chromium --no-browser --resolution 1280x720": [
+  [
+   "open",
+   "sn/chromium",
+   "--no-browser",
+   "--resolution",
+   "1280x720"
+  ],
+  0,
+  "Chromium：http://127.0.0.1:<lp2>/?hf_resolution=1280x720\n",
+  "",
+  {
+   "ssh-node/chromium": {
+    "pid": "<PID>",
+    "port": "<lp2>",
+    "started": "<T>"
+   },
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "06 open sn/web --stop": [
+  [
+   "open",
+   "sn/web",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {
+   "ssh-node/chromium": {
+    "pid": "<PID>",
+    "port": "<lp2>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "07 open sn/chromium --stop": [
+  [
+   "open",
+   "sn/chromium",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "08 文件": {
+  "home/docker.log": null,
+  "home/remmina.log": null,
+  "home/ssh.log": [
+   "    case \"$state\" in failed|inactive) return 1;; esac",
+   "    case \"$state\" in failed|inactive) return 1;; esac",
+   "    i=$((i + 1))",
+   "    i=$((i + 1))",
+   "    if [ \"$state\" = active ]; then up=$((up + 1)); [ \"$up\" -ge 3 ] && return 0; else up=0; fi",
+   "    if [ \"$state\" = active ]; then up=$((up + 1)); [ \"$up\" -ge 3 ] && return 0; else up=0; fi",
+   "    sleep 1",
+   "    sleep 1",
+   "    state=$(systemctl --user show -p ActiveState --value \"$unit\")",
+   "    state=$(systemctl --user show -p ActiveState --value \"$unit\")",
+   "  done",
+   "  done",
+   "  i=0; up=0",
+   "  i=0; up=0",
+   "  printf '%s\\n' \"$1\" >\"$f\" || return 1",
+   "  printf '%s\\n' \"$1\" >\"$f\" || return 1",
+   "  return 1",
+   "  return 1",
+   "  since=$(date +%s)",
+   "  since=$(date +%s)",
+   "  systemctl --user restart \"$unit\" || return 1",
+   "  systemctl --user restart \"$unit\" || return 1",
+   "  while [ \"$i\" -lt 30 ]; do",
+   "  while [ \"$i\" -lt 30 ]; do",
+   "apply \"$old\" >/dev/null 2>&1 || echo '恢复原尺寸失败' >&2",
+   "apply \"$old\" >/dev/null 2>&1 || echo '恢复原尺寸失败' >&2",
+   "apply '1366 768' && exit 0",
+   "apply '1600 900' && exit 0",
+   "apply() {",
+   "apply() {",
+   "case \"$f\" in '~/'*) f=\"$HOME/${f#??}\";; esac",
+   "case \"$f\" in '~/'*) f=\"$HOME/${f#??}\";; esac",
+   "exit 1",
+   "exit 1",
+   "journalctl --user -u \"$unit\" --since \"@$since\" -o cat --no-pager 2>/dev/null | grep -v ' container exec' | tail -n 5 >&2",
+   "journalctl --user -u \"$unit\" --since \"@$since\" -o cat --no-pager 2>/dev/null | grep -v ' container exec' | tail -n 5 >&2",
+   "old=$(cat \"$f\") || exit 1",
+   "old=$(cat \"$f\") || exit 1",
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp1>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1",
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp2>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1",
+   "ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1 f='~/.local/share/d/size.conf'",
+   "ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1 f='~/.local/share/d/size.conf'",
+   "unit=screen.service",
+   "unit=screen.service",
+   "}",
+   "}"
+  ]
+ }
+}

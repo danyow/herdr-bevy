@@ -1,0 +1,69 @@
+{
+ "矩阵、详情与状态文字": [
+  [
+   "连接延迟 · 快照 <t> · 已完成 8/224 · 0 个源设备正在扫描 · 旧数据 · 3 台待授权（按 a/A 安装）",
+   "失败类别：未授权 2 · 其他 1 · 超时 1"
+  ],
+  [
+   "ctl（本机） — 40ms丢36% TS旧 未测 冷1.5s wg旧 未测",
+   "mac 未授权 — 未测 12ms wg旧 未测",
+   "lab · 离线 离线 离线 — 离线 离线",
+   "vps · 未授权 未授权 未授权 未授权 — 未授权",
+   "jump-b · 未授权 未授权 未授权 未授权 未授权 —"
+  ],
+  [
+   "直连 mac 未精测 812ms — — — — — — — 正常 <stamp>",
+   "Clash mac 未精测 — — — — — — — — 失败 <stamp> Permissio",
+   "TS mac 2/3轮成功 · 丢失 36.1% · P95中位 40ms · 抖动 3ms 95ms — — — — — — — 正常 <stamp>",
+   "直连 vps → 系统 mac — — — — — — — — — 未测 —",
+   "直连 vps → 直连 mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "直连 vps → Clash mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "直连 vps → TS mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "Clash vps → 系统 mac — — — — — — — — — 未测 —",
+   "Clash vps → 直连 mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "Clash vps → Clash mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "Clash vps → TS mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "TS vps → 系统 mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "wg vps → 系统 mac — — — — — — — — — 未测 —",
+   "wg vps → 直连 mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "wg vps → Clash mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "wg vps → TS mac — — — — — — — — — 无合法路径 — 跳板 vps",
+   "直连 jump-b → 系统 mac — — — — — — — — — 未测 —",
+   "直连 jump-b → 直连 mac — — — — — — — — — 未测 —",
+   "直连 jump-b → Clash mac — — — — — — — — — 未测 —",
+   "直连 jump-b → TS mac — — — — — — — — — 未测 —",
+   "Clash jump-b → 系统 mac — — — — — — — — — 未测 —",
+   "Clash jump-b → 直连 mac — — — — — — — — — 未测 —",
+   "Clash jump-b → Clash mac — — — — — — — — — 未测 —",
+   "Clash jump-b → TS mac — — — — — — — — — 未测 —",
+   "TS jump-b → 系统 mac — — — — — — — — — 无合法路径 — 跳板 jump"
+  ],
+  [
+   "直连 vps 未精测 — — — — — — — — 失败 <stamp> 冷启动超时 8 秒",
+   "Clash vps — — — — — — — — — 未测 —",
+   "TS vps — — — — — — — — — 无合法路径 — 源设备缺少TS出口",
+   "wg vps 未精测 1500ms — — — — — — — 部分失败 <stamp> 下行吞吐测量失败：",
+   "直连 mac → 系统 vps 未精测 — — — — — — — — 失败 <stamp> x",
+   "直连 mac → 直连 vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用直连出站",
+   "直连 mac → Clash vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用Clash出站",
+   "直连 mac → TS vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用TS出站",
+   "Clash mac → 系统 vps — — — — — — — — — 未测 —",
+   "Clash mac → 直连 vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用直连出站",
+   "Clash mac → Clash vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用Clash出站",
+   "Clash mac → TS vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用TS出站",
+   "TS mac → 系统 vps — — — — — — — — — 未测 —",
+   "TS mac → 直连 vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用直连出站",
+   "TS mac → Clash vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用Clash出站",
+   "TS mac → TS vps — — — — — — — — — 无合法路径 — 跳板 mac 不能使用TS出站",
+   "直连 jump-b → 系统 vps — — — — — — — — — 未测 —",
+   "直连 jump-b → 直连 vps — — — — — — — — — 未测 —",
+   "直连 jump-b → Clash vps — — — — — — — — — 未测 —",
+   "直连 jump-b → TS vps — — — — — — — — — 无合法路径 — 跳板 jump-b 不能使用TS出站",
+   "Clash jump-b → 系统 vps — — — — — — — — — 未测 —",
+   "Clash jump-b → 直连 vps — — — — — — — — — 未测 —",
+   "Clash jump-b → Clash vps — — — — — — — — — 未测 —",
+   "Clash jump-b → TS vps — — — — — — — — — 无合法路径 — 跳板 jump-b 不能使用TS出站",
+   "TS jump-b → 系统 vps — — — — — — — — — 无合法路径 — 跳板 jump-b 缺少TS入口"
+  ]
+ ]
+}

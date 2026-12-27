@@ -1,0 +1,397 @@
+{
+ "ssh [\"ssh\",\"--bogus\"]": [
+  2,
+  "",
+  "usage: hb ssh [-h] <操作> ...\nhb ssh: error: the following arguments are required: <操作>\n"
+ ],
+ "ssh [\"ssh\",\"-h\"]": [
+  0,
+  "usage: hb ssh [-h] <操作> ...\n\npositional arguments:\n  <操作>\n    init            初始化运维端，私钥用舰队 age 托管给 secrets 设备\n    pin             在当前节点固定核对过的运维签名公钥\n    adopt           经 hc 固定签名公钥、安装运维连接公钥并暂存投递（默认只预览）\n    key             输出本机专用登录公钥\n    status          查看授权矩阵及接收端、线路回执\n    enroll          登记已核对的 SSH 读写端点与账户\n    external        外部发起端（手机、平板等不装 hb 的设备）\n    rotate          登记新公钥，验证后再撤销旧公钥\n    revoke          从策略撤销公钥指纹\n    sync            按舰队角色和角色目录同步 SSH 授权（默认只预览）\n    plan            预览策略应用或节点隔离\n    apply           暂存或应用签名策略并回读\n    retry           重试待应用的授权和隔离线路\n    isolate         预览或执行三级隔离\n    recover         登记新身份并显式恢复隔离线路和授权\n    acknowledge     记录外部控制台的实际回读\n    bind            登记隔离线路所用的机外控制点\n    tunnel          登记健康对端可停止的 systemd 用户隧道\n    test            用专用密钥建立新 SSH 连接，核对规则与主机身份\n    inventory       只读盘点各设备现有的 SSH 登录授权\n    credentials-init\n                    生成独立的运维 age 解密身份\n    credential-set  通过标准输入读取并加密运维令牌\n    whip-host       （内部）Whip 配对的目标机会话，经标准输入输出与运维端通信\n    receive         从标准输入读取签名策略并返回本机回执\n    sessions        查看实时 SSH 会话\n    logins          查看各设备的 SSH 登录次数与内存占用\n    disconnect      断开指定 SSH 会话（默认只预览）\n\noptions:\n  -h, --help        show this help message and exit\n",
+  ""
+ ],
+ "ssh [\"ssh\",\"bogus\"]": [
+  2,
+  "",
+  "usage: hb ssh [-h] <操作> ...\nhb ssh: error: argument <操作>: invalid choice: 'bogus' (choose from init, pin, adopt, key, status, enroll, external, rotate, revoke, sync, plan, apply, retry, isolate, recover, acknowledge, bind, tunnel, test, inventory, credentials-init, credential-set, whip-host, receive, sessions, logins, disconnect)\n"
+ ],
+ "ssh [\"ssh\",\"enroll\",\"n\",\"--port\",\"x\"]": [
+  2,
+  "",
+  "usage: hb ssh enroll [-h] [--account ACCOUNT] [--public-key PUBLIC_KEY]\n                     [--local-key] [--host HOST] [--port PORT]\n                     [--host-keys HOST_KEYS] [--inside INSIDE]\n                     node\nhb ssh enroll: error: argument --port: invalid int value: 'x'\n"
+ ],
+ "ssh [\"ssh\",\"external\",\"-h\"]": [
+  0,
+  "usage: hb ssh external [-h] <操作> ...\n\npositional arguments:\n  <操作>\n    list      列出外部发起端及其可登录的机器\n    add       登记外部发起端：公钥和舰队角色签入策略并投递\n    pair      显示 Whip 配对二维码，手机扫码后核对校验码并登记（不需要 whipair）\n    remove    撤销外部发起端，公钥指纹记入已撤销名单\n\noptions:\n  -h, --help  show this help message and exit\n",
+  ""
+ ],
+ "ssh [\"ssh\",\"external\",\"bogus\"]": [
+  2,
+  "",
+  "usage: hb ssh external [-h] <操作> ...\nhb ssh external: error: argument <操作>: invalid choice: 'bogus' (choose from list, add, pair, remove)\n"
+ ],
+ "ssh [\"ssh\",\"external\",\"pair\",\"-h\"]": [
+  0,
+  "usage: hb ssh external pair [-h] [--target TARGET] [--alias ALIAS]\n                            [--role ROLE] [--host HOST] [--ttl TTL]\n                            [--herdr-session HERDR_SESSION]\n                            name\n\npositional arguments:\n  name                  登记名；已登记的手机用原名，可再添加一台工作站\n\noptions:\n  -h, --help            show this help message and exit\n  --target TARGET       手机要添加的工作站，默认本机\n  --alias ALIAS         显示名，默认用 Whip 报上的设备名\n  --role ROLE           新登记时的舰队角色，默认 mobile\n  --host HOST           写进二维码的连接地址，默认目标机的 Tailnet IPv4\n  --ttl TTL             配对码有效秒数\n  --herdr-session HERDR_SESSION\n                        Whip 默认进入的 Herdr 会话，默认目标机上正在使用的会话\n",
+  ""
+ ],
+ "ssh [\"ssh\",\"external\",\"pair\",\"p\",\"--ttl\",\"abc\"]": [
+  2,
+  "",
+  "usage: hb ssh external pair [-h] [--target TARGET] [--alias ALIAS]\n                            [--role ROLE] [--host HOST] [--ttl TTL]\n                            [--herdr-session HERDR_SESSION]\n                            name\nhb ssh external pair: error: argument --ttl: invalid int value: 'abc'\n"
+ ],
+ "ssh [\"ssh\",\"external\",\"pair\",\"p\"]": [
+  1,
+  "",
+  "hb ssh：请在可信运维端扫码登记\n"
+ ],
+ "ssh [\"ssh\",\"external\",\"pair\"]": [
+  2,
+  "",
+  "usage: hb ssh external pair [-h] [--target TARGET] [--alias ALIAS]\n                            [--role ROLE] [--host HOST] [--ttl TTL]\n                            [--herdr-session HERDR_SESSION]\n                            name\nhb ssh external pair: error: the following arguments are required: name\n"
+ ],
+ "ssh [\"ssh\",\"external\"]": [
+  2,
+  "",
+  "usage: hb ssh external [-h] <操作> ...\nhb ssh external: error: the following arguments are required: <操作>\n"
+ ],
+ "ssh [\"ssh\",\"pin\",\"k\",\"--minimum\",\"x\"]": [
+  2,
+  "",
+  "usage: hb ssh pin [-h] [--minimum MINIMUM] 公钥文件\nhb ssh pin: error: argument --minimum: invalid int value: 'x'\n"
+ ],
+ "ssh [\"ssh\",\"status\",\"--\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --\n"
+ ],
+ "ssh [\"ssh\",\"status\",\"--bogus\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --bogus\n"
+ ],
+ "ssh [\"ssh\",\"status\",\"--js\"]": [
+  0,
+  "{\n  \"active\": false,\n  \"devices\": {\n    \"box-mnt\": {\n      \"account\": \"agent\",\n      \"alias\": \"box-mnt\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"cmd-node\": {\n      \"account\": \"alice\",\n      \"alias\": \"cmd-node\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"ctl-linux\": {\n      \"account\": \"alice\",\n      \"alias\": \"ctl\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"mac-arm\": {\n      \"account\": \"alice\",\n      \"alias\": \"mac\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"vps-a\": {\n      \"account\": \"root\",\n      \"alias\": \"vps\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"ssh\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    }\n  },\n  \"grants\": {},\n  \"grants_drift\": false,\n  \"initialized\": false,\n  \"matrix\": {\n    \"box-mnt\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"cmd-node\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"cmd-node\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"cmd-node\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"ctl-linux\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"cmd-node\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"mac-arm\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"cmd-node\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"vps-a\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"cmd-node\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      }\n    }\n  },\n  \"operator\": false,\n  \"problem\": \"\",\n  \"revision\": 0\n}\n",
+  ""
+ ],
+ "ssh [\"ssh\",\"whip-host\",\"--ttl\",\"x\"]": [
+  2,
+  "",
+  "usage: hb ssh whip-host [-h] [--ttl TTL]\nhb ssh whip-host: error: argument --ttl: invalid int value: 'x'\n"
+ ],
+ "ssh [\"ssh\",\"whip-host\",\"-h\"]": [
+  0,
+  "usage: hb ssh whip-host [-h] [--ttl TTL]\n\noptions:\n  -h, --help  show this help message and exit\n  --ttl TTL\n",
+  ""
+ ],
+ "ssh [\"ssh\"]": [
+  2,
+  "",
+  "usage: hb ssh [-h] <操作> ...\nhb ssh: error: the following arguments are required: <操作>\n"
+ ],
+ "帮助换行 COLUMNS=100": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap> <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "帮助换行 COLUMNS=200": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap> <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "帮助换行 COLUMNS=40": [
+  0,
+  "usage: hb [-h] [--version] [-v]\n          <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini        启动 Gemini（与 hb\n                  launch gemini 相同）\n    grok          启动 Grok（与 hb launch\n                  grok 相同）\n    claude        启动 Claude（与 hb\n                  launch claude 相同）\n    codex         启动 Codex（与 hb launch\n                  codex 相同）\n    status        查看整个舰队的 hc 终端\n    set           切换开关：hb set <节点|all>\n                  <yolo|restore|hc_wra\n                  p> <on|off|inherit>\n    config        舰队配置\n    join          把本机接入舰队（首次运行会创建配置仓库）\n    promote       把本机提权为控制端\n    demote        取消本机的控制端角色\n    fleet         节点管理（也可在看板中操作）\n    ssh           SSH 授权矩阵、密钥和节点隔离\n    derp          自建 DERP：状态、derpMap\n                  片段与准入白名单同步\n    gh            GitHub CLI（gh）：各设备的登\n                  录账号、权限范围与令牌过期\n    punch-guard   tailscaled 端口守护：端口打不\n                  通时自动换到可打洞的端口\n    traffic       VPS 流量：本计费周期的出入站用量与额\n                  度告警（有告警时退出码为 1）\n    easytier      EasyTier\n                  备用组网：Tailscale\n                  打洞失效时的 P2P 通道\n    latency       全设备连接延迟矩阵、准备与撤销\n    latency-auth  （内部）受限授权辅助命令\n    latency-worker\n                  （内部）流式延迟工作器\n    latency-target\n                  （内部）目标设备固定探测协议\n    role          角色规则：对照、核对、变更和残留管理\n    node          本机节点身份\n    backup        配置备份\n    secret        机密（age 加密，随配置同步）\n    doctor        检查本机环境\n    monitor       查看各设备的\n                  CPU、内存和磁盘占用（有告警时退出码为\n                  1）\n    service       管理桌面容器：状态、启动、停止或重启\n    open          打开桌面等网页服务：hb open\n                  <节点>/<服务>（不带参数列出全部）\n    jump-relay    运行跳板上的 SSH 固定转发命令\n    expose        把服务暴露到 tailnet（或\n                  --off 取消）\n    keep          把常驻命令放进 hc 持久终端：hb\n                  keep <名字> -- <命令…>\n    tailscale     在机器上安装并登录\n                  tailscale：hb\n                  tailscale up <hc\n                  机器名|本机为空> --node\n                  <节点名>\n    herdr         打开 Herdr\n                  会话并载入它的挂载：hb herdr\n                  <会话>\n    session       管理本机与远端 Herdr 会话：新建、\n                  挂载、重命名、启停、重启、删除\n    session-picker\n                  （插件）勾选本会话挂载的远程会话\n    session-machines\n                  设置远程会话挂载：hb session-\n                  machines <本机会话>\n                  节点/命名会话 …\n    session-route\n                  挂载线路：hb session-\n                  route <本机会话>\n                  [节点/命名会话] [线路]\n                  [--probe]\n    route         连接方式：查看、测速、钉住\n    clash         Clash\n                  网络配置：查看、刷新、验证、应用与回退\n    naming        TUI 命名由 hb 接管（关闭\n                  workbench 的命名，侧栏改用\n                  hb 令牌）\n    board         打开看板\n    board-popup   在 Herdr 的临时覆盖窗格中打开看板\n    shell         管理 hb 写入 shell\n                  启动文件的内容\n    spawn         开一个用户在 Herdr 和\n                  herdr-app 中看得见的\n                  agent、命令或 shell 会话\n    skill         安装或查看各 agent 的\n                  hb、hc、herdr 技能手册\n    rules         按工作区建出项目入口目录并下发定制\n                  AGENTS.md（agent-\n                  rules 角色）\n    work          工作台：本机工作树、合并证据、会话与需求\n                  /MR 关联\n\noptions:\n  -h, --help      show this help\n                  message and exit\n  --version       show program's\n                  version number and\n                  exit\n  -v, --verbose\n",
+  ""
+ ],
+ "帮助换行 COLUMNS=60": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all>\n                    <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up\n                    <hc 机器名|本机为空> --node <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话>\n                    节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话]\n                    [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb\n                    令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的\n                    agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-\n                    rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"-\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '-' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"--\",\"--\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '--' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"--\",\"-v\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '--' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"--\",\"status\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '--' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"--\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --\n"
+ ],
+ "顶层 [\"--he\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"--help\",\"status\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"--help\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"--v\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: ambiguous option: --v could match --version, --verbose\n"
+ ],
+ "顶层 [\"--verb\",\"node\"]": [
+  0,
+  "ctl-linux（控制端）\n",
+  ""
+ ],
+ "顶层 [\"--verbose=\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument -v/--verbose: ignored explicit argument ''\n"
+ ],
+ "顶层 [\"--verbose=1\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument -v/--verbose: ignored explicit argument '1'\n"
+ ],
+ "顶层 [\"--vers\"]": [
+  0,
+  "<VERSION>\n",
+  ""
+ ],
+ "顶层 [\"--version\",\"x\"]": [
+  0,
+  "<VERSION>\n",
+  ""
+ ],
+ "顶层 [\"--x y\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '--x y' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"--x=1\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --x=1\n"
+ ],
+ "顶层 [\"-1\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '-1' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-h\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"-h-\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument -h/--help: ignored explicit argument '-'\n"
+ ],
+ "顶层 [\"-hv\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"-v\",\"--\",\"status\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '--' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-v\",\"--\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --\n"
+ ],
+ "顶层 [\"-v\",\"--help\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"-v\",\"--skill\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --skill\n"
+ ],
+ "顶层 [\"-v\",\"--version\"]": [
+  0,
+  "<VERSION>\n",
+  ""
+ ],
+ "顶层 [\"-v\",\"-x\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -x\n"
+ ],
+ "顶层 [\"-v\",\"claude\",\"x\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n"
+ ],
+ "顶层 [\"-v\",\"claude\"]": [
+  2,
+  "",
+  ""
+ ],
+ "顶层 [\"-v\",\"connect\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'connect' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-v\",\"foo\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'foo' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-v\",\"latency-target\"]": [
+  2,
+  "",
+  ""
+ ],
+ "顶层 [\"-v\",\"launch\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'launch' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-v\",\"node\"]": [
+  0,
+  "ctl-linux（控制端）\n",
+  ""
+ ],
+ "顶层 [\"-v\",\"proxy-connect\",\"a\",\"b\",\"1\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'proxy-connect' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-v\",\"skill\"]": [
+  2,
+  "",
+  "usage: hb skill [-h] {install,status,uninstall} ...\nhb skill: error: the following arguments are required: action\n"
+ ],
+ "顶层 [\"-v\",\"status\",\"-v\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -v\n"
+ ],
+ "顶层 [\"-v\",\"upgrade\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'upgrade' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-v\",\"via\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'via' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-v-\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument -v/--verbose: ignored explicit argument '-'\n"
+ ],
+ "顶层 [\"-v=\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument -v/--verbose: ignored explicit argument ''\n"
+ ],
+ "顶层 [\"-v=1\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument -v/--verbose: ignored explicit argument '1'\n"
+ ],
+ "顶层 [\"-vh\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"-vv\",\"node\"]": [
+  0,
+  "ctl-linux（控制端）\n",
+  ""
+ ],
+ "顶层 [\"-vv-x\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument -v/--verbose: ignored explicit argument '-x'\n"
+ ],
+ "顶层 [\"-vx\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -x\n"
+ ],
+ "顶层 [\"-x y\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: '-x y' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"-x\",\"--\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -x --\n"
+ ],
+ "顶层 [\"-x\",\"-h\"]": [
+  0,
+  "usage: hb [-h] [--version] [-v] <命令> ...\n\nherdr-bevy：hc 优先的 agent 启动、会话恢复与多机器管理\n\npositional arguments:\n  <命令>\n    gemini          启动 Gemini（与 hb launch gemini 相同）\n    grok            启动 Grok（与 hb launch grok 相同）\n    claude          启动 Claude（与 hb launch claude 相同）\n    codex           启动 Codex（与 hb launch codex 相同）\n    status          查看整个舰队的 hc 终端\n    set             切换开关：hb set <节点|all> <yolo|restore|hc_wrap>\n                    <on|off|inherit>\n    config          舰队配置\n    join            把本机接入舰队（首次运行会创建配置仓库）\n    promote         把本机提权为控制端\n    demote          取消本机的控制端角色\n    fleet           节点管理（也可在看板中操作）\n    ssh             SSH 授权矩阵、密钥和节点隔离\n    derp            自建 DERP：状态、derpMap 片段与准入白名单同步\n    gh              GitHub CLI（gh）：各设备的登录账号、权限范围与令牌过期\n    punch-guard     tailscaled 端口守护：端口打不通时自动换到可打洞的端口\n    traffic         VPS 流量：本计费周期的出入站用量与额度告警（有告警时退出码为 1）\n    easytier        EasyTier 备用组网：Tailscale 打洞失效时的 P2P 通道\n    latency         全设备连接延迟矩阵、准备与撤销\n    latency-auth    （内部）受限授权辅助命令\n    latency-worker  （内部）流式延迟工作器\n    latency-target  （内部）目标设备固定探测协议\n    role            角色规则：对照、核对、变更和残留管理\n    node            本机节点身份\n    backup          配置备份\n    secret          机密（age 加密，随配置同步）\n    doctor          检查本机环境\n    monitor         查看各设备的 CPU、内存和磁盘占用（有告警时退出码为 1）\n    service         管理桌面容器：状态、启动、停止或重启\n    open            打开桌面等网页服务：hb open <节点>/<服务>（不带参数列出全部）\n    jump-relay      运行跳板上的 SSH 固定转发命令\n    expose          把服务暴露到 tailnet（或 --off 取消）\n    keep            把常驻命令放进 hc 持久终端：hb keep <名字> -- <命令…>\n    tailscale       在机器上安装并登录 tailscale：hb tailscale up <hc 机器名|本机为空> --node\n                    <节点名>\n    herdr           打开 Herdr 会话并载入它的挂载：hb herdr <会话>\n    session         管理本机与远端 Herdr 会话：新建、挂载、重命名、启停、重启、删除\n    session-picker  （插件）勾选本会话挂载的远程会话\n    session-machines\n                    设置远程会话挂载：hb session-machines <本机会话> 节点/命名会话 …\n    session-route   挂载线路：hb session-route <本机会话> [节点/命名会话] [线路] [--probe]\n    route           连接方式：查看、测速、钉住\n    clash           Clash 网络配置：查看、刷新、验证、应用与回退\n    naming          TUI 命名由 hb 接管（关闭 workbench 的命名，侧栏改用 hb 令牌）\n    board           打开看板\n    board-popup     在 Herdr 的临时覆盖窗格中打开看板\n    shell           管理 hb 写入 shell 启动文件的内容\n    spawn           开一个用户在 Herdr 和 herdr-app 中看得见的 agent、命令或 shell 会话\n    skill           安装或查看各 agent 的 hb、hc、herdr 技能手册\n    rules           按工作区建出项目入口目录并下发定制 AGENTS.md（agent-rules 角色）\n    work            工作台：本机工作树、合并证据、会话与需求/MR 关联\n\noptions:\n  -h, --help        show this help message and exit\n  --version         show program's version number and exit\n  -v, --verbose\n",
+  ""
+ ],
+ "顶层 [\"-x\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -x\n"
+ ],
+ "顶层 [\"connect\",\"a\",\"b\",\"c\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'connect' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"connect\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'connect' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"direct-connect\",\"a\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'direct-connect' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"foo\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'foo' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"latency-target\",\"x\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n"
+ ],
+ "顶层 [\"proxy-connect\",\"a\",\"b\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: argument <命令>: invalid choice: 'proxy-connect' (choose from gemini, grok, claude, codex, status, set, config, join, promote, demote, fleet, ssh, derp, gh, punch-guard, traffic, easytier, latency, latency-auth, latency-worker, latency-target, role, node, backup, secret, doctor, monitor, service, open, jump-relay, expose, forward, keep, tailscale, herdr, session, session-picker, session-machines, session-route, route, clash, naming, board, board-popup, hook, restore, pane-shell, shell-path, shell, daemon, spawn, skill, rules, work)\n"
+ ],
+ "顶层 [\"status\",\"--v\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: ambiguous option: --v could match --version, --verbose\n"
+ ],
+ "顶层 [\"status\",\"--version\"]": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --version\n"
+ ]
+}

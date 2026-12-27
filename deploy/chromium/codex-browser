@@ -1,0 +1,12 @@
+#!/bin/sh
+# 未指定其他浏览器时，把 Codex 的登录页交给同容器 Chromium。
+set -eu
+if [ -z "${BROWSER:-}" ]; then
+    BROWSER=/usr/local/bin/herdr-open-browser
+    export BROWSER
+fi
+# agent 角色会把能自更新的 Codex 装到家目录，有就用它；镜像里的固定版本只作兜底。
+if [ -x /agent-home/.local/bin/codex ]; then
+    exec /agent-home/.local/bin/codex "$@"
+fi
+exec /usr/local/bin/codex-cli "$@"

@@ -1,0 +1,6 @@
+{
+ "exit": 0,
+ "stdout": [
+  "HB_NO_SERVICE：跳过服务启动；注册 Herdr 插件失败：contract stub: herdr plugin link <SANDBOX>/config/herdr-plugin --enabled"
+ ]
+}

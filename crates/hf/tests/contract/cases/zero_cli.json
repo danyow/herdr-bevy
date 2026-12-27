@@ -1,0 +1,451 @@
+{
+ "arg_cases": [
+  [
+   "session",
+   "-x",
+   "ls"
+  ],
+  [
+   "session",
+   "-x",
+   "ls",
+   "--bogus"
+  ],
+  [
+   "session",
+   "-x"
+  ],
+  [
+   "session",
+   "-x",
+   "bogus"
+  ],
+  [
+   "session",
+   "--h",
+   "ls"
+  ],
+  [
+   "session",
+   "-x",
+   "ls",
+   "-h"
+  ],
+  [
+   "session",
+   "ls",
+   "-x"
+  ],
+  [
+   "session",
+   "--"
+  ],
+  [
+   "session",
+   "--",
+   "ls"
+  ],
+  [
+   "session",
+   "--",
+   "bogus"
+  ],
+  [
+   "session",
+   "-x",
+   "--",
+   "ls"
+  ],
+  [
+   "session",
+   "-hx",
+   "ls"
+  ],
+  [
+   "session",
+   "--help=1",
+   "ls"
+  ],
+  [
+   "session",
+   "-1",
+   "ls"
+  ],
+  [
+   "session",
+   "-x",
+   "mount",
+   "-h"
+  ],
+  [
+   "session",
+   "-x",
+   "rename"
+  ],
+  [
+   "session",
+   "-y",
+   "-x",
+   "start",
+   "a",
+   "b"
+  ],
+  [
+   "session",
+   "-x",
+   "delete",
+   "--keep"
+  ],
+  [
+   "rules",
+   "-x",
+   "status"
+  ],
+  [
+   "rules",
+   "-x",
+   "status",
+   "--bogus"
+  ],
+  [
+   "rules",
+   "-x"
+  ],
+  [
+   "rules",
+   "-x",
+   "bogus"
+  ],
+  [
+   "rules",
+   "--h",
+   "sync"
+  ],
+  [
+   "rules",
+   "-x",
+   "sync",
+   "--help"
+  ],
+  [
+   "rules",
+   "--",
+   "status"
+  ]
+ ],
+ "connect_cases": [
+  {
+   "title": "节点名",
+   "argv": [
+    "connect",
+    {
+     "hex": "78ff"
+    }
+   ],
+   "env": {}
+  },
+  {
+   "title": "节点名带后缀",
+   "argv": [
+    "connect",
+    {
+     "hex": "6d6163e4b82e6866"
+    }
+   ],
+   "env": {}
+  },
+  {
+   "title": "线路",
+   "argv": [
+    "connect",
+    "mac-arm",
+    {
+     "hex": "7669613aff"
+    }
+   ],
+   "env": {}
+  },
+  {
+   "title": "本机线路",
+   "argv": [
+    "connect",
+    "mac-arm",
+    {
+     "hex": "77ff78"
+    }
+   ],
+   "env": {}
+  },
+  {
+   "title": "线路格式错误",
+   "argv": [
+    "connect",
+    "mac-arm",
+    {
+     "hex": "7669613aff2f61"
+    }
+   ],
+   "env": {}
+  },
+  {
+   "title": "环境变量跳板",
+   "argv": [
+    "connect",
+    "mac-arm"
+   ],
+   "env": {
+    "HB_CONNECT_VIA": {
+     "hex": "fe"
+    }
+   }
+  },
+  {
+   "title": "环境变量线路",
+   "argv": [
+    "connect",
+    "mac-arm"
+   ],
+   "env": {
+    "HB_CONNECT_ROUTE": {
+     "hex": "6180"
+    }
+   }
+  },
+  {
+   "title": "参数优先于环境变量",
+   "argv": [
+    "connect",
+    "mac-arm",
+    "via:nope"
+   ],
+   "env": {
+    "HB_CONNECT_VIA": {
+     "hex": "fe"
+    }
+   }
+  }
+ ],
+ "toml_cases": [
+  {
+   "title": "会话别名",
+   "argv": [
+    "session",
+    "rename",
+    "mac/x",
+    "新别名"
+   ],
+   "files": {
+    "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[nodes.mac-arm.services.web]\nlabel = \"网页\"\nport = 8080\n\n[sessions.side]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/side\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n",
+    "__git__": ""
+   }
+  },
+  {
+   "title": "清除会话别名",
+   "argv": [
+    "session",
+    "rename",
+    "mac/dev",
+    "--clear"
+   ],
+   "files": {
+    "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[nodes.mac-arm.services.web]\nlabel = \"网页\"\nport = 8080\n\n[sessions.side]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/side\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n",
+    "__git__": ""
+   }
+  },
+  {
+   "title": "节点改名预览",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "mac2"
+   ],
+   "files": {
+    "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[nodes.mac-arm.services.web]\nlabel = \"网页\"\nport = 8080\n\n[sessions.side]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/side\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n",
+    "__git__": ""
+   }
+  },
+  {
+   "title": "节点改名",
+   "argv": [
+    "fleet",
+    "rename",
+    "mac-arm",
+    "mac2",
+    "--apply"
+   ],
+   "files": {
+    "config/fleet/fleet.toml": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[nodes.mac-arm.services.web]\nlabel = \"网页\"\nport = 8080\n\n[sessions.side]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/side\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n",
+    "__git__": ""
+   }
+  }
+ ],
+ "ooo_fleet": "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[nodes.mac-arm.services.web]\nlabel = \"网页\"\nport = 8080\n\n[sessions.side]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/side\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n",
+ "rules_cases": [
+  {
+   "title": "类型属性",
+   "files": {
+    "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+    "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+    "config/fleet/fleet.toml": "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n",
+    "home/src/alpha/.git/HEAD": "x\n",
+    "home/src/beta/.git/HEAD": "x\n",
+    "home/src/gamma/.git/HEAD": "x\n",
+    "home/src/skipme/.git/HEAD": "x\n",
+    "home/src/nogit/readme": "x\n",
+    "home/src/.hidden/.git/HEAD": "x\n",
+    "home/entries/boxy/src/beta/AGENTS.md": "手写的规范\n",
+    "home/entries/boxy/src/gone/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/notes.txt": "保留\n",
+    "home/entries/oldalias/src/alpha/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/oldalias/src/alpha/mine.txt": "随目录迁移\n",
+    "home/entries/flat/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "config/fleet/agent-rules/_common.md": "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n",
+    "config/fleet/agent-rules/alpha.md": "alpha 专属：{via_alias} {device_alias} {entry}\n",
+    "config/fleet/agent-rules/_entry.md": "{project.__class__}|{project.__class__!r:>16}|{device.__class__!a}\n",
+    "home/src/z​ é　😀͸/.git/HEAD": "x\n"
+   }
+  },
+  {
+   "title": "类型属性带格式说明",
+   "files": {
+    "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+    "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+    "config/fleet/fleet.toml": "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n",
+    "home/src/alpha/.git/HEAD": "x\n",
+    "home/src/beta/.git/HEAD": "x\n",
+    "home/src/gamma/.git/HEAD": "x\n",
+    "home/src/skipme/.git/HEAD": "x\n",
+    "home/src/nogit/readme": "x\n",
+    "home/src/.hidden/.git/HEAD": "x\n",
+    "home/entries/boxy/src/beta/AGENTS.md": "手写的规范\n",
+    "home/entries/boxy/src/gone/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/notes.txt": "保留\n",
+    "home/entries/oldalias/src/alpha/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/oldalias/src/alpha/mine.txt": "随目录迁移\n",
+    "home/entries/flat/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "config/fleet/agent-rules/_common.md": "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n",
+    "config/fleet/agent-rules/alpha.md": "alpha 专属：{via_alias} {device_alias} {entry}\n",
+    "config/fleet/agent-rules/_entry.md": "{project.__class__:>5}\n",
+    "home/src/z​ é　😀͸/.git/HEAD": "x\n"
+   }
+  },
+  {
+   "title": "Unicode 数字的宽度与下标",
+   "files": {
+    "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+    "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+    "config/fleet/fleet.toml": "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n",
+    "home/src/alpha/.git/HEAD": "x\n",
+    "home/src/beta/.git/HEAD": "x\n",
+    "home/src/gamma/.git/HEAD": "x\n",
+    "home/src/skipme/.git/HEAD": "x\n",
+    "home/src/nogit/readme": "x\n",
+    "home/src/.hidden/.git/HEAD": "x\n",
+    "home/entries/boxy/src/beta/AGENTS.md": "手写的规范\n",
+    "home/entries/boxy/src/gone/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/notes.txt": "保留\n",
+    "home/entries/oldalias/src/alpha/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/oldalias/src/alpha/mine.txt": "随目录迁移\n",
+    "home/entries/flat/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "config/fleet/agent-rules/_common.md": "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n",
+    "config/fleet/agent-rules/alpha.md": "alpha 专属：{via_alias} {device_alias} {entry}\n",
+    "config/fleet/agent-rules/_entry.md": "{project:٥}|{project[٠]}|{device:^١٢.٣}\n",
+    "home/src/z​ é　😀͸/.git/HEAD": "x\n"
+   }
+  },
+  {
+   "title": "repr 可打印性",
+   "files": {
+    "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+    "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+    "config/fleet/fleet.toml": "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n",
+    "home/src/alpha/.git/HEAD": "x\n",
+    "home/src/beta/.git/HEAD": "x\n",
+    "home/src/gamma/.git/HEAD": "x\n",
+    "home/src/skipme/.git/HEAD": "x\n",
+    "home/src/nogit/readme": "x\n",
+    "home/src/.hidden/.git/HEAD": "x\n",
+    "home/entries/boxy/src/beta/AGENTS.md": "手写的规范\n",
+    "home/entries/boxy/src/gone/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/notes.txt": "保留\n",
+    "home/entries/oldalias/src/alpha/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/oldalias/src/alpha/mine.txt": "随目录迁移\n",
+    "home/entries/flat/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "config/fleet/agent-rules/_common.md": "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n",
+    "config/fleet/agent-rules/alpha.md": "alpha 专属：{via_alias} {device_alias} {entry}\n",
+    "config/fleet/agent-rules/_entry.md": "{project!r}|{project!a}|{via_alias!r}\n",
+    "home/src/z​ é　😀͸/.git/HEAD": "x\n"
+   }
+  }
+ ],
+ "refusals": [
+  {
+   "title": "模板取用 str 的方法",
+   "argv": [
+    "rules",
+    "sync"
+   ],
+   "files": {
+    "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+    "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+    "config/fleet/fleet.toml": "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n",
+    "home/src/alpha/.git/HEAD": "x\n",
+    "home/src/beta/.git/HEAD": "x\n",
+    "home/src/gamma/.git/HEAD": "x\n",
+    "home/src/skipme/.git/HEAD": "x\n",
+    "home/src/nogit/readme": "x\n",
+    "home/src/.hidden/.git/HEAD": "x\n",
+    "home/entries/boxy/src/beta/AGENTS.md": "手写的规范\n",
+    "home/entries/boxy/src/gone/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/notes.txt": "保留\n",
+    "home/entries/oldalias/src/alpha/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/oldalias/src/alpha/mine.txt": "随目录迁移\n",
+    "home/entries/flat/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "config/fleet/agent-rules/_common.md": "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n",
+    "config/fleet/agent-rules/alpha.md": "alpha 专属：{via_alias} {device_alias} {entry}\n",
+    "config/fleet/agent-rules/_entry.md": "{project.upper}\n"
+   },
+   "expected": "hb: agent-rules 模板用到了本程序无法复现的写法：取用了 str 的内部属性或方法 upper，模板里不能用；未做任何修改\n"
+  },
+  {
+   "title": "模板宽度过大",
+   "argv": [
+    "rules",
+    "status"
+   ],
+   "files": {
+    "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+    "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n",
+    "config/fleet/fleet.toml": "[agents.claude]\nrules_files = [\"AGENTS.md\", \"CLAUDE.md\"]\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"agent-custom\", \"workspace-hc\", \"agent-rules\"]\n\n[[nodes.ctl-linux.workspace.sources]]\nsource = \"box-mnt\"\nvia = \"box\"\npaths = [\"src\"]\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\", \"temp-controller\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\nform = \"pc\"\nroles = [\"workspace-mount\"]\n\n[nodes.mac-arm.workspace]\nsource = \"box-mnt\"\nmount = \"sshfs\"\npaths = [\"/srv/work\"]\n\n[node_aliases]\nbox-mnt = \"boxy\"\nmac-arm = \"mac\"\n\n[role_params.ctl-linux.agent-rules]\nroot = \"~/entries\"\nexclude = [\"skip*\", \".*\"]\n\n[role_params.box-mnt.temp-controller]\nreason = \"过渡用\"\n",
+    "home/src/alpha/.git/HEAD": "x\n",
+    "home/src/beta/.git/HEAD": "x\n",
+    "home/src/gamma/.git/HEAD": "x\n",
+    "home/src/skipme/.git/HEAD": "x\n",
+    "home/src/nogit/readme": "x\n",
+    "home/src/.hidden/.git/HEAD": "x\n",
+    "home/entries/boxy/src/beta/AGENTS.md": "手写的规范\n",
+    "home/entries/boxy/src/gone/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/boxy/src/kept/notes.txt": "保留\n",
+    "home/entries/oldalias/src/alpha/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "home/entries/oldalias/src/alpha/mine.txt": "随目录迁移\n",
+    "home/entries/flat/AGENTS.md": "<!-- 由 hb rules 生成；修改请编辑舰队配置的 agent-rules/，本文件会被覆盖。 -->\n\n旧内容\n",
+    "config/fleet/agent-rules/_common.md": "## 通用\n\n- {project} 位于 {repo}，未知 {unknown}，字面 {{x}}。\r\n",
+    "config/fleet/agent-rules/alpha.md": "alpha 专属：{via_alias} {device_alias} {entry}\n",
+    "config/fleet/agent-rules/_entry.md": "{project:2000000}\n"
+   },
+   "expected": "hb: agent-rules 模板用到了本程序无法复现的写法：格式说明的宽度 2000000 超过 1048576；未做任何修改\n"
+  }
+ ],
+ "py_stub": "#!/bin/sh\necho \"$@\" >> \"$HB_PY_MARK\"\nexit 99\n",
+ "git_env": {
+  "GIT_AUTHOR_DATE": "2001-02-03T04:05:06Z",
+  "GIT_COMMITTER_DATE": "2001-02-03T04:05:06Z"
+ }
+}

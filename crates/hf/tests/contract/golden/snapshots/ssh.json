@@ -1,0 +1,1420 @@
+{
+ "active_policy：ssh external list": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "我的手机（phone） · 角色 mobile\n  SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\n  可登录：ctl、gone\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh isolate box --reason x": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "box-mnt · 撤销授权\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 无\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh isolate ctl --reason x --level network": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "ctl-linux · 整机断网\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 box-mnt、gone、vps-a\n途经此节点的机器、跳板和容器 box-mnt、mac-arm\nctl 的服务 chromium\n停止相关 hc、桌面转发和登记的反向隧道\n切断登记的网络与业务流量，请确认带外救援入口\n线路 other-networks · 从机外阻断其余公网、局域网和业务入口，并验证已有连接\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "策略 6 · 已启用\nbox-mnt / <USER> · 授权 ctl-linux, gone\nctl-linux / <USER> · 授权 gone, phone\ngone / bob · 授权 ctl-linux, phone\nmac-arm / alice · 授权 无\n我的手机（外部发起端）· 可登录 ctl-linux, gone\nvps-a / root · 授权 ctl-linux, gone\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan --activate": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "策略 6 · 已启用\nbox-mnt / <USER> · 授权 ctl-linux, gone\nctl-linux / <USER> · 授权 gone, phone\ngone / bob · 授权 ctl-linux, phone\nmac-arm / alice · 授权 无\n我的手机（外部发起端）· 可登录 ctl-linux, gone\nvps-a / root · 授权 ctl-linux, gone\n启用前回读所有接收端的暂存区块，核对后撤下旧控制端授权\n尚待接入 spare\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate box --level network": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "box-mnt · 整机断网\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 无\n停止相关 hc、桌面转发和登记的反向隧道\n切断登记的网络与业务流量，请确认带外救援入口\n线路 container · container\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate ctl": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "ctl-linux · 撤销授权\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 box-mnt、gone、vps-a\n途经此节点的机器、跳板和容器 box-mnt、mac-arm\nctl 的服务 chromium\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate ctl-linux --level sessions": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "ctl-linux · 切断管理连接\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 box-mnt、gone、vps-a\n途经此节点的机器、跳板和容器 box-mnt、mac-arm\nctl 的服务 chromium\n停止相关 hc、桌面转发和登记的反向隧道\n线路 other-management · 核对手工 SSH、Tailscale SSH 和与业务共用的管理线路\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate mac --level keys": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：当前等级更高，请通过恢复流程处理\n"
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate mac --level network": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "mac-arm · 整机断网\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 无\n停止相关 hc、桌面转发和登记的反向隧道\n切断登记的网络与业务流量，请确认带外救援入口\n线路 fw · manual\n线路 tn · tailscale\n线路 other-networks · 从机外阻断其余公网、局域网和业务入口，并验证已有连接\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate nowhere": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：舰队中没有机器或外部发起端 nowhere\n"
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate phone --level network": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：外部发起端只能撤销授权（1 级）\n"
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate spare": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先启用策略并纳管要隔离的机器\n"
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate vps --level sessions": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "vps-a · 切断管理连接\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 无\n停止相关 hc、桌面转发和登记的反向隧道\n线路 other-management · 核对手工 SSH、Tailscale SSH 和与业务共用的管理线路\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh plan --isolate 我的手机": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "phone · 撤销授权\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 ctl-linux、gone\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh status": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 策略 6 · 已启用\n角色授权：controller → 全部受管机器；mobile → workstation；retired-role → 全部受管机器；workstation → 全部受管机器\n  下一步：角色目录中的 SSH 授权已变更，运行 hb ssh sync 预览，再加 --apply\nbox / <USER> · 仅接收 · 失败 · Permission denied (publickey)\n  下一步：运行 hb ssh adopt box-mnt 预览，确认后加 --apply 补齐\n  → ctl · 拒绝 · 默认拒绝 · 已验证\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nctl / <USER> · controller、workstation · 已验证 · 授权已回读\n  SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\n  → box · 允许 · controller 角色 · 失败\n  → gone · 允许 · controller 角色 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 允许 · controller 角色 · 待同步\ngone / bob · workstation · 待同步 · 等待回读\n  SHA256:/Ej1qEhL9JcyG3jdu1auyiZBMGX2KH2+zfcBRSuB1jM\n  → box · 允许 · workstation 角色 · 失败\n  → ctl · 允许 · workstation 角色 · 已验证\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 允许 · workstation 角色 · 待同步\nmac / alice · workstation · 待同步 · 等待回读\n  → box · 拒绝 · 机器隔离 · 失败\n  → ctl · 拒绝 · 机器隔离 · 已验证\n  → gone · 拒绝 · 机器隔离 · 待同步\n  → vps · 拒绝 · 机器隔离 · 待同步\n  整机断网 · 设备丢失\n  线路 fw · 待人工 · 请从机外核对并记录\n  线路 tn · 已验证 · 设备批准已撤销\n  线路 other-networks · 待人工 · 从机外阻断其余公网、局域网和业务入口，并验证已有连接\n  对端会话 box-mnt · 待同步 · 等待回读\n  对端会话 ctl-linux · 待同步 · 等待回读\n  对端会话 gone · 待同步 · 等待回读\n我的手机 · mobile · 外部 · 外部发起端只发起登录，无需投递\n  SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\n  → box · 拒绝 · 默认拒绝 · 失败\n  → ctl · 允许 · mobile 角色 · 已验证\n  → gone · 允许 · mobile 角色 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nspare · 未纳管\nvps / root · 仅接收 · 待同步 · 等待回读\n  → box · 拒绝 · 默认拒绝 · 失败\n  → ctl · 拒绝 · 默认拒绝 · 已验证\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh status --json": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\n  \"active\": true,\n  \"devices\": {\n    \"box-mnt\": {\n      \"account\": \"<USER>\",\n      \"alias\": \"box\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"运行 hb ssh adopt box-mnt 预览，确认后加 --apply 补齐\",\n      \"keys\": [],\n      \"kind\": \"mount\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"at\": 1,\n        \"detail\": \"Permission denied (publickey)\",\n        \"revision\": 6,\n        \"status\": \"失败\"\n      },\n      \"role_label\": \"仅接收\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"ctl-linux\": {\n      \"account\": \"<USER>\",\n      \"alias\": \"ctl\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"keys\": [\n        \"SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"at\": 1,\n        \"detail\": \"授权已回读\",\n        \"revision\": 6,\n        \"status\": \"已验证\"\n      },\n      \"role_label\": \"controller、workstation\",\n      \"roles\": [\n        \"controller\",\n        \"workstation\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"gone\": {\n      \"account\": \"bob\",\n      \"alias\": \"gone\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"\",\n      \"keys\": [\n        \"SHA256:/Ej1qEhL9JcyG3jdu1auyiZBMGX2KH2+zfcBRSuB1jM\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"workstation\",\n      \"roles\": [\n        \"workstation\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"mac-arm\": {\n      \"account\": \"alice\",\n      \"alias\": \"mac\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"\",\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 3,\n      \"network\": {\n        \"fw\": {\n          \"detail\": \"请从机外核对并记录\",\n          \"kind\": \"manual\",\n          \"status\": \"待人工\"\n        },\n        \"other-networks\": {\n          \"detail\": \"从机外阻断其余公网、局域网和业务入口，并验证已有连接\",\n          \"kind\": \"manual\",\n          \"status\": \"待人工\"\n        },\n        \"tn\": {\n          \"at\": 1,\n          \"detail\": \"设备批准已撤销\",\n          \"kind\": \"tailscale\",\n          \"revision\": 4,\n          \"status\": \"已验证\"\n        }\n      },\n      \"reason\": \"设备丢失\",\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"workstation\",\n      \"roles\": [\n        \"workstation\"\n      ],\n      \"sessions\": {\n        \"box-mnt\": {\n          \"detail\": \"等待回读\",\n          \"status\": \"待同步\"\n        },\n        \"ctl-linux\": {\n          \"detail\": \"等待回读\",\n          \"status\": \"待同步\"\n        },\n        \"gone\": {\n          \"detail\": \"等待回读\",\n          \"status\": \"待同步\"\n        }\n      },\n      \"workspace\": null\n    },\n    \"phone\": {\n      \"account\": \"\",\n      \"alias\": \"我的手机\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": true,\n      \"keys\": [\n        \"SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"外部发起端只发起登录，无需投递\",\n        \"status\": \"外部\"\n      },\n      \"role_label\": \"mobile\",\n      \"roles\": [\n        \"mobile\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"spare\": {\n      \"account\": \"alice\",\n      \"alias\": \"spare\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"vps-a\": {\n      \"account\": \"root\",\n      \"alias\": \"vps\",\n      \"endpoint\": {\n        \"host\": \"198.51.100.7\",\n        \"port\": 22\n      },\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"\",\n      \"keys\": [],\n      \"kind\": \"ssh\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"仅接收\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    }\n  },\n  \"grants\": {\n    \"controller\": [\n      \"*\"\n    ],\n    \"mobile\": [\n      \"workstation\"\n    ],\n    \"retired-role\": [\n      \"*\"\n    ],\n    \"workstation\": [\n      \"*\"\n    ]\n  },\n  \"grants_drift\": true,\n  \"initialized\": true,\n  \"matrix\": {\n    \"box-mnt\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"ctl-linux\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"controller 角色\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": true,\n        \"reason\": \"controller 角色\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": true,\n        \"reason\": \"controller 角色\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"gone\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"workstation 角色\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"workstation 角色\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": true,\n        \"reason\": \"workstation 角色\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"mac-arm\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"phone\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"mobile 角色\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": true,\n        \"reason\": \"mobile 角色\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"spare\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"vps-a\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      }\n    }\n  },\n  \"operator\": true,\n  \"problem\": \"\",\n  \"revision\": 6\n}\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh sync": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "角色 retired-role 可登录：全部受管机器 → 无\n角色 temp-controller 可登录：无 → 全部受管机器\n角色 workspace-hc 可登录：无 → 自己的工作区来源\n角色 workspace-mount 可登录：无 → 自己的工作区来源\ngone：workstation → 仅接收\n跳板 ctl → mac：无 → 10.1.2.3:2200、100.64.0.5:22、mac-arm:22\n预览完成，加 --apply 签名并下发\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh sync ctl": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 授权与舰队角色一致\n这些机器还没有回读到当前策略，旧授权可能仍然有效：box-mnt、gone、mac-arm、vps-a；下一步：hb ssh apply\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh sync mac": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 授权与舰队角色一致\n这些机器还没有回读到当前策略，旧授权可能仍然有效：box-mnt、gone、mac-arm、vps-a；下一步：hb ssh apply\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：ssh sync nope": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：舰队中没有机器 nope\n"
+   ]
+  ]
+ },
+ "active_policy：ssh sync spare": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "spare 尚未纳管 SSH 授权\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：回执日志损坏": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：ssh-operations.json 内容无效\n"
+   ]
+  ]
+ },
+ "active_policy：签名不符 ssh external list": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：SSH 策略签名无效\n"
+   ]
+  ]
+ },
+ "active_policy：签名不符 ssh plan": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：SSH 策略签名无效\n"
+   ]
+  ]
+ },
+ "active_policy：签名不符 ssh status": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 策略 0 · 准备阶段\nSSH 策略签名无效\nbox · 未纳管\nctl · 未纳管\nmac · 未纳管\nspare · 未纳管\nvps · 未纳管\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：签名不符 ssh status --json": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\n  \"active\": false,\n  \"devices\": {\n    \"box-mnt\": {\n      \"account\": \"agent\",\n      \"alias\": \"box\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"ctl-linux\": {\n      \"account\": \"alice\",\n      \"alias\": \"ctl\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"mac-arm\": {\n      \"account\": \"alice\",\n      \"alias\": \"mac\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"spare\": {\n      \"account\": \"alice\",\n      \"alias\": \"spare\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"vps-a\": {\n      \"account\": \"root\",\n      \"alias\": \"vps\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"ssh\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    }\n  },\n  \"grants\": {},\n  \"grants_drift\": false,\n  \"initialized\": true,\n  \"matrix\": {\n    \"box-mnt\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"ctl-linux\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"mac-arm\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"spare\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"vps-a\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      }\n    }\n  },\n  \"operator\": false,\n  \"problem\": \"SSH 策略签名无效\",\n  \"revision\": 0\n}\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：非运维端 ssh status": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 策略 6 · 已启用\n角色授权：controller → 全部受管机器；mobile → workstation；retired-role → 全部受管机器；workstation → 全部受管机器\n  下一步：角色目录中的 SSH 授权已变更，运行 hb ssh sync 预览，再加 --apply\nbox / <USER> · 仅接收 · 失败 · Permission denied (publickey)\n  下一步：运行 hb ssh adopt box-mnt 预览，确认后加 --apply 补齐\n  → ctl · 拒绝 · 默认拒绝 · 已验证\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nctl / <USER> · controller、workstation · 已验证 · 授权已回读\n  SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\n  → box · 允许 · controller 角色 · 失败\n  → gone · 允许 · controller 角色 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 允许 · controller 角色 · 待同步\ngone / bob · workstation · 待同步 · 等待回读\n  SHA256:/Ej1qEhL9JcyG3jdu1auyiZBMGX2KH2+zfcBRSuB1jM\n  → box · 允许 · workstation 角色 · 失败\n  → ctl · 允许 · workstation 角色 · 已验证\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 允许 · workstation 角色 · 待同步\nmac / alice · workstation · 待同步 · 等待回读\n  → box · 拒绝 · 机器隔离 · 失败\n  → ctl · 拒绝 · 机器隔离 · 已验证\n  → gone · 拒绝 · 机器隔离 · 待同步\n  → vps · 拒绝 · 机器隔离 · 待同步\n  整机断网 · 设备丢失\n  线路 fw · 待人工 · 请从机外核对并记录\n  线路 tn · 已验证 · 设备批准已撤销\n  线路 other-networks · 待人工 · 从机外阻断其余公网、局域网和业务入口，并验证已有连接\n  对端会话 box-mnt · 待同步 · 等待回读\n  对端会话 ctl-linux · 待同步 · 等待回读\n  对端会话 gone · 待同步 · 等待回读\n我的手机 · mobile · 外部 · 外部发起端只发起登录，无需投递\n  SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\n  → box · 拒绝 · 默认拒绝 · 失败\n  → ctl · 允许 · mobile 角色 · 已验证\n  → gone · 允许 · mobile 角色 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nspare · 未纳管\nvps / root · 仅接收 · 待同步 · 等待回读\n  → box · 拒绝 · 默认拒绝 · 失败\n  → ctl · 拒绝 · 默认拒绝 · 已验证\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 机器隔离 · 待同步\n",
+    ""
+   ]
+  ]
+ },
+ "active_policy：非运维端 ssh sync": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请在持有 SSH 策略签名私钥的运维端操作；带 secrets 角色的设备会自动获得\n"
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh external list": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "phone · 角色 mobile\n  SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\n  可登录：ctl\n",
+    ""
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh plan --activate": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "策略 3 · 准备阶段\nctl-linux / <USER> · 授权 phone\nphone（外部发起端）· 可登录 ctl-linux\nspare / alice · 授权 ctl-linux\n启用前回读所有接收端的暂存区块，核对后撤下旧控制端授权\n尚待接入 box-mnt、mac-arm\n",
+    ""
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh plan --isolate ctl": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先启用策略并纳管要隔离的机器\n"
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh status": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 策略 3 · 准备阶段\n角色授权：controller → 全部受管机器；mobile → workstation；temp-controller → 全部受管机器；workspace-hc → 自己的工作区来源；workspace-mount → 自己的工作区来源；workstation → 全部受管机器\nbox · 未纳管\nctl / <USER> · controller、workstation · 待同步 · 等待回读\n  SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\n  → spare · 允许 · controller 角色 · 待同步\nmac · 未纳管\nphone · mobile · 外部 · 外部发起端只发起登录，无需投递\n  SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\n  → ctl · 允许 · mobile 角色 · 待同步\n  → spare · 拒绝 · 默认拒绝 · 待同步\nspare / alice · 仅接收 · 待同步 · 等待回读\n  下一步：舰队角色对应 mobile，运行 hb ssh sync spare --apply 同步\n  → ctl · 拒绝 · 默认拒绝 · 待同步\nvps · 未纳管\n",
+    ""
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh status --json": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\n  \"active\": false,\n  \"devices\": {\n    \"box-mnt\": {\n      \"account\": \"agent\",\n      \"alias\": \"box\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"ctl-linux\": {\n      \"account\": \"<USER>\",\n      \"alias\": \"ctl\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"\",\n      \"keys\": [\n        \"SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"controller、workstation\",\n      \"roles\": [\n        \"controller\",\n        \"workstation\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"mac-arm\": {\n      \"account\": \"alice\",\n      \"alias\": \"mac\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"phone\": {\n      \"account\": \"\",\n      \"alias\": \"phone\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": true,\n      \"keys\": [\n        \"SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"外部发起端只发起登录，无需投递\",\n        \"status\": \"外部\"\n      },\n      \"role_label\": \"mobile\",\n      \"roles\": [\n        \"mobile\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"spare\": {\n      \"account\": \"alice\",\n      \"alias\": \"spare\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"舰队角色对应 mobile，运行 hb ssh sync spare --apply 同步\",\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"仅接收\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"vps-a\": {\n      \"account\": \"root\",\n      \"alias\": \"vps\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"ssh\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    }\n  },\n  \"grants\": {\n    \"controller\": [\n      \"*\"\n    ],\n    \"mobile\": [\n      \"workstation\"\n    ],\n    \"temp-controller\": [\n      \"*\"\n    ],\n    \"workspace-hc\": [\n      \"@workspace-source\"\n    ],\n    \"workspace-mount\": [\n      \"@workspace-source\"\n    ],\n    \"workstation\": [\n      \"*\"\n    ]\n  },\n  \"grants_drift\": false,\n  \"initialized\": true,\n  \"matrix\": {\n    \"box-mnt\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"ctl-linux\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": true,\n        \"reason\": \"controller 角色\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"mac-arm\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"phone\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"mobile 角色\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"spare\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"vps-a\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      }\n    }\n  },\n  \"operator\": true,\n  \"problem\": \"\",\n  \"revision\": 3\n}\n",
+    ""
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh sync": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "spare：无 → mobile\n预览完成，加 --apply 签名并下发\n",
+    ""
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh sync ctl": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 授权与舰队角色一致\n",
+    ""
+   ]
+  ]
+ },
+ "draft_policy：准备阶段 ssh sync spare": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "spare：无 → mobile\n预览完成，加 --apply 签名并下发\n",
+    ""
+   ]
+  ]
+ },
+ "draft_policy：没有外部发起端": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "还没有外部发起端。登记：hb ssh external add <名称> --role <角色> --public-key <文件>\n",
+    ""
+   ]
+  ]
+ },
+ "key：公钥无效": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：需要一行 OpenSSH 公钥\n"
+   ]
+  ]
+ },
+ "key：用法": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n"
+   ],
+   [
+    0,
+    "usage: hb ssh key [-h] [--new]\n\noptions:\n  -h, --help  show this help message and exit\n  --new       生成一代新的专用密钥\n",
+    ""
+   ]
+  ]
+ },
+ "key：私钥缺失": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：本机专用登录私钥缺失，请用 --new 生成新密钥并重新登记\n"
+   ]
+  ]
+ },
+ "pin：ssh pin": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh pin [-h] [--minimum MINIMUM] 公钥文件\nhb ssh pin: error: the following arguments are required: 公钥文件\n"
+   ]
+  ]
+ },
+ "pin：ssh pin ": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：需要一行 OpenSSH 公钥\n"
+   ]
+  ]
+ },
+ "pin：ssh pin -h": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "usage: hb ssh pin [-h] [--minimum MINIMUM] 公钥文件\n\npositional arguments:\n  公钥文件\n\noptions:\n  -h, --help         show this help message and exit\n  --minimum MINIMUM  最低接受的策略版本\n",
+    ""
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/bin.pub": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n"
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/nope.pub": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：[Errno 2] No such file or directory: '<SANDBOX>/nope.pub'\n"
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/rsa.pub": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：不支持的 SSH 公钥类型\n"
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub": {
+  "files": {
+   "config/ssh-authority.json": "{\"key\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFMa8jbDA7R3dJ5cSQfpe1wqYOJSEFBpPgjyc603axEu\",\"minimum\":1}\n"
+  },
+  "steps": [
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub --min 4": {
+  "files": {
+   "config/ssh-authority.json": "{\"key\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFMa8jbDA7R3dJ5cSQfpe1wqYOJSEFBpPgjyc603axEu\",\"minimum\":4}\n"
+  },
+  "steps": [
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub --minimum": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh pin [-h] [--minimum MINIMUM] 公钥文件\nhb ssh pin: error: argument --minimum: expected one argument\n"
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub --minimum  7": {
+  "files": {
+   "config/ssh-authority.json": "{\"key\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFMa8jbDA7R3dJ5cSQfpe1wqYOJSEFBpPgjyc603axEu\",\"minimum\":7}\n"
+  },
+  "steps": [
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub --minimum -3": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：最低策略版本必须大于零\n"
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub --minimum 0": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：最低策略版本必须大于零\n"
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub --minimum 5 / ssh pin <SANDBOX>/signer.pub --minimum 2": {
+  "files": {
+   "config/ssh-authority.json": "{\"key\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFMa8jbDA7R3dJ5cSQfpe1wqYOJSEFBpPgjyc603axEu\",\"minimum\":5}\n"
+  },
+  "steps": [
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ],
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub --minimum x": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh pin [-h] [--minimum MINIMUM] 公钥文件\nhb ssh pin: error: argument --minimum: invalid int value: 'x'\n"
+   ]
+  ]
+ },
+ "pin：ssh pin <SANDBOX>/signer.pub / ssh pin <SANDBOX>/other.pub": {
+  "files": {
+   "config/ssh-authority.json": "{\"key\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFMa8jbDA7R3dJ5cSQfpe1wqYOJSEFBpPgjyc603axEu\",\"minimum\":1}\n"
+  },
+  "steps": [
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ],
+   [
+    1,
+    "",
+    "hb ssh：本机已固定另一把运维签名公钥\n"
+   ]
+  ]
+ },
+ "pin：ssh pin a b": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: b\n"
+   ]
+  ]
+ },
+ "pin：最低版本是浮点数": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ]
+  ]
+ },
+ "pin：标准输入": {
+  "files": {
+   "config/ssh-authority.json": "{\"key\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFMa8jbDA7R3dJ5cSQfpe1wqYOJSEFBpPgjyc603axEu\",\"minimum\":3}\n"
+  },
+  "steps": [
+   [
+    0,
+    "已固定运维签名公钥 SHA256:5hsJy6BQOO3veIXAjTj7Jvp3BWPUN4Zc5DDUGb4esHQ\n",
+    ""
+   ]
+  ]
+ },
+ "pin：标准输入非 UTF-8": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：需要一行 OpenSSH 公钥\n"
+   ]
+  ]
+ },
+ "pin：签名公钥文件损坏": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：ssh-authority.json 内容无效\n"
+   ]
+  ]
+ },
+ "receive：BOM": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：NaN": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略内容无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：apply 后再 apply、check": {
+  "files": {
+   "home/.ssh/.authorized_keys.hf-lock": "",
+   "home/.ssh/.authorized_keys.hf-revision": "{\"revision\": 6, \"digest\": \"<DIGEST>\"}",
+   "home/.ssh/authorized_keys": "ssh-ed25519 AAAA手工 manual\n# >>> herdr-fleet SSH 授权（由 hf 管理）>>>\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od hf:gone\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub hf:phone\n# <<< herdr-fleet SSH 授权 <<<\n",
+   "home/.ssh/config": "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n",
+   "home/.ssh/hf_config": "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf mac.hf\n    # 警告：mac-arm 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll mac-arm --host-keys <文件> 登记\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias mac-arm\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost box-mnt.hf box.hf\n    # 警告：box-mnt 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll box-mnt --host-keys <文件> 登记\n    HostName box-mnt\n    User <USER>\n    ProxyCommand <HB_BIN> connect box-mnt\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias box-mnt\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost spare.hf\n    HostName spare\n    User alice\n    ProxyCommand <HB_BIN> connect spare\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias vps-a\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n",
+   "state/known_hosts": "vps-a ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\n",
+   "state/ssh-access.json": "{\"policy\":{\"active\":true,\"devices\":{\"box-mnt\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[],\"kind\":\"mount\",\"mount\":{\"container\":\"box\",\"inside\":\"/run/keys/authorized_keys\",\"parent\":\"ctl-linux\",\"path\":\"/srv/keys/box\"},\"network\":{},\"roles\":[]},\"ctl-linux\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiNDpWfsuxfbQcH08YPWeX159Ltrjj6ncRCt9wtw4YB\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"controller\",\"workstation\"]},\"gone\":{\"account\":\"bob\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"mac-arm\":{\"account\":\"alice\",\"host_keys\":[],\"keys\":[],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"phone\":{\"account\":\"external\",\"alias\":\"我的手机\",\"external\":true,\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"mobile\"]},\"vps-a\":{\"account\":\"root\",\"endpoint\":{\"host\":\"198.51.100.7\",\"port\":22},\"host_keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\"],\"keys\":[],\"kind\":\"ssh\",\"network\":{},\"roles\":[]}},\"forwarding\":{\"ctl-linux\":{\"box-mnt\":[[\"192.0.2.10\",2322]]}},\"grants\":{\"controller\":[\"*\"],\"mobile\":[\"workstation\"],\"retired-role\":[\"*\"],\"workstation\":[\"*\"]},\"isolation\":{},\"legacy\":[],\"retired\":[],\"revision\":6,\"schema\":2,\"tunnels\":{}},\"signature\":\"<SSHSIG>\\n\"}\n"
+  },
+  "steps": [
+   [
+    0,
+    "{\"block\":\"a83f0ad3cfac5960a86c967ac221836963723ed82a4a23c0a8ffd87b7b022933\",\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ],
+   [
+    0,
+    "{\"block\":\"a83f0ad3cfac5960a86c967ac221836963723ed82a4a23c0a8ffd87b7b022933\",\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ],
+   [
+    0,
+    "{\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：apply 后回退": {
+  "files": {
+   "home/.ssh/.authorized_keys.hf-lock": "",
+   "home/.ssh/.authorized_keys.hf-revision": "{\"revision\": 6, \"digest\": \"<DIGEST>\"}",
+   "home/.ssh/authorized_keys": "ssh-ed25519 AAAA手工 manual\n# >>> herdr-fleet SSH 授权（由 hf 管理）>>>\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od hf:gone\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub hf:phone\n# <<< herdr-fleet SSH 授权 <<<\n",
+   "home/.ssh/config": "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n",
+   "home/.ssh/hf_config": "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf mac.hf\n    # 警告：mac-arm 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll mac-arm --host-keys <文件> 登记\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias mac-arm\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost box-mnt.hf box.hf\n    # 警告：box-mnt 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll box-mnt --host-keys <文件> 登记\n    HostName box-mnt\n    User <USER>\n    ProxyCommand <HB_BIN> connect box-mnt\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias box-mnt\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost spare.hf\n    HostName spare\n    User alice\n    ProxyCommand <HB_BIN> connect spare\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias vps-a\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n",
+   "state/known_hosts": "vps-a ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\n",
+   "state/ssh-access.json": "{\"policy\":{\"active\":true,\"devices\":{\"box-mnt\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[],\"kind\":\"mount\",\"mount\":{\"container\":\"box\",\"inside\":\"/run/keys/authorized_keys\",\"parent\":\"ctl-linux\",\"path\":\"/srv/keys/box\"},\"network\":{},\"roles\":[]},\"ctl-linux\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiNDpWfsuxfbQcH08YPWeX159Ltrjj6ncRCt9wtw4YB\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"controller\",\"workstation\"]},\"gone\":{\"account\":\"bob\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"mac-arm\":{\"account\":\"alice\",\"host_keys\":[],\"keys\":[],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"phone\":{\"account\":\"external\",\"alias\":\"我的手机\",\"external\":true,\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"mobile\"]},\"vps-a\":{\"account\":\"root\",\"endpoint\":{\"host\":\"198.51.100.7\",\"port\":22},\"host_keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\"],\"keys\":[],\"kind\":\"ssh\",\"network\":{},\"roles\":[]}},\"forwarding\":{\"ctl-linux\":{\"box-mnt\":[[\"192.0.2.10\",2322]]}},\"grants\":{\"controller\":[\"*\"],\"mobile\":[\"workstation\"],\"retired-role\":[\"*\"],\"workstation\":[\"*\"]},\"isolation\":{},\"legacy\":[],\"retired\":[],\"revision\":6,\"schema\":2,\"tunnels\":{}},\"signature\":\"<SSHSIG>\\n\"}\n"
+  },
+  "steps": [
+   [
+    0,
+    "{\"block\":\"a83f0ad3cfac5960a86c967ac221836963723ed82a4a23c0a8ffd87b7b022933\",\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ],
+   [
+    0,
+    "SSH 策略 6 · 已启用\n角色授权：controller → 全部受管机器；mobile → workstation；retired-role → 全部受管机器；workstation → 全部受管机器\n  下一步：角色目录中的 SSH 授权已变更，运行 hb ssh sync 预览，再加 --apply\nbox / <USER> · 仅接收 · 待同步 · 等待回读\n  → ctl · 拒绝 · 默认拒绝 · 待同步\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 默认拒绝 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nctl / <USER> · controller、workstation · 待同步 · 等待回读\n  SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\n  → box · 允许 · controller 角色 · 待同步\n  → gone · 允许 · controller 角色 · 待同步\n  → mac · 允许 · controller 角色 · 待同步\n  → vps · 允许 · controller 角色 · 待同步\ngone / bob · workstation · 待同步 · 等待回读\n  SHA256:/Ej1qEhL9JcyG3jdu1auyiZBMGX2KH2+zfcBRSuB1jM\n  → box · 允许 · workstation 角色 · 待同步\n  → ctl · 允许 · workstation 角色 · 待同步\n  → mac · 允许 · workstation 角色 · 待同步\n  → vps · 允许 · workstation 角色 · 待同步\nmac / alice · workstation · 待同步 · 等待回读\n  → box · 拒绝 · 缺少发起方公钥 · 待同步\n  → ctl · 拒绝 · 缺少发起方公钥 · 待同步\n  → gone · 拒绝 · 缺少发起方公钥 · 待同步\n  → vps · 拒绝 · 缺少发起方公钥 · 待同步\n我的手机 · mobile · 外部 · 外部发起端只发起登录，无需投递\n  SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\n  → box · 拒绝 · 默认拒绝 · 待同步\n  → ctl · 允许 · mobile 角色 · 待同步\n  → gone · 允许 · mobile 角色 · 待同步\n  → mac · 允许 · mobile 角色 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nspare · 未纳管\nvps / root · 仅接收 · 待同步 · 等待回读\n  → box · 拒绝 · 默认拒绝 · 待同步\n  → ctl · 拒绝 · 默认拒绝 · 待同步\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 默认拒绝 · 待同步\n",
+    ""
+   ]
+  ]
+ },
+ "receive：receive apply": {
+  "files": {
+   "home/.ssh/.authorized_keys.hf-lock": "",
+   "home/.ssh/.authorized_keys.hf-revision": "{\"revision\": 6, \"digest\": \"<DIGEST>\"}",
+   "home/.ssh/authorized_keys": "ssh-ed25519 AAAA手工 manual\n# >>> herdr-fleet SSH 授权（由 hf 管理）>>>\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od hf:gone\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub hf:phone\n# <<< herdr-fleet SSH 授权 <<<\n",
+   "home/.ssh/config": "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n",
+   "home/.ssh/hf_config": "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf mac.hf\n    # 警告：mac-arm 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll mac-arm --host-keys <文件> 登记\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias mac-arm\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost box-mnt.hf box.hf\n    # 警告：box-mnt 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll box-mnt --host-keys <文件> 登记\n    HostName box-mnt\n    User <USER>\n    ProxyCommand <HB_BIN> connect box-mnt\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias box-mnt\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost spare.hf\n    HostName spare\n    User alice\n    ProxyCommand <HB_BIN> connect spare\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias vps-a\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n",
+   "state/known_hosts": "vps-a ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\n",
+   "state/ssh-access.json": "{\"policy\":{\"active\":true,\"devices\":{\"box-mnt\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[],\"kind\":\"mount\",\"mount\":{\"container\":\"box\",\"inside\":\"/run/keys/authorized_keys\",\"parent\":\"ctl-linux\",\"path\":\"/srv/keys/box\"},\"network\":{},\"roles\":[]},\"ctl-linux\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiNDpWfsuxfbQcH08YPWeX159Ltrjj6ncRCt9wtw4YB\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"controller\",\"workstation\"]},\"gone\":{\"account\":\"bob\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"mac-arm\":{\"account\":\"alice\",\"host_keys\":[],\"keys\":[],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"phone\":{\"account\":\"external\",\"alias\":\"我的手机\",\"external\":true,\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"mobile\"]},\"vps-a\":{\"account\":\"root\",\"endpoint\":{\"host\":\"198.51.100.7\",\"port\":22},\"host_keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\"],\"keys\":[],\"kind\":\"ssh\",\"network\":{},\"roles\":[]}},\"forwarding\":{\"ctl-linux\":{\"box-mnt\":[[\"192.0.2.10\",2322]]}},\"grants\":{\"controller\":[\"*\"],\"mobile\":[\"workstation\"],\"retired-role\":[\"*\"],\"workstation\":[\"*\"]},\"isolation\":{},\"legacy\":[],\"retired\":[],\"revision\":6,\"schema\":2,\"tunnels\":{}},\"signature\":\"<SSHSIG>\\n\"}\n"
+  },
+  "steps": [
+   [
+    0,
+    "{\"block\":\"a83f0ad3cfac5960a86c967ac221836963723ed82a4a23c0a8ffd87b7b022933\",\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：receive apply 无 --node": {
+  "files": {
+   "home/.ssh/.authorized_keys.hf-lock": "",
+   "home/.ssh/.authorized_keys.hf-revision": "{\"revision\": 6, \"digest\": \"<DIGEST>\"}",
+   "home/.ssh/authorized_keys": "ssh-ed25519 AAAA手工 manual\n# >>> herdr-fleet SSH 授权（由 hf 管理）>>>\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od hf:gone\nno-agent-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub hf:phone\n# <<< herdr-fleet SSH 授权 <<<\n",
+   "home/.ssh/config": "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n",
+   "home/.ssh/hf_config": "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost mac-arm.hf mac.hf\n    # 警告：mac-arm 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll mac-arm --host-keys <文件> 登记\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias mac-arm\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost box-mnt.hf box.hf\n    # 警告：box-mnt 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll box-mnt --host-keys <文件> 登记\n    HostName box-mnt\n    User <USER>\n    ProxyCommand <HB_BIN> connect box-mnt\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias box-mnt\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost spare.hf\n    HostName spare\n    User alice\n    ProxyCommand <HB_BIN> connect spare\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias vps-a\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n",
+   "state/known_hosts": "vps-a ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\n",
+   "state/ssh-access.json": "{\"policy\":{\"active\":true,\"devices\":{\"box-mnt\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[],\"kind\":\"mount\",\"mount\":{\"container\":\"box\",\"inside\":\"/run/keys/authorized_keys\",\"parent\":\"ctl-linux\",\"path\":\"/srv/keys/box\"},\"network\":{},\"roles\":[]},\"ctl-linux\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiNDpWfsuxfbQcH08YPWeX159Ltrjj6ncRCt9wtw4YB\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"controller\",\"workstation\"]},\"gone\":{\"account\":\"bob\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"mac-arm\":{\"account\":\"alice\",\"host_keys\":[],\"keys\":[],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"phone\":{\"account\":\"external\",\"alias\":\"我的手机\",\"external\":true,\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"mobile\"]},\"vps-a\":{\"account\":\"root\",\"endpoint\":{\"host\":\"198.51.100.7\",\"port\":22},\"host_keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\"],\"keys\":[],\"kind\":\"ssh\",\"network\":{},\"roles\":[]}},\"forwarding\":{\"ctl-linux\":{\"box-mnt\":[[\"192.0.2.10\",2322]]}},\"grants\":{\"controller\":[\"*\"],\"mobile\":[\"workstation\"],\"retired-role\":[\"*\"],\"workstation\":[\"*\"]},\"isolation\":{},\"legacy\":[],\"retired\":[],\"revision\":6,\"schema\":2,\"tunnels\":{}},\"signature\":\"<SSHSIG>\\n\"}\n"
+  },
+  "steps": [
+   [
+    0,
+    "{\"block\":\"a83f0ad3cfac5960a86c967ac221836963723ed82a4a23c0a8ffd87b7b022933\",\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：receive check": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：receive check 无 --node": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：receive read": {
+  "files": {
+   "home/.ssh/.authorized_keys.hf-lock": ""
+  },
+  "steps": [
+   [
+    0,
+    "{\"error\":\"实际授权文件与当前策略不符\",\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：receive read 无 --node": {
+  "files": {
+   "home/.ssh/.authorized_keys.hf-lock": ""
+  },
+  "steps": [
+   [
+    0,
+    "{\"error\":\"实际授权文件与当前策略不符\",\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：不是对象": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名文件格式无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：低于已接受版本": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略回退或版本冲突，本机版本为 6\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：另一把密钥签名": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：同版本内容不同": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略回退或版本冲突，本机版本为 6\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：多余内容": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"Extra data: line 1 column 1873 (char 1872)\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：字段多余": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名文件格式无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：字符串": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名文件格式无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：容器挂载接收端": {
+  "files": {
+   "home/.ssh/config": "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n",
+   "home/.ssh/hf_config": "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost ctl-linux.hf ctl.hf\n    # 警告：ctl-linux 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll ctl-linux --host-keys <文件> 登记\n    HostName ctl-linux\n    User <USER>\n    ProxyCommand <HB_BIN> connect ctl-linux\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias ctl-linux\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost mac-arm.hf mac.hf\n    # 警告：mac-arm 在 SSH 策略中没有已核对的主机公钥，连接会报 Host key verification failed；执行 hb ssh enroll mac-arm --host-keys <文件> 登记\n    HostName mac-arm\n    User alice\n    ProxyCommand <HB_BIN> connect mac-arm\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias mac-arm\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n\nHost spare.hf\n    HostName spare\n    User alice\n    ProxyCommand <HB_BIN> connect spare\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    IdentityFile \"/dev/null\"\n    IdentitiesOnly yes\n    IdentityAgent none\n    ForwardAgent no\n    ControlMaster no\n    ControlPath none\n    PreferredAuthentications publickey\n    GlobalKnownHostsFile /dev/null\n    UpdateHostKeys no\n    HostKeyAlias vps-a\n    UserKnownHostsFile <SANDBOX>/state/known_hosts\n    StrictHostKeyChecking yes\n",
+   "state/known_hosts": "vps-a ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\n",
+   "state/ssh-access.json": "{\"policy\":{\"active\":true,\"devices\":{\"box-mnt\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[],\"kind\":\"mount\",\"mount\":{\"container\":\"box\",\"inside\":\"/run/keys/authorized_keys\",\"parent\":\"ctl-linux\",\"path\":\"/srv/keys/box\"},\"network\":{},\"roles\":[]},\"ctl-linux\":{\"account\":\"<USER>\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILiNDpWfsuxfbQcH08YPWeX159Ltrjj6ncRCt9wtw4YB\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"controller\",\"workstation\"]},\"gone\":{\"account\":\"bob\",\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH4U6kJvdv+2beIpYLOepqgFQErdYbzagG8LneSzx3od\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"mac-arm\":{\"account\":\"alice\",\"host_keys\":[],\"keys\":[],\"kind\":\"hf\",\"network\":{},\"roles\":[\"workstation\"]},\"phone\":{\"account\":\"external\",\"alias\":\"我的手机\",\"external\":true,\"host_keys\":[],\"keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJhLzgSlSmu33zukLuL1KyAxKGKhyRnubg4bszQIZ5ub\"],\"kind\":\"hf\",\"network\":{},\"roles\":[\"mobile\"]},\"vps-a\":{\"account\":\"root\",\"endpoint\":{\"host\":\"198.51.100.7\",\"port\":22},\"host_keys\":[\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIz+EnMTbTfD4hh1WXBDhgkV/k8B39KjCNr/kr9dtjY\"],\"keys\":[],\"kind\":\"ssh\",\"network\":{},\"roles\":[]}},\"forwarding\":{\"ctl-linux\":{\"box-mnt\":[[\"192.0.2.10\",2322]]}},\"grants\":{\"controller\":[\"*\"],\"mobile\":[\"workstation\"],\"retired-role\":[\"*\"],\"workstation\":[\"*\"]},\"isolation\":{},\"legacy\":[],\"retired\":[],\"revision\":6,\"schema\":2,\"tunnels\":{}},\"signature\":\"<SSHSIG>\\n\"}\n"
+  },
+  "steps": [
+   [
+    0,
+    "{\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：已接受后 status": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 策略 6 · 已启用\n角色授权：controller → 全部受管机器；mobile → workstation；retired-role → 全部受管机器；workstation → 全部受管机器\n  下一步：角色目录中的 SSH 授权已变更，运行 hb ssh sync 预览，再加 --apply\nbox / <USER> · 仅接收 · 待同步 · 等待回读\n  → ctl · 拒绝 · 默认拒绝 · 待同步\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 默认拒绝 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nctl / <USER> · controller、workstation · 待同步 · 等待回读\n  SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\n  → box · 允许 · controller 角色 · 待同步\n  → gone · 允许 · controller 角色 · 待同步\n  → mac · 允许 · controller 角色 · 待同步\n  → vps · 允许 · controller 角色 · 待同步\ngone / bob · workstation · 待同步 · 等待回读\n  SHA256:/Ej1qEhL9JcyG3jdu1auyiZBMGX2KH2+zfcBRSuB1jM\n  → box · 允许 · workstation 角色 · 待同步\n  → ctl · 允许 · workstation 角色 · 待同步\n  → mac · 允许 · workstation 角色 · 待同步\n  → vps · 允许 · workstation 角色 · 待同步\nmac / alice · workstation · 待同步 · 等待回读\n  → box · 拒绝 · 缺少发起方公钥 · 待同步\n  → ctl · 拒绝 · 缺少发起方公钥 · 待同步\n  → gone · 拒绝 · 缺少发起方公钥 · 待同步\n  → vps · 拒绝 · 缺少发起方公钥 · 待同步\n我的手机 · mobile · 外部 · 外部发起端只发起登录，无需投递\n  SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\n  → box · 拒绝 · 默认拒绝 · 待同步\n  → ctl · 允许 · mobile 角色 · 待同步\n  → gone · 允许 · mobile 角色 · 待同步\n  → mac · 允许 · mobile 角色 · 待同步\n  → vps · 拒绝 · 默认拒绝 · 待同步\nspare · 未纳管\nvps / root · 仅接收 · 待同步 · 等待回读\n  → box · 拒绝 · 默认拒绝 · 待同步\n  → ctl · 拒绝 · 默认拒绝 · 待同步\n  → gone · 拒绝 · 默认拒绝 · 待同步\n  → mac · 拒绝 · 默认拒绝 · 待同步\n",
+    ""
+   ],
+   [
+    0,
+    "策略 6 · 已启用\nbox-mnt / <USER> · 授权 ctl-linux, gone\nctl-linux / <USER> · 授权 gone, phone\ngone / bob · 授权 ctl-linux, phone\nmac-arm / alice · 授权 ctl-linux, gone, phone\n我的手机（外部发起端）· 可登录 ctl-linux, gone, mac-arm\nvps-a / root · 授权 ctl-linux, gone\n",
+    ""
+   ]
+  ]
+ },
+ "receive：帮助": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "usage: hb ssh receive [-h] [--node NODE] {check,read,apply}\n\npositional arguments:\n  {check,read,apply}\n\noptions:\n  -h, --help          show this help message and exit\n  --node NODE         核对预期的接收端身份\n",
+    ""
+   ]
+  ]
+ },
+ "receive：接收端不符": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"接收端登记为 ctl-linux，预期是 mac-arm\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：旧格式": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略是旧格式，请在运维端运行 hb ssh sync 预览，再加 --apply 升级\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：未固定签名公钥 1": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"请先核对并固定本机 SSH 运维签名公钥\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：未固定签名公钥 2": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"请先核对并固定本机 SSH 运维签名公钥\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：未固定签名公钥 3": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"Expecting value: line 1 column 1 (char 0)\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：未登记的接收端": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\"issues\":[\"本机未登记为 HB 接收端\"],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：浮点数": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：用法：多余参数": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n"
+   ]
+  ]
+ },
+ "receive：用法：模式": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh receive [-h] [--node NODE] {check,read,apply}\nhb ssh receive: error: argument mode: invalid choice: 'bogus' (choose from check, read, apply)\n"
+   ]
+  ]
+ },
+ "receive：用法：缩写": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\"issues\":[],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：用法：缺模式": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh receive [-h] [--node NODE] {check,read,apply}\nhb ssh receive: error: the following arguments are required: mode\n"
+   ]
+  ]
+ },
+ "receive：空白": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"Expecting value: line 2 column 2 (char 3)\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：空输入": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"Expecting value: line 1 column 1 (char 0)\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：签名不是字符串": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：签名被篡改": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：纯 SSH 接收端": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\"issues\":[\"本机未登记为 HB 接收端\"],\"revision\":6,\"sessions\":[]}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：账户不符": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"本机运行账户与 mac-arm 的受管账号 alice 不符\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：非 JSON": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"Expecting value: line 1 column 1 (char 0)\"}\n",
+    ""
+   ]
+  ]
+ },
+ "receive：非 UTF-8": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "{\"error\":\"SSH 策略签名文件格式无效\"}\n",
+    ""
+   ]
+  ]
+ },
+ "uninitialized：ssh external list": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先用 hb ssh init 初始化运维签名和管理密钥\n"
+   ]
+  ]
+ },
+ "uninitialized：ssh isolate mac --reason r": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先用 hb ssh init 初始化运维签名和管理密钥\n"
+   ]
+  ]
+ },
+ "uninitialized：ssh plan": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先用 hb ssh init 初始化运维签名和管理密钥\n"
+   ]
+  ]
+ },
+ "uninitialized：ssh plan --isolate mac": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先用 hb ssh init 初始化运维签名和管理密钥\n"
+   ]
+  ]
+ },
+ "uninitialized：ssh status": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 策略 0 · 尚未初始化\nbox · 未纳管\nctl · 未纳管\nmac · 未纳管\nspare · 未纳管\nvps · 未纳管\n",
+    ""
+   ]
+  ]
+ },
+ "uninitialized：ssh status --json": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\n  \"active\": false,\n  \"devices\": {\n    \"box-mnt\": {\n      \"account\": \"agent\",\n      \"alias\": \"box\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"ctl-linux\": {\n      \"account\": \"alice\",\n      \"alias\": \"ctl\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"mac-arm\": {\n      \"account\": \"alice\",\n      \"alias\": \"mac\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"spare\": {\n      \"account\": \"alice\",\n      \"alias\": \"spare\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"vps-a\": {\n      \"account\": \"root\",\n      \"alias\": \"vps\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"ssh\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    }\n  },\n  \"grants\": {},\n  \"grants_drift\": false,\n  \"initialized\": false,\n  \"matrix\": {\n    \"box-mnt\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"ctl-linux\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"mac-arm\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"spare\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"vps-a\": {\n      \"box-mnt\": {\n        \"account\": \"agent\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      }\n    }\n  },\n  \"operator\": false,\n  \"problem\": \"\",\n  \"revision\": 0\n}\n",
+    ""
+   ]
+  ]
+ },
+ "uninitialized：ssh sync": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请在持有 SSH 策略签名私钥的运维端操作；带 secrets 角色的设备会自动获得\n"
+   ]
+  ]
+ },
+ "uninitialized：有签名公钥 ssh external list": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先用 hb ssh init 初始化运维签名和管理密钥\n"
+   ]
+  ]
+ },
+ "uninitialized：有签名公钥 ssh status": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "SSH 策略 0 · 尚未初始化\nbox · 未纳管\nctl · 未纳管\nmac · 未纳管\nspare · 未纳管\nvps · 未纳管\n",
+    ""
+   ]
+  ]
+ },
+ "uninitialized：有签名公钥 ssh sync": {
+  "files": {},
+  "steps": [
+   [
+    1,
+    "",
+    "hb ssh：请先用 hb ssh init 初始化运维签名和管理密钥\n"
+   ]
+  ]
+ },
+ "usage：ssh": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh [-h] <操作> ...\nhb ssh: error: the following arguments are required: <操作>\n"
+   ]
+  ]
+ },
+ "usage：ssh bogus": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh [-h] <操作> ...\nhb ssh: error: argument <操作>: invalid choice: 'bogus' (choose from init, pin, adopt, key, status, enroll, external, rotate, revoke, sync, plan, apply, retry, isolate, recover, acknowledge, bind, tunnel, test, inventory, credentials-init, credential-set, whip-host, receive, sessions, logins, disconnect)\n"
+   ]
+  ]
+ },
+ "usage：ssh external": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh external [-h] <操作> ...\nhb ssh external: error: the following arguments are required: <操作>\n"
+   ]
+  ]
+ },
+ "usage：ssh external bogus": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh external [-h] <操作> ...\nhb ssh external: error: argument <操作>: invalid choice: 'bogus' (choose from list, add, pair, remove)\n"
+   ]
+  ]
+ },
+ "usage：ssh external list -h": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "usage: hb ssh external list [-h]\n\noptions:\n  -h, --help  show this help message and exit\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh external list x": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n"
+   ]
+  ]
+ },
+ "usage：ssh isolate": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh isolate [-h] [--level {keys,sessions,network}] --reason REASON\n                      [--apply]\n                      node\nhb ssh isolate: error: the following arguments are required: node, --reason\n"
+   ]
+  ]
+ },
+ "usage：ssh isolate -h": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "usage: hb ssh isolate [-h] [--level {keys,sessions,network}] --reason REASON\n                      [--apply]\n                      node\n\npositional arguments:\n  node\n\noptions:\n  -h, --help            show this help message and exit\n  --level {keys,sessions,network}\n  --reason REASON\n  --apply\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh isolate ctl": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh isolate [-h] [--level {keys,sessions,network}] --reason REASON\n                      [--apply]\n                      node\nhb ssh isolate: error: the following arguments are required: --reason\n"
+   ]
+  ]
+ },
+ "usage：ssh isolate ctl --reason=r --level=sessions": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "ctl-linux · 切断管理连接\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 box-mnt、gone、vps-a\n途经此节点的机器、跳板和容器 box-mnt、mac-arm\nctl 的服务 chromium\n停止相关 hc、桌面转发和登记的反向隧道\n线路 other-management · 核对手工 SSH、Tailscale SSH 和与业务共用的管理线路\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh key --new=1": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh key [-h] [--new]\nhb ssh key: error: argument --new: ignored explicit argument '1'\n"
+   ]
+  ]
+ },
+ "usage：ssh plan --iso ctl": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "ctl-linux · 撤销授权\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 box-mnt、gone、vps-a\n途经此节点的机器、跳板和容器 box-mnt、mac-arm\nctl 的服务 chromium\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh plan --isolate": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh plan [-h] [--activate] [--isolate 机器]\n                   [--level {keys,sessions,network}]\nhb ssh plan: error: argument --isolate: expected one argument\n"
+   ]
+  ]
+ },
+ "usage：ssh plan --level network --isolate vps": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "vps-a · 整机断网\n撤销这台机器的出入方向及旧公钥\n受影响的授权接收端 无\n停止相关 hc、桌面转发和登记的反向隧道\n切断登记的网络与业务流量，请确认带外救援入口\n线路 other-networks · 从机外阻断其余公网、局域网和业务入口，并验证已有连接\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh plan --level x": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh plan [-h] [--activate] [--isolate 机器]\n                   [--level {keys,sessions,network}]\nhb ssh plan: error: argument --level: invalid choice: 'x' (choose from keys, sessions, network)\n"
+   ]
+  ]
+ },
+ "usage：ssh plan -h": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "usage: hb ssh plan [-h] [--activate] [--isolate 机器]\n                   [--level {keys,sessions,network}]\n\noptions:\n  -h, --help            show this help message and exit\n  --activate\n  --isolate 机器\n  --level {keys,sessions,network}\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh status -- --json": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: -- --json\n"
+   ]
+  ]
+ },
+ "usage：ssh status --js": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "{\n  \"active\": true,\n  \"devices\": {\n    \"box-mnt\": {\n      \"account\": \"<USER>\",\n      \"alias\": \"box\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"运行 hb ssh adopt box-mnt 预览，确认后加 --apply 补齐\",\n      \"keys\": [],\n      \"kind\": \"mount\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"at\": 1,\n        \"detail\": \"Permission denied (publickey)\",\n        \"revision\": 6,\n        \"status\": \"失败\"\n      },\n      \"role_label\": \"仅接收\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"ctl-linux\": {\n      \"account\": \"<USER>\",\n      \"alias\": \"ctl\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"keys\": [\n        \"SHA256:0qrXzWHg/x/G6TErU9hzHlwFbN9CeBwyWdUaoTsReGk\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"at\": 1,\n        \"detail\": \"授权已回读\",\n        \"revision\": 6,\n        \"status\": \"已验证\"\n      },\n      \"role_label\": \"controller、workstation\",\n      \"roles\": [\n        \"controller\",\n        \"workstation\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"gone\": {\n      \"account\": \"bob\",\n      \"alias\": \"gone\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"\",\n      \"keys\": [\n        \"SHA256:/Ej1qEhL9JcyG3jdu1auyiZBMGX2KH2+zfcBRSuB1jM\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"workstation\",\n      \"roles\": [\n        \"workstation\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"mac-arm\": {\n      \"account\": \"alice\",\n      \"alias\": \"mac\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"\",\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 3,\n      \"network\": {\n        \"fw\": {\n          \"detail\": \"请从机外核对并记录\",\n          \"kind\": \"manual\",\n          \"status\": \"待人工\"\n        },\n        \"other-networks\": {\n          \"detail\": \"从机外阻断其余公网、局域网和业务入口，并验证已有连接\",\n          \"kind\": \"manual\",\n          \"status\": \"待人工\"\n        },\n        \"tn\": {\n          \"at\": 1,\n          \"detail\": \"设备批准已撤销\",\n          \"kind\": \"tailscale\",\n          \"revision\": 4,\n          \"status\": \"已验证\"\n        }\n      },\n      \"reason\": \"设备丢失\",\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"workstation\",\n      \"roles\": [\n        \"workstation\"\n      ],\n      \"sessions\": {\n        \"box-mnt\": {\n          \"detail\": \"等待回读\",\n          \"status\": \"待同步\"\n        },\n        \"ctl-linux\": {\n          \"detail\": \"等待回读\",\n          \"status\": \"待同步\"\n        },\n        \"gone\": {\n          \"detail\": \"等待回读\",\n          \"status\": \"待同步\"\n        }\n      },\n      \"workspace\": null\n    },\n    \"phone\": {\n      \"account\": \"\",\n      \"alias\": \"我的手机\",\n      \"endpoint\": null,\n      \"enrolled\": true,\n      \"external\": true,\n      \"keys\": [\n        \"SHA256:3Umz8sxo5dv0i+f7IBrYcdOXh6/xVGbZtDbAL7WRGJM\"\n      ],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"外部发起端只发起登录，无需投递\",\n        \"status\": \"外部\"\n      },\n      \"role_label\": \"mobile\",\n      \"roles\": [\n        \"mobile\"\n      ],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"spare\": {\n      \"account\": \"alice\",\n      \"alias\": \"spare\",\n      \"endpoint\": null,\n      \"enrolled\": false,\n      \"external\": false,\n      \"keys\": [],\n      \"kind\": \"hf\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    },\n    \"vps-a\": {\n      \"account\": \"root\",\n      \"alias\": \"vps\",\n      \"endpoint\": {\n        \"host\": \"198.51.100.7\",\n        \"port\": 22\n      },\n      \"enrolled\": true,\n      \"external\": false,\n      \"hint\": \"\",\n      \"keys\": [],\n      \"kind\": \"ssh\",\n      \"level\": 0,\n      \"network\": {},\n      \"receipt\": {\n        \"detail\": \"等待回读\",\n        \"status\": \"待同步\"\n      },\n      \"role_label\": \"仅接收\",\n      \"roles\": [],\n      \"sessions\": {},\n      \"workspace\": null\n    }\n  },\n  \"grants\": {\n    \"controller\": [\n      \"*\"\n    ],\n    \"mobile\": [\n      \"workstation\"\n    ],\n    \"retired-role\": [\n      \"*\"\n    ],\n    \"workstation\": [\n      \"*\"\n    ]\n  },\n  \"grants_drift\": true,\n  \"initialized\": true,\n  \"matrix\": {\n    \"box-mnt\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"ctl-linux\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"controller 角色\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": true,\n        \"reason\": \"controller 角色\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": true,\n        \"reason\": \"controller 角色\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"gone\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"workstation 角色\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"workstation 角色\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": true,\n        \"reason\": \"workstation 角色\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"mac-arm\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"phone\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": true,\n        \"reason\": \"mobile 角色\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": true,\n        \"reason\": \"mobile 角色\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"spare\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      }\n    },\n    \"vps-a\": {\n      \"box-mnt\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"失败\"\n      },\n      \"ctl-linux\": {\n        \"account\": \"<USER>\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"已验证\"\n      },\n      \"gone\": {\n        \"account\": \"bob\",\n        \"allowed\": false,\n        \"reason\": \"默认拒绝\",\n        \"status\": \"待同步\"\n      },\n      \"mac-arm\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"机器隔离\",\n        \"status\": \"待同步\"\n      },\n      \"phone\": {\n        \"account\": \"\",\n        \"allowed\": false,\n        \"reason\": \"外部发起端不接收登录\",\n        \"status\": \"外部\"\n      },\n      \"spare\": {\n        \"account\": \"alice\",\n        \"allowed\": false,\n        \"reason\": \"未纳管\",\n        \"status\": \"待同步\"\n      },\n      \"vps-a\": {\n        \"account\": \"root\",\n        \"allowed\": false,\n        \"reason\": \"本机\",\n        \"status\": \"待同步\"\n      }\n    }\n  },\n  \"operator\": true,\n  \"problem\": \"\",\n  \"revision\": 6\n}\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh status --json=1": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb ssh status [-h] [--json]\nhb ssh status: error: argument --json: ignored explicit argument '1'\n"
+   ]
+  ]
+ },
+ "usage：ssh status -h": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "usage: hb ssh status [-h] [--json]\n\noptions:\n  -h, --help  show this help message and exit\n  --json\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh status x": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n"
+   ]
+  ]
+ },
+ "usage：ssh sync -h": {
+  "files": {},
+  "steps": [
+   [
+    0,
+    "usage: hb ssh sync [-h] [--apply] [node]\n\npositional arguments:\n  node\n\noptions:\n  -h, --help  show this help message and exit\n  --apply     签名并下发\n",
+    ""
+   ]
+  ]
+ },
+ "usage：ssh sync a b": {
+  "files": {},
+  "steps": [
+   [
+    2,
+    "",
+    "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: b\n"
+   ]
+  ]
+ }
+}

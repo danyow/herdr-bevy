@@ -1,0 +1,3 @@
+# 每台设备自己的 ~/.config/hb/node.toml，不进舰队配置仓库；由 `hb join` 写入。
+name = "ctl-linux"                  # 本机在 fleet.toml 里的登记名
+controller = true                   # 控制端；用 `hb promote`、`hb demote` 改

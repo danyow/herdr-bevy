@@ -1,0 +1,918 @@
+{
+ "rename --apply ssh_hosts": [
+  0,
+  "节点 vps 改名为 vps2：1 处改写\n  ssh_hosts.vps：vps → vps2\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  sessions.main.machines[1] = 'vps'\n  sessions.main.routes.vps（键）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name vps2\n已提交：节点 vps 改名为 vps2\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n\n[ssh_hosts.vps2]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost old-a.hf A.hf\n    HostName old-a\n    User alice\n    ProxyCommand <HB_BIN> connect old-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-a--via-old-a-auto-system.hf\n    HostName old-a\n    User alice\n    ProxyCommand <HB_BIN> connect old-a via:old-a/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias old-a\n    StrictHostKeyChecking accept-new\n\nHost box.hf B.hf\n    HostName box\n    User agent\n    ProxyCommand <HB_BIN> connect box\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps2.hf\n    HostName vps2\n    User root\n    ProxyCommand <HB_BIN> connect vps2\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"9c8215fa225e78a35eab761fa1d1e6a2720135ee\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"9c8215fa225e78a35eab761fa1d1e6a2720135ee\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 vps 改名为 vps2|hb@ctl-linux|hb@localhost\n\n fleet.toml | 3 ++-\n 1 file changed, 2 insertions(+), 1 deletion(-)\ninit|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 多种写法": [
+  0,
+  "节点 old-a 改名为 new-a：16 处改写\n  nodes.old-a：old-a → new-a\n  node_aliases.old-a：old-a → new-a\n  role_params.old-a：old-a → new-a\n  container_hosts.box：old-a → new-a\n  nodes.box.parent：old-a → new-a\n  nodes.box.workspace.via：old-a → new-a\n  nodes.box.workspace.sources[0].source：old-a → new-a\n  nodes.box.routes[0].jump：old-a → new-a\n  nodes.new-a.routes[0].jump：old-a.hf → new-a.hf\n  sessions.main.node：old-a → new-a\n  sessions.main.machines：old-a/dev → new-a/dev\n  sessions.main.machines：old-a/x → new-a/x\n  sessions.main.routes：old-a/dev → new-a/dev\n  sessions.main.routes.new-a/dev：via:old-a/auto/system → via:new-a/auto/system\n  sessions.main.routes.vps：via:old-a → via:new-a\n  session_aliases：old-a/dev → new-a/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.new-a.routes[0].host = 'old-a'\n  ssh_hosts.vps.host = 'old-a'\n受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name new-a\n已提交：节点 old-a 改名为 new-a\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.box]\nuser = \"agent\"\nparent = 'new-a'\n\n[nodes.box.workspace]\nvia = \"new-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'new-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"new-a\"\n\n[nodes.new-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'new-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.new-a.services.web]\nport = 8080\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nnew-a = 'A'\n\n[container_hosts]\nbox = 'new-a'\nother = \"ctl-linux\"\n\n\n[role_params.new-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'new-a'\nmachines = [\"new-a/dev\", \"vps\", \"new-a/x\"]\nroutes = {  vps = \"via:new-a\", \"new-a/dev\" = 'via:new-a/auto/system'}\n\n[session_aliases]\n\"box/x\" = \"y\"\n\"new-a/dev\" = \"开发\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box.hf B.hf\n    HostName box\n    User agent\n    ProxyCommand <HB_BIN> connect box\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a.hf A.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a--via-new-a-auto-system.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a via:new-a/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias new-a\n    StrictHostKeyChecking accept-new\n\nHost vps.hf\n    HostName vps\n    User root\n    ProxyCommand <HB_BIN> connect vps\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"2a256b8e2a93b47f313a4edda5cd5c4ed6882f92\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"2a256b8e2a93b47f313a4edda5cd5c4ed6882f92\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 old-a 改名为 new-a|hb@ctl-linux|hb@localhost\n\n fleet.toml | 45 +++++++++++++++++++++++----------------------\n 1 file changed, 23 insertions(+), 22 deletions(-)\ninit|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 已有": [
+  1,
+  "",
+  "已有节点 'box'\n",
+  [
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "init|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 引用": [
+  0,
+  "节点 old-a 改名为 new-a：17 处改写\n  nodes.old-a：old-a → new-a\n  node_aliases.old-a：old-a → new-a\n  role_params.old-a：old-a → new-a\n  node_aliases.new-a：删除 别名 new-a（已与登记名相同）\n  container_hosts.box：old-a → new-a\n  nodes.box.parent：old-a → new-a\n  nodes.box.workspace.source：old-a → new-a\n  nodes.box.workspace.sources[0].source：old-a → new-a\n  nodes.box.workspace.sources[0].via：old-a → new-a\n  nodes.box.routes[0].jump：old-a → new-a\n  nodes.new-a.routes[0].jump：old-a.hf → new-a.hf\n  sessions.main.node：old-a → new-a\n  sessions.main.machines：old-a/dev → new-a/dev\n  sessions.main.routes：old-a/dev → new-a/dev\n  sessions.main.routes.new-a/dev：via:old-a/auto/system → via:new-a/auto/system\n  sessions.main.routes.vps：via:old-a → via:new-a\n  session_aliases：old-a/dev → new-a/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.new-a.routes[0].host = 'old-a'\n  ssh_hosts.vps.host = 'old-a'\n  sessions.main.machines[2] = 'old-a'\n受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name new-a\n已提交：节点 old-a 改名为 new-a\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\nagy: 未安装，跳过\nclaude: 未安装，跳过\ncodex: 未安装，跳过\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\n\n[nodes.box]\nuser = \"agent\"\nparent = \"new-a\"\n\n[nodes.box.workspace]\nsource = \"new-a\"\nsources = [{source = \"new-a\", via = \"new-a\", paths = [\"/srv\"]}, {source = \"ctl-linux\", paths = [\"/x\"]}]\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"new-a\"\n\n[nodes.new-a]\nuser = \"alice\"\nparent = \"ctl-linux\"\n\n[[nodes.new-a.routes]]\nname = \"j\"\ntype = \"ssh\"\nhost = \"old-a\"\njump = \"new-a.hf\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"\n\n[node_aliases]\nbox = \"B\"\n\n[container_hosts]\nbox = \"new-a\"\n\n\n[role_params.new-a]\nx = 1\n\n[sessions.main]\nnode = \"new-a\"\nmachines = [\"new-a/dev\", \"vps\", \"old-a\"]\n\n[sessions.main.routes]\n\"vps\" = \"via:new-a\"\n\"new-a/dev\" = \"via:new-a/auto/system\"\n\n[sessions.side]\nmachines = [\"vps\"]\n\n[session_aliases]\n\"box/x\" = \"y\"\n\"new-a/dev\" = \"开发\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box.hf B.hf\n    HostName box\n    User agent\n    ProxyCommand <HB_BIN> connect box\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a--via-new-a-auto-system.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a via:new-a/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias new-a\n    StrictHostKeyChecking accept-new\n\nHost vps.hf\n    HostName vps\n    User root\n    ProxyCommand <HB_BIN> connect vps\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"9059e7e293da1714bb6303e0d2b5338f184d3cb0\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"9059e7e293da1714bb6303e0d2b5338f184d3cb0\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 old-a 改名为 new-a|hb@ctl-linux|hb@localhost\n\n fleet.toml | 44 ++++++++++++++++++++++----------------------\n 1 file changed, 22 insertions(+), 22 deletions(-)\ninit|t|t@x\n\n fleet.toml | 55 +++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 55 insertions(+)\n"
+ ],
+ "rename --apply 改名 box": [
+  0,
+  "节点 box 改名为 box2：4 处改写\n  nodes.box：box → box2\n  node_aliases.box：box → box2\n  container_hosts.box：box → box2\n  session_aliases：box/x → box2/x\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name box2\n已提交：节点 box 改名为 box2\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box2]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box2.workspace]\nvia = \"old-a\"\n\n[[nodes.box2.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box2.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box2.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[nodes.box2.services.extra]\nport = 9000\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nold-a = 'A'\nbox2 = \"B\"\n\n[container_hosts]\nother = \"ctl-linux\"\nbox2 = 'old-a'\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box2/x\" = \"y\"\n\n[nodes.ctl-linux.services.web]\nport = 8000\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost old-a.hf A.hf\n    HostName old-a\n    User alice\n    ProxyCommand <HB_BIN> connect old-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost old-a--via-old-a-auto-system.hf\n    HostName old-a\n    User alice\n    ProxyCommand <HB_BIN> connect old-a via:old-a/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias old-a\n    StrictHostKeyChecking accept-new\n\nHost box2.hf B.hf\n    HostName box2\n    User agent\n    ProxyCommand <HB_BIN> connect box2\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps.hf\n    HostName vps\n    User root\n    ProxyCommand <HB_BIN> connect vps\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"ecbb6550f2fd4049ee26d6d9f92a0f87460fb33d\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"ecbb6550f2fd4049ee26d6d9f92a0f87460fb33d\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 box 改名为 box2|hb@ctl-linux|hb@localhost\n\n fleet.toml | 22 +++++++++++-----------\n 1 file changed, 11 insertions(+), 11 deletions(-)\ninit|t|t@x\n\n fleet.toml | 68 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 68 insertions(+)\n"
+ ],
+ "rename --apply 新名无效": [
+  1,
+  "",
+  "新名 'a b' 无效：只能用字母、数字、点、下划线和连字符\n",
+  [
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "init|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 新名是自己的别名": [
+  0,
+  "节点 old-a 改名为 A：17 处改写\n  nodes.old-a：old-a → A\n  node_aliases.old-a：old-a → A\n  role_params.old-a：old-a → A\n  node_aliases.A：删除 别名 A（已与登记名相同）\n  container_hosts.box：old-a → A\n  nodes.box.parent：old-a → A\n  nodes.box.workspace.via：old-a → A\n  nodes.box.workspace.sources[0].source：old-a → A\n  nodes.box.routes[0].jump：old-a → A\n  nodes.A.routes[0].jump：old-a.hf → A.hf\n  sessions.main.node：old-a → A\n  sessions.main.machines：old-a/dev → A/dev\n  sessions.main.machines：old-a/x → A/x\n  sessions.main.routes：old-a/dev → A/dev\n  sessions.main.routes.A/dev：via:old-a/auto/system → via:A/auto/system\n  sessions.main.routes.vps：via:old-a → via:A\n  session_aliases：old-a/dev → A/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.A.routes[0].host = 'old-a'\n  ssh_hosts.vps.host = 'old-a'\n受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name A\n已提交：节点 old-a 改名为 A\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.box]\nuser = \"agent\"\nparent = 'A'\n\n[nodes.box.workspace]\nvia = \"A\"\n\n[[nodes.box.workspace.sources]]\nsource = 'A'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"A\"\n\n[nodes.A]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'A.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.A.services.web]\nport = 8080\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\n\n[container_hosts]\nbox = 'A'\nother = \"ctl-linux\"\n\n\n[role_params.A.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'A'\nmachines = [\"A/dev\", \"vps\", \"A/x\"]\nroutes = {  vps = \"via:A\", \"A/dev\" = 'via:A/auto/system'}\n\n[session_aliases]\n\"box/x\" = \"y\"\n\"A/dev\" = \"开发\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box.hf B.hf\n    HostName box\n    User agent\n    ProxyCommand <HB_BIN> connect box\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost A.hf\n    HostName A\n    User alice\n    ProxyCommand <HB_BIN> connect A\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost A--via-a-auto-system.hf\n    HostName A\n    User alice\n    ProxyCommand <HB_BIN> connect A via:A/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias A\n    StrictHostKeyChecking accept-new\n\nHost vps.hf\n    HostName vps\n    User root\n    ProxyCommand <HB_BIN> connect vps\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"44d28be04f0df551ef7e7e303e991619b6ea9c60\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"44d28be04f0df551ef7e7e303e991619b6ea9c60\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 old-a 改名为 A|hb@ctl-linux|hb@localhost\n\n fleet.toml | 44 ++++++++++++++++++++++----------------------\n 1 file changed, 22 insertions(+), 22 deletions(-)\ninit|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 无此节点": [
+  1,
+  "",
+  "舰队中没有节点 'nope'（需要登记名）\n",
+  [
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "init|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 本机": [
+  1,
+  "",
+  "不能在被改名的节点上改自己的登记名：请在控制端执行，之后在本机执行 hb node --name\n",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.old-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'old-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.old-a.services.web]\nport = 8080\n\n[nodes.box]\nuser = \"agent\"\nparent = 'old-a'\n\n[nodes.box.workspace]\nvia = \"old-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'old-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"old-a\"\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nold-a = 'A'\n\n[container_hosts]\nbox = 'old-a'\nother = \"ctl-linux\"\n\n[role_params.old-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'old-a'\nmachines = [\"old-a/dev\", \"vps\", 'old-a/x']\nroutes = { \"old-a/dev\" = 'via:old-a/auto/system', vps = \"via:old-a\" }\n\n[session_aliases]\n'old-a/dev' = \"开发\"\n\"box/x\" = \"y\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "init|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 用别名": [
+  0,
+  "节点 old-a 改名为 n2：16 处改写\n  nodes.old-a：old-a → n2\n  node_aliases.old-a：old-a → n2\n  role_params.old-a：old-a → n2\n  container_hosts.box：old-a → n2\n  nodes.box.parent：old-a → n2\n  nodes.box.workspace.via：old-a → n2\n  nodes.box.workspace.sources[0].source：old-a → n2\n  nodes.box.routes[0].jump：old-a → n2\n  nodes.n2.routes[0].jump：old-a.hf → n2.hf\n  sessions.main.node：old-a → n2\n  sessions.main.machines：old-a/dev → n2/dev\n  sessions.main.machines：old-a/x → n2/x\n  sessions.main.routes：old-a/dev → n2/dev\n  sessions.main.routes.n2/dev：via:old-a/auto/system → via:n2/auto/system\n  sessions.main.routes.vps：via:old-a → via:n2\n  session_aliases：old-a/dev → n2/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.n2.routes[0].host = 'old-a'\n  ssh_hosts.vps.host = 'old-a'\n受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name n2\n已提交：节点 old-a 改名为 n2\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.box]\nuser = \"agent\"\nparent = 'n2'\n\n[nodes.box.workspace]\nvia = \"n2\"\n\n[[nodes.box.workspace.sources]]\nsource = 'n2'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"n2\"\n\n[nodes.n2]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'n2.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.n2.services.web]\nport = 8080\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nn2 = 'A'\n\n[container_hosts]\nbox = 'n2'\nother = \"ctl-linux\"\n\n\n[role_params.n2.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'n2'\nmachines = [\"n2/dev\", \"vps\", \"n2/x\"]\nroutes = {  vps = \"via:n2\", \"n2/dev\" = 'via:n2/auto/system'}\n\n[session_aliases]\n\"box/x\" = \"y\"\n\"n2/dev\" = \"开发\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box.hf B.hf\n    HostName box\n    User agent\n    ProxyCommand <HB_BIN> connect box\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost n2.hf A.hf\n    HostName n2\n    User alice\n    ProxyCommand <HB_BIN> connect n2\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost n2--via-n2-auto-system.hf\n    HostName n2\n    User alice\n    ProxyCommand <HB_BIN> connect n2 via:n2/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias n2\n    StrictHostKeyChecking accept-new\n\nHost vps.hf\n    HostName vps\n    User root\n    ProxyCommand <HB_BIN> connect vps\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"a200ffec1296e0845bc050d719633110bd89a85e\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"a200ffec1296e0845bc050d719633110bd89a85e\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 old-a 改名为 n2|hb@ctl-linux|hb@localhost\n\n fleet.toml | 45 +++++++++++++++++++++++----------------------\n 1 file changed, 23 insertions(+), 22 deletions(-)\ninit|t|t@x\n\n fleet.toml | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 62 insertions(+)\n"
+ ],
+ "rename --apply 示例舰队": [
+  0,
+  "节点 mac-arm 改名为 macx：3 处改写\n  nodes.mac-arm：mac-arm → macx\n  node_aliases.mac-arm：mac-arm → macx\n  sessions.main.machines：mac-arm/dev → macx/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.macx.routes[0].host = 'mac-arm'\n受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name macx\n已提交：节点 mac-arm 改名为 macx\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[nodes.macx]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.macx.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"macx/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\nmacx = \"mac\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box-mnt.hf\n    HostName box-mnt\n    User agent\n    ProxyCommand <HB_BIN> connect box-mnt\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost macx.hf mac.hf\n    HostName macx\n    User alice\n    ProxyCommand <HB_BIN> connect macx\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"d5aac2dc5d909956a51fdb513dc17212386be105\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"d5aac2dc5d909956a51fdb513dc17212386be105\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 mac-arm 改名为 macx|hb@ctl-linux|hb@localhost\n\n fleet.toml | 28 ++++++++++++++--------------\n 1 file changed, 14 insertions(+), 14 deletions(-)\ninit|t|t@x\n\n fleet.toml | 111 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 111 insertions(+)\n"
+ ],
+ "rename --apply 简单的乱序表": [
+  0,
+  "节点 old-a 改名为 new-a：1 处改写\n  nodes.old-a：old-a → new-a\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name new-a\n已提交：节点 old-a 改名为 new-a\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\nagy: 未安装，跳过\nclaude: 未安装，跳过\ncodex: 未安装，跳过\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\n\n[nodes.new-a]\nuser = \"alice\"\n[defaults]\nyolo = true\n\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost new-a.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"130111ff2cf9a432da586b5cea8111be5c5a0a3f\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"130111ff2cf9a432da586b5cea8111be5c5a0a3f\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 old-a 改名为 new-a|hb@ctl-linux|hb@localhost\n\n fleet.toml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\ninit|t|t@x\n\n fleet.toml | 8 ++++++++\n 1 file changed, 8 insertions(+)\n"
+ ],
+ "rename --apply 节点表被隔开": [
+  0,
+  "节点 old-a 改名为 new-a：16 处改写\n  nodes.old-a：old-a → new-a\n  node_aliases.old-a：old-a → new-a\n  role_params.old-a：old-a → new-a\n  container_hosts.box：old-a → new-a\n  nodes.box.parent：old-a → new-a\n  nodes.box.workspace.via：old-a → new-a\n  nodes.box.workspace.sources[0].source：old-a → new-a\n  nodes.box.routes[0].jump：old-a → new-a\n  nodes.new-a.routes[0].jump：old-a.hf → new-a.hf\n  sessions.main.node：old-a → new-a\n  sessions.main.machines：old-a/dev → new-a/dev\n  sessions.main.machines：old-a/x → new-a/x\n  sessions.main.routes：old-a/dev → new-a/dev\n  sessions.main.routes.new-a/dev：via:old-a/auto/system → via:new-a/auto/system\n  sessions.main.routes.vps：via:old-a → via:new-a\n  session_aliases：old-a/dev → new-a/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.new-a.routes[0].host = 'old-a'\n  ssh_hosts.vps.host = 'old-a'\n受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name new-a\n已提交：节点 old-a 改名为 new-a\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 改名用的虚构舰队\n[defaults]\nyolo = true  # 行尾注释\n\n[nodes.ctl-linux]\nuser = \"alice\"\nroles = [\"controller\"]\n\n[nodes.box]\nuser = \"agent\"\nparent = 'new-a'\n\n[nodes.box.workspace]\nvia = \"new-a\"\n\n[[nodes.box.workspace.sources]]\nsource = 'new-a'\npaths = [\"/srv\"]\n\n[[nodes.box.workspace.sources]]\nsource = \"ctl-linux\"\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"new-a\"\n\n[nodes.new-a]   # 旧节点\nuser = 'alice'\nparent = 'ctl-linux'\nroutes = [\n  {name = \"j\", type = \"ssh\", host = \"old-a\", jump = 'new-a.hf'},  # 跳板\n  {name = \"d\", type = \"ssh\", host = \"10.0.0.2\"},\n]\n\n[nodes.new-a.services.web]\nport = 8080\n\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"   # 同名但不是节点引用\n\n[node_aliases]\nbox = \"B\"\nnew-a = 'A'\n\n[container_hosts]\nbox = 'new-a'\nother = \"ctl-linux\"\n\n\n[role_params.new-a.traffic]\nlimit = 1\n\n[sessions.main]\nnode = 'new-a'\nmachines = [\"new-a/dev\", \"vps\", \"new-a/x\"]\nroutes = {  vps = \"via:new-a\", \"new-a/dev\" = 'via:new-a/auto/system'}\n\n[session_aliases]\n\"box/x\" = \"y\"\n\"new-a/dev\" = \"开发\"\n\n[nodes.box.services.extra]\nport = 9000\n\n[nodes.ctl-linux.services.web]\nport = 8000\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box.hf B.hf\n    HostName box\n    User agent\n    ProxyCommand <HB_BIN> connect box\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a.hf A.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a--via-new-a-auto-system.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a via:new-a/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias new-a\n    StrictHostKeyChecking accept-new\n\nHost vps.hf\n    HostName vps\n    User root\n    ProxyCommand <HB_BIN> connect vps\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"22e1adec3ebec5a2251fd047c6988e20a71efab2\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"22e1adec3ebec5a2251fd047c6988e20a71efab2\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 old-a 改名为 new-a|hb@ctl-linux|hb@localhost\n\n fleet.toml | 45 +++++++++++++++++++++++----------------------\n 1 file changed, 23 insertions(+), 22 deletions(-)\ninit|t|t@x\n\n fleet.toml | 68 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 68 insertions(+)\n"
+ ],
+ "rename --apply 被改名节点也被隔开": [
+  0,
+  "节点 old-a 改名为 new-a：17 处改写\n  nodes.old-a：old-a → new-a\n  node_aliases.old-a：old-a → new-a\n  role_params.old-a：old-a → new-a\n  node_aliases.new-a：删除 别名 new-a（已与登记名相同）\n  container_hosts.box：old-a → new-a\n  nodes.box.parent：old-a → new-a\n  nodes.box.workspace.source：old-a → new-a\n  nodes.box.workspace.sources[0].source：old-a → new-a\n  nodes.box.workspace.sources[0].via：old-a → new-a\n  nodes.box.routes[0].jump：old-a → new-a\n  nodes.new-a.routes[0].jump：old-a.hf → new-a.hf\n  sessions.main.node：old-a → new-a\n  sessions.main.machines：old-a/dev → new-a/dev\n  sessions.main.routes：old-a/dev → new-a/dev\n  sessions.main.routes.new-a/dev：via:old-a/auto/system → via:new-a/auto/system\n  sessions.main.routes.vps：via:old-a → via:new-a\n  session_aliases：old-a/dev → new-a/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.new-a.routes[0].host = 'old-a'\n  ssh_hosts.vps.host = 'old-a'\n  sessions.main.machines[2] = 'old-a'\n受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name new-a\n已提交：节点 old-a 改名为 new-a\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\nagy: 未安装，跳过\nclaude: 未安装，跳过\ncodex: 未安装，跳过\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet.lock",
+    ""
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "[nodes.ctl-linux]\nuser = \"alice\"\n\n[nodes.box]\nuser = \"agent\"\nparent = \"new-a\"\n\n[nodes.box.workspace]\nsource = \"new-a\"\nsources = [{source = \"new-a\", via = \"new-a\", paths = [\"/srv\"]}, {source = \"ctl-linux\", paths = [\"/x\"]}]\n\n[[nodes.box.routes]]\nname = \"via-old\"\ntype = \"ssh\"\nhost = \"10.0.0.1\"\njump = \"new-a\"\n\n[nodes.new-a]\nuser = \"alice\"\nparent = \"ctl-linux\"\n\n[[nodes.new-a.routes]]\nname = \"j\"\ntype = \"ssh\"\nhost = \"old-a\"\njump = \"new-a.hf\"\n\n[nodes.new-a.services.more]\nport = 7000\n[ssh_hosts.vps]\nuser = \"root\"\nhost = \"old-a\"\n\n[node_aliases]\nbox = \"B\"\n\n[container_hosts]\nbox = \"new-a\"\n\n\n[role_params.new-a]\nx = 1\n\n[sessions.main]\nnode = \"new-a\"\nmachines = [\"new-a/dev\", \"vps\", \"old-a\"]\n\n[sessions.main.routes]\n\"vps\" = \"via:new-a\"\n\"new-a/dev\" = \"via:new-a/auto/system\"\n\n[sessions.side]\nmachines = [\"vps\"]\n\n[session_aliases]\n\"box/x\" = \"y\"\n\"new-a/dev\" = \"开发\"\n\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY>"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box.hf B.hf\n    HostName box\n    User agent\n    ProxyCommand <HB_BIN> connect box\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost new-a--via-new-a-auto-system.hf\n    HostName new-a\n    User alice\n    ProxyCommand <HB_BIN> connect new-a via:new-a/auto/system\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    HostKeyAlias new-a\n    StrictHostKeyChecking accept-new\n\nHost vps.hf\n    HostName vps\n    User root\n    ProxyCommand <HB_BIN> connect vps\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"0dd6a2a8d12a1666b80ca606ebfba5b92a589d29\"}"
+   ],
+   [
+    "state/apply.lock",
+    ""
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"0dd6a2a8d12a1666b80ca606ebfba5b92a589d29\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 old-a 改名为 new-a|hb@ctl-linux|hb@localhost\n\n fleet.toml | 48 ++++++++++++++++++++++++------------------------\n 1 file changed, 24 insertions(+), 24 deletions(-)\ninit|t|t@x\n\n fleet.toml | 58 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 58 insertions(+)\n"
+ ]
+}

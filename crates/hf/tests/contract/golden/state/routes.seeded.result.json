@@ -1,0 +1,15 @@
+{
+ "current": "wg",
+ "routes": [
+  {
+   "latency_ms": null,
+   "name": "direct",
+   "type": "ssh"
+  },
+  {
+   "latency_ms": 20.1,
+   "name": "wg",
+   "type": "ssh"
+  }
+ ]
+}

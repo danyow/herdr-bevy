@@ -1,0 +1,58 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "controller": true,
+  "head": null,
+  "node": "ctl-linux",
+  "nodes": [
+   {
+    "alias": "ctl",
+    "hc": "ctl-linux",
+    "hc_state": "self",
+    "name": "ctl-linux",
+    "platform": "linux",
+    "self": true,
+    "tags": [
+     "home"
+    ],
+    "tailscale": "self"
+   },
+   {
+    "alias": "mac",
+    "hc": "mac-arm",
+    "hc_state": "未加入",
+    "name": "mac-arm",
+    "platform": "macos",
+    "self": false,
+    "tags": [],
+    "tailscale": "-"
+   },
+   {
+    "hc": "box-mnt",
+    "hc_state": "未加入",
+    "name": "box-mnt",
+    "platform": "linux",
+    "self": false,
+    "tags": [],
+    "tailscale": "-"
+   },
+   {
+    "hc": "cmd-node",
+    "hc_state": "未加入",
+    "name": "cmd-node",
+    "platform": "linux",
+    "self": false,
+    "tags": [],
+    "tailscale": "-"
+   }
+  ],
+  "repo": "<SANDBOX>/config/fleet",
+  "ssh_hosts": [
+   {
+    "alias": "vps",
+    "name": "vps-a"
+   }
+  ]
+ }
+}

@@ -1,0 +1,23 @@
+#!/bin/sh
+# 把容器内 CLI 生成的网页地址交给现有 Wayland 桌面中的 Chromium。
+set -eu
+if [ "$#" -ne 1 ]; then
+    printf '需要提供一个网页地址。\n' >&2
+    exit 2
+fi
+case "$1" in
+    http://*|https://*) ;;
+    *) printf '仅支持打开 HTTP 或 HTTPS 网页。\n' >&2; exit 2 ;;
+esac
+if [ ! -S /config/.XDG/wayland-0 ]; then
+    printf '图形桌面尚未运行，请使用终端中显示的登录链接。\n' >&2
+    exit 1
+fi
+# 清理 CLI 环境，避免把模型凭据传给浏览器进程。
+exec env -i HOME=/config USER=agent LOGNAME=agent \
+    PATH=/usr/local/bin:/usr/bin:/bin SHELL=/bin/bash LANG=C.UTF-8 \
+    DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/config/.XDG \
+    XDG_CURRENT_DESKTOP=labwc:wlroots \
+    /usr/bin/chromium --no-sandbox --disable-dev-shm-usage \
+    --ozone-platform=wayland --user-data-dir=/config/.config/chromium \
+    --new-tab "$1" >/dev/null 2>&1

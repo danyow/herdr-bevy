@@ -1,0 +1,588 @@
+{
+ "fleet": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {ok}\n\n[nodes.box-a]\nuser = \"alice\"\n\n[[nodes.box-a.routes]]\nname = \"ok\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {ok}\n\n[[nodes.box-a.routes]]\nname = \"down\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\n\n[[nodes.box-a.routes]]\nname = \"web\"\ntype = \"tailscale\"\nhost = \"127.0.0.1\"\nport = {http}\n\n[nodes.ctr]\nuser = \"dev\"\nparent = \"box-a\"\ncontainer = \"c1\"\n\n[nodes.maint]\nuser = \"alice\"\nmaintenance = true\n\n[[nodes.maint.routes]]\nname = \"ok\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {ok}\n\n[ssh_hosts.vps]\nuser = \"root\"\n\n[[ssh_hosts.vps.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {ok}\n\n[[ssh_hosts.vps.routes]]\nname = \"hop\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {ok}\njump = \"box-a.hf\"\n\n[[ssh_hosts.vps.routes]]\nname = \"badhop\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\njump = \"box-a.hf\"\n\n[ssh_hosts.down-host]\nuser = \"root\"\n\n[[ssh_hosts.down-host.routes]]\nname = \"only\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {http}\n\n[sessions.main]\nmachines = [\"box-a/dev\", \"ctr/work\", \"vps/x\", \"down-host/y\", \"gone/z\"]\nroutes = {\"ctr/work\" = \"parent\", \"vps/x\" = \"via:box-a\", \"box-a/dev\" = \"direct\"}\n\n[sessions.theirs]\nnode = \"box-a\"\nmachines = [\"vps/q\"]\n\n[node_aliases]\nbox-a = \"box\"\n",
+ "cases": [
+  {
+   "title": "route probe 全部",
+   "argv": [
+    "route",
+    "probe"
+   ],
+   "env": {},
+   "files": {
+    "state/routes.json": "{\"vps\": {\"current\": null, \"pinned\": \"direct\", \"history\": {}}}"
+   }
+  },
+  {
+   "title": "route probe 已有记录",
+   "argv": [
+    "route",
+    "probe"
+   ],
+   "env": {},
+   "files": {
+    "state/routes.json": "{\"box-a\": {\"current\": \"ok\", \"pinned\": null, \"history\": {\"ok\": [1.5, null], \"down\": [null, null, null]}}, \"vps\": {\"current\": \"direct\", \"pinned\": \"hop\", \"history\": {}}}"
+   }
+  },
+  {
+   "title": "route probe 单节点",
+   "argv": [
+    "route",
+    "probe",
+    "box"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "route probe 容器",
+   "argv": [
+    "route",
+    "probe",
+    "ctr"
+   ],
+   "env": {},
+   "files": {
+    "state/routes.json": "{\"box-a\": {\"current\": \"ok\", \"pinned\": null, \"history\": {\"ok\": [1.5, null], \"down\": [null, null, null]}}, \"vps\": {\"current\": \"direct\", \"pinned\": \"hop\", \"history\": {}}}"
+   }
+  },
+  {
+   "title": "route probe 跳板",
+   "argv": [
+    "route",
+    "probe",
+    "vps"
+   ],
+   "env": {},
+   "files": {
+    "state/routes.json": "{\"vps\": {\"current\": null, \"pinned\": \"direct\", \"history\": {}}}"
+   }
+  },
+  {
+   "title": "route probe 不可达主机",
+   "argv": [
+    "route",
+    "probe",
+    "down-host"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "route probe 维护中",
+   "argv": [
+    "route",
+    "probe",
+    "maint"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "route probe 未知节点",
+   "argv": [
+    "route",
+    "probe",
+    "nope"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "route probe 状态损坏",
+   "argv": [
+    "route",
+    "probe",
+    "box-a"
+   ],
+   "env": {},
+   "files": {
+    "state/routes.json": "[1"
+   }
+  },
+  {
+   "title": "route probe 超时与拒绝",
+   "argv": [
+    "route",
+    "probe",
+    "odd"
+   ],
+   "env": {},
+   "files": {
+    "+fleet": "\n[ssh_hosts.odd]\nuser = \"root\"\n\n[[ssh_hosts.odd.routes]]\nname = \"slow\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {closed}\nuser = \"hang\"\n\n[[ssh_hosts.odd.routes]]\nname = \"auth\"\ntype = \"ssh\"\nhost = \"127.0.0.1\"\nport = {http}\nuser = \"deny\"\n"
+   }
+  }
+ ],
+ "mount_cases": [
+  {
+   "title": "session-route 测速 主机",
+   "argv": [
+    "session-route",
+    "main",
+    "box-a/dev",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "session-route 测速 已有选路",
+   "argv": [
+    "session-route",
+    "main",
+    "box-a/dev",
+    "--probe"
+   ],
+   "env": {},
+   "files": {
+    "state/routes.json": "{\"box-a\": {\"current\": \"ok\", \"pinned\": null, \"history\": {\"ok\": [1.5, null], \"down\": [null, null, null]}}, \"vps\": {\"current\": \"direct\", \"pinned\": \"hop\", \"history\": {}}}"
+   }
+  },
+  {
+   "title": "session-route 测速 容器",
+   "argv": [
+    "session-route",
+    "main",
+    "ctr/work",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "session-route 测速 经跳板",
+   "argv": [
+    "session-route",
+    "main",
+    "vps/x",
+    "auto",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "session-route 测速 不可达主机",
+   "argv": [
+    "session-route",
+    "main",
+    "down-host/y",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "session-route 测速 没有挂载",
+   "argv": [
+    "session-route",
+    "main",
+    "nope/x",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "session-route 测速 其他节点的窗口",
+   "argv": [
+    "session-route",
+    "theirs",
+    "vps/q",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "latency containers 测速",
+   "argv": [
+    "latency",
+    "containers",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "latency containers 测速 JSON",
+   "argv": [
+    "latency",
+    "containers",
+    "box",
+    "--probe",
+    "--json"
+   ],
+   "env": {},
+   "files": {
+    "state/latency-containers.json": "{\"schema\":1,\"config_digest\":\"x\",\"results\":{}}"
+   }
+  },
+  {
+   "title": "latency containers 测速 已有缓存",
+   "argv": [
+    "latency",
+    "containers",
+    "ctr",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "latency containers 测速 未知设备",
+   "argv": [
+    "latency",
+    "containers",
+    "nope",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  },
+  {
+   "title": "latency containers 测速 不是容器",
+   "argv": [
+    "latency",
+    "containers",
+    "vps",
+    "--probe"
+   ],
+   "env": {},
+   "files": {}
+  }
+ ],
+ "prep_fleet": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"ctl-linux\"\n\n[nodes.src-a]\nuser = \"alice\"\n\n[[nodes.src-a.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-a\"\n\n[nodes.src-b]\nuser = \"bob\"\n\n[[nodes.src-b.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-b\"\n\n[nodes.src-b.latency_probe]\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa\"   # 旧\njump_key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb'\n\n[nodes.off]\nuser = \"alice\"\n\n[[nodes.off.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"off\"\n\n[nodes.maint]\nuser = \"alice\"\nmaintenance = true\n\n[[nodes.maint.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"maint\"\n\n[ssh_hosts.vps]\nuser = \"root\"\n\n[[ssh_hosts.vps.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"vps\"\n\n[ssh_hosts.vps.jump]\nrelay_user = \"jump\"\n\n[node_aliases]\nsrc-a = \"a\"\n",
+ "remote_files": {
+  "remote/src-a/.local/bin/hb": "#!/bin/sh\nexec {hf} \"$@\"\n",
+  "remote/src-a/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+  "remote/src-a/.ssh/hf-latency/target": "PRIVATE\n",
+  "remote/src-a/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoK herdr-bevy latency target\n",
+  "remote/src-a/.ssh/hf-latency/jump": "PRIVATE\n",
+  "remote/src-a/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsL herdr-bevy latency jump\n",
+  "remote/src-b/.local/bin/hb": "#!/bin/sh\nexec {hf} \"$@\"\n",
+  "remote/src-b/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+  "remote/src-b/.ssh/hf-latency/target": "PRIVATE\n",
+  "remote/src-b/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM herdr-bevy latency target\n",
+  "remote/src-b/.ssh/hf-latency/jump": "PRIVATE\n",
+  "remote/src-b/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0N herdr-bevy latency jump\n",
+  "remote/vps/.local/bin/hb": "#!/bin/sh\nexec {hf} \"$@\"\n",
+  "remote/vps/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+  "remote/vps/.ssh/hf-latency/target": "PRIVATE\n",
+  "remote/vps/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4O herdr-bevy latency target\n",
+  "remote/vps/.ssh/hf-latency/jump": "PRIVATE\n",
+  "remote/vps/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8P herdr-bevy latency jump\n",
+  "remote/maint/.local/bin/hb": "#!/bin/sh\nexec {hf} \"$@\"\n",
+  "remote/maint/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+  "remote/maint/.ssh/hf-latency/target": "PRIVATE\n",
+  "remote/maint/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ herdr-bevy latency target\n",
+  "remote/maint/.ssh/hf-latency/jump": "PRIVATE\n",
+  "remote/maint/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBERERERERERERERERERERERERERERERERERERERERER herdr-bevy latency jump\n",
+  "remote/off/.local/bin/hb": "#!/bin/sh\nexec {hf} \"$@\"\n",
+  "remote/off/.local/bin/uv": "#!/bin/sh\nexit 0\n",
+  "remote/off/.ssh/hf-latency/target": "PRIVATE\n",
+  "remote/off/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhIS herdr-bevy latency target\n",
+  "remote/off/.ssh/hf-latency/jump": "PRIVATE\n",
+  "remote/off/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMT herdr-bevy latency jump\n",
+  "home/.ssh/hf-latency/target": "PRIVATE\n",
+  "home/.ssh/hf-latency/target.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB\n",
+  "home/.ssh/hf-latency/jump": "PRIVATE\n",
+  "home/.ssh/hf-latency/jump.pub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC\n"
+ },
+ "git_env": {
+  "GIT_AUTHOR_DATE": "2001-02-03T04:05:06Z",
+  "GIT_COMMITTER_DATE": "2001-02-03T04:05:06Z",
+  "GIT_CONFIG_GLOBAL": "/dev/null"
+ },
+ "prep_cases": [
+  {
+   "title": "prepare 全部",
+   "argv": [
+    "latency",
+    "prepare",
+    "--all"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 全部 JSON",
+   "argv": [
+    "latency",
+    "prepare",
+    "--all",
+    "--json"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 全部在线",
+   "argv": [
+    "latency",
+    "prepare",
+    "--all"
+   ],
+   "files": {
+    "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"ctl-linux\"\n\n[nodes.src-a]\nuser = \"alice\"\n\n[[nodes.src-a.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-a\"\n\n[nodes.src-b]\nuser = \"bob\"\n\n[[nodes.src-b.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-b\"\n\n[nodes.src-b.latency_probe]\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa\"   # 旧\njump_key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb'\n\n[nodes.maint]\nuser = \"alice\"\nmaintenance = true\n\n[[nodes.maint.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"maint\"\n\n[ssh_hosts.vps]\nuser = \"root\"\n\n[[ssh_hosts.vps.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"vps\"\n\n[ssh_hosts.vps.jump]\nrelay_user = \"jump\"\n\n[node_aliases]\nsrc-a = \"a\"\n"
+   },
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 配置仓库",
+   "argv": [
+    "latency",
+    "prepare",
+    "--all"
+   ],
+   "files": {
+    "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"ctl-linux\"\n\n[nodes.src-a]\nuser = \"alice\"\n\n[[nodes.src-a.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-a\"\n\n[nodes.src-b]\nuser = \"bob\"\n\n[[nodes.src-b.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-b\"\n\n[nodes.src-b.latency_probe]\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa\"   # 旧\njump_key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb'\n\n[nodes.maint]\nuser = \"alice\"\nmaintenance = true\n\n[[nodes.maint.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"maint\"\n\n[ssh_hosts.vps]\nuser = \"root\"\n\n[[ssh_hosts.vps.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"vps\"\n\n[ssh_hosts.vps.jump]\nrelay_user = \"jump\"\n\n[node_aliases]\nsrc-a = \"a\"\n"
+   },
+   "repo": true,
+   "calls": true
+  },
+  {
+   "title": "prepare 单台",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "a"
+   ],
+   "files": {},
+   "repo": true,
+   "calls": true
+  },
+  {
+   "title": "prepare 本机",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "ctl-linux",
+    "--json"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 离线",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "off"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 维护中",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "maint",
+    "--json"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 未知设备",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "nope"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 未登记的本机",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "ghost"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 缺参数",
+   "argv": [
+    "latency",
+    "prepare"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 互斥",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "a",
+    "--all"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 帮助",
+   "argv": [
+    "latency",
+    "prepare",
+    "-h"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 已有回执",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "src-b"
+   ],
+   "files": {
+    "state/latency-prepared.json": "{\"schema\":1,\"sources\":{\"gone\":{\"target_key\":\"x\",\"jump_key\":\"y\"},\"src-b\":{}},\"receivers\":{\"gone\":1,\"src-a\":true}}"
+   },
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "prepare 内联表转交",
+   "argv": [
+    "latency",
+    "prepare",
+    "--source",
+    "src-a"
+   ],
+   "files": {
+    "config/fleet/fleet.toml": "[nodes.ctl-linux]\nuser = \"alice\"\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"ctl-linux\"\n\n[nodes.src-a]\nuser = \"alice\"\nlatency_probe = {}\n\n[[nodes.src-a.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-a\"\n\n[nodes.src-b]\nuser = \"bob\"\n\n[[nodes.src-b.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"src-b\"\n\n[nodes.src-b.latency_probe]\ntarget_key = \"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa\"   # 旧\njump_key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFtbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tb'\n\n[nodes.off]\nuser = \"alice\"\n\n[[nodes.off.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"off\"\n\n[nodes.maint]\nuser = \"alice\"\nmaintenance = true\n\n[[nodes.maint.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"maint\"\n\n[ssh_hosts.vps]\nuser = \"root\"\n\n[[ssh_hosts.vps.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"vps\"\n\n[ssh_hosts.vps.jump]\nrelay_user = \"jump\"\n\n[node_aliases]\nsrc-a = \"a\"\n"
+   },
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "revoke 单台",
+   "argv": [
+    "latency",
+    "revoke",
+    "src-b"
+   ],
+   "files": {},
+   "repo": true,
+   "calls": true
+  },
+  {
+   "title": "revoke 全部 JSON",
+   "argv": [
+    "latency",
+    "revoke",
+    "--all",
+    "--json"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "revoke 本机",
+   "argv": [
+    "latency",
+    "revoke",
+    "ctl-linux"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "revoke 未登记",
+   "argv": [
+    "latency",
+    "revoke",
+    "nope"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "revoke 缺参数",
+   "argv": [
+    "latency",
+    "revoke"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "revoke 两者都给",
+   "argv": [
+    "latency",
+    "revoke",
+    "a",
+    "--all"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "revoke 帮助",
+   "argv": [
+    "latency",
+    "revoke",
+    "--help"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "scan --prepare 失败",
+   "argv": [
+    "latency",
+    "scan",
+    "--source",
+    "off",
+    "--prepare"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  },
+  {
+   "title": "scan --prepare 维护中",
+   "argv": [
+    "latency",
+    "scan",
+    "--source",
+    "maint",
+    "--prepare",
+    "--json"
+   ],
+   "files": {},
+   "repo": false,
+   "calls": true
+  }
+ ]
+}

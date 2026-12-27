@@ -1,0 +1,10 @@
+{
+ "exit": 1,
+ "mode": "shape",
+ "stdout": {
+  "excess": [],
+  "unreachable": [
+   "str"
+  ]
+ }
+}

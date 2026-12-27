@@ -1,0 +1,375 @@
+{
+ "latency containers 测速": [
+  0,
+  "ctr  parent                 经宿主机 box · 到宿主机 N + 进容器 N = N · P50/95 N/N · 抖动 N\nctr  via:vps                经跳板 vps · 到宿主机 N + 进容器 N = N · P50/95 N/N · 抖动 N\nctr  via:down-host          经跳板 down-host · 失败：ssh: connect to host ctr.hf port 22: Connection refused\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J down-host.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J vps.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "HB_CONNECT_ROUTE=parent -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=down-host -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=vps -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": "{\"schema\":1,\"config_digest\":\"<DIGEST>\",\"results\":{\"ctr|parent\":{\"container\":\"ctr\",\"spec\":\"parent\",\"label\":\"经宿主机 box\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:vps\":{\"container\":\"ctr\",\"spec\":\"via:vps\",\"label\":\"经跳板 vps\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:down-host\":{\"container\":\"ctr\",\"spec\":\"via:down-host\",\"label\":\"经跳板 down-host\",\"host_cold_ms\":null,\"total_cold_ms\":null,\"p50_ms\":null,\"p95_ms\":null,\"p99_ms\":null,\"jitter_ms\":null,\"retransmits\":null,\"throughput_kbps\":null,\"error\":\"ssh: connect to host ctr.hf port 22: Connection refused\",\"category\":\"refused\",\"host_error\":\"ssh: connect to host alice@N.0.1 port 22: Connection refused\",\"updated_at\":N,\"via_host\":true}}}",
+   "routes.json": null
+  }
+ ],
+ "latency containers 测速 JSON": [
+  0,
+  "[\n  {\n    \"container\": \"ctr\",\n    \"spec\": \"parent\",\n    \"label\": \"经宿主机 box\",\n    \"host_cold_ms\": N,\n    \"total_cold_ms\": N,\n    \"p50_ms\": N,\n    \"p95_ms\": N,\n    \"p99_ms\": N,\n    \"jitter_ms\": N,\n    \"retransmits\": null,\n    \"throughput_kbps\": N,\n    \"error\": \"\",\n    \"category\": \"\",\n    \"host_error\": \"\",\n    \"updated_at\": N,\n    \"via_host\": true\n  },\n  {\n    \"container\": \"ctr\",\n    \"spec\": \"via:vps\",\n    \"label\": \"经跳板 vps\",\n    \"host_cold_ms\": N,\n    \"total_cold_ms\": N,\n    \"p50_ms\": N,\n    \"p95_ms\": N,\n    \"p99_ms\": N,\n    \"jitter_ms\": N,\n    \"retransmits\": null,\n    \"throughput_kbps\": N,\n    \"error\": \"\",\n    \"category\": \"\",\n    \"host_error\": \"\",\n    \"updated_at\": N,\n    \"via_host\": true\n  },\n  {\n    \"container\": \"ctr\",\n    \"spec\": \"via:down-host\",\n    \"label\": \"经跳板 down-host\",\n    \"host_cold_ms\": null,\n    \"total_cold_ms\": null,\n    \"p50_ms\": null,\n    \"p95_ms\": null,\n    \"p99_ms\": null,\n    \"jitter_ms\": null,\n    \"retransmits\": null,\n    \"throughput_kbps\": null,\n    \"error\": \"ssh: connect to host ctr.hf port 22: Connection refused\",\n    \"category\": \"refused\",\n    \"host_error\": \"ssh: connect to host alice@N.0.1 port 22: Connection refused\",\n    \"updated_at\": N,\n    \"via_host\": true\n  }\n]\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J down-host.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J vps.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "HB_CONNECT_ROUTE=parent -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=down-host -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=vps -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": "{\"schema\":1,\"config_digest\":\"<DIGEST>\",\"results\":{\"ctr|parent\":{\"container\":\"ctr\",\"spec\":\"parent\",\"label\":\"经宿主机 box\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:vps\":{\"container\":\"ctr\",\"spec\":\"via:vps\",\"label\":\"经跳板 vps\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:down-host\":{\"container\":\"ctr\",\"spec\":\"via:down-host\",\"label\":\"经跳板 down-host\",\"host_cold_ms\":null,\"total_cold_ms\":null,\"p50_ms\":null,\"p95_ms\":null,\"p99_ms\":null,\"jitter_ms\":null,\"retransmits\":null,\"throughput_kbps\":null,\"error\":\"ssh: connect to host ctr.hf port 22: Connection refused\",\"category\":\"refused\",\"host_error\":\"ssh: connect to host alice@N.0.1 port 22: Connection refused\",\"updated_at\":N,\"via_host\":true}}}",
+   "routes.json": null
+  }
+ ],
+ "latency containers 测速 不是容器": [
+  1,
+  "",
+  "没有登记的容器\n",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ],
+ "latency containers 测速 已有缓存": [
+  0,
+  "ctr  parent                 经宿主机 box · 到宿主机 N + 进容器 N = N · P50/95 N/N · 抖动 N\nctr  via:vps                经跳板 vps · 到宿主机 N + 进容器 N = N · P50/95 N/N · 抖动 N\nctr  via:down-host          经跳板 down-host · 失败：ssh: connect to host ctr.hf port 22: Connection refused\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J down-host.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J vps.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "HB_CONNECT_ROUTE=parent -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=down-host -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=vps -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": "{\"schema\":1,\"config_digest\":\"<DIGEST>\",\"results\":{\"ctr|parent\":{\"container\":\"ctr\",\"spec\":\"parent\",\"label\":\"经宿主机 box\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:vps\":{\"container\":\"ctr\",\"spec\":\"via:vps\",\"label\":\"经跳板 vps\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:down-host\":{\"container\":\"ctr\",\"spec\":\"via:down-host\",\"label\":\"经跳板 down-host\",\"host_cold_ms\":null,\"total_cold_ms\":null,\"p50_ms\":null,\"p95_ms\":null,\"p99_ms\":null,\"jitter_ms\":null,\"retransmits\":null,\"throughput_kbps\":null,\"error\":\"ssh: connect to host ctr.hf port 22: Connection refused\",\"category\":\"refused\",\"host_error\":\"ssh: connect to host alice@N.0.1 port 22: Connection refused\",\"updated_at\":N,\"via_host\":true}}}",
+   "routes.json": null
+  }
+ ],
+ "latency containers 测速 未知设备": [
+  2,
+  "",
+  "hb latency：舰队中没有设备 nope\n",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ],
+ "route probe 不可达主机": [
+  0,
+  "down-host  当前：only（自动）\n  › only           ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<HTTP_PORT>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> root@127.0.0.1"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"down-host\": {\n  \"current\": \"only\",\n  \"pinned\": null,\n  \"history\": {\n   \"only\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 全部": [
+  0,
+  "ctl-linux  当前：lan（自动）\n  › lan            ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<SSH_PORT>\nbox  当前：ok（自动）\n  › ok             ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<SSH_PORT>\n    down           ssh        测速失败：ssh: connect to host alice@127.0.0.1 port 22: Connection refused  alice@127.0.0.1:<CLOSED_PORT>\n    web            tailscale  P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<HTTP_PORT>\nctr  当前：via-box-a（自动）\n  › via-box-a      parent     N  经 box-a\nvps  当前：direct（钉住）\n  › direct         ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<SSH_PORT>\n    hop            ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<SSH_PORT>（经 box-a.hf 跳转）\n    badhop         ssh        测速失败：ssh: connect to host root@127.0.0.1 port 22: Connection refused  root@127.0.0.1:<CLOSED_PORT>（经 box-a.hf 跳转）\ndown-host  当前：only（自动）\n  › only           ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<HTTP_PORT>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> -J box-a.hf root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J box-a.hf root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> root@127.0.0.1"
+   ],
+   "ssh-jump": [
+    "-o BatchMode=yes -o ConnectTimeout=8 -o ClearAllForwardings=yes -W 127.0.0.1:<CLOSED_PORT> box-a.hf",
+    "-o BatchMode=yes -o ConnectTimeout=8 -o ClearAllForwardings=yes -W 127.0.0.1:<SSH_PORT> box-a.hf"
+   ]
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"vps\": {\n  \"current\": \"direct\",\n  \"pinned\": \"direct\",\n  \"history\": {\n   \"direct\": [\n    N\n   ],\n   \"hop\": [\n    N\n   ],\n   \"badhop\": [\n    null\n   ]\n  },\n  \"checked\": N\n },\n \"ctl-linux\": {\n  \"current\": \"lan\",\n  \"pinned\": null,\n  \"history\": {\n   \"lan\": [\n    N\n   ]\n  },\n  \"checked\": N\n },\n \"box-a\": {\n  \"current\": \"ok\",\n  \"pinned\": null,\n  \"history\": {\n   \"ok\": [\n    N\n   ],\n   \"down\": [\n    null\n   ],\n   \"web\": [\n    null\n   ]\n  },\n  \"checked\": N\n },\n \"ctr\": {\n  \"current\": \"via-box-a\",\n  \"pinned\": null,\n  \"history\": {\n   \"via-box-a\": [\n    N\n   ]\n  },\n  \"checked\": N\n },\n \"down-host\": {\n  \"current\": \"only\",\n  \"pinned\": null,\n  \"history\": {\n   \"only\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 单节点": [
+  0,
+  "box  当前：ok（自动）\n  › ok             ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<SSH_PORT>\n    down           ssh        测速失败：ssh: connect to host alice@127.0.0.1 port 22: Connection refused  alice@127.0.0.1:<CLOSED_PORT>\n    web            tailscale  P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<HTTP_PORT>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"box-a\": {\n  \"current\": \"ok\",\n  \"pinned\": null,\n  \"history\": {\n   \"ok\": [\n    N\n   ],\n   \"down\": [\n    null\n   ],\n   \"web\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 容器": [
+  0,
+  "ctr  当前：via-box-a（自动）\n  › via-box-a      parent     不可达  经 box-a\n",
+  "",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"box-a\": {\n  \"current\": \"ok\",\n  \"pinned\": null,\n  \"history\": {\n   \"ok\": [\n    N,\n    null\n   ],\n   \"down\": [\n    null,\n    null,\n    null\n   ]\n  }\n },\n \"vps\": {\n  \"current\": \"direct\",\n  \"pinned\": \"hop\",\n  \"history\": {}\n },\n \"ctr\": {\n  \"current\": \"via-box-a\",\n  \"pinned\": null,\n  \"history\": {\n   \"via-box-a\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 已有记录": [
+  0,
+  "ctl-linux  当前：lan（自动）\n  › lan            ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<SSH_PORT>\nbox  当前：ok（自动）\n  › ok             ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<SSH_PORT>\n    down           ssh        测速失败：ssh: connect to host alice@127.0.0.1 port 22: Connection refused  alice@127.0.0.1:<CLOSED_PORT>\n    web            tailscale  P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<HTTP_PORT>\nctr  当前：via-box-a（自动）\n  › via-box-a      parent     N  经 box-a\nvps  当前：hop（钉住）\n    direct         ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<SSH_PORT>\n  › hop            ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<SSH_PORT>（经 box-a.hf 跳转）\n    badhop         ssh        测速失败：ssh: connect to host root@127.0.0.1 port 22: Connection refused  root@127.0.0.1:<CLOSED_PORT>（经 box-a.hf 跳转）\ndown-host  当前：only（自动）\n  › only           ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<HTTP_PORT>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> -J box-a.hf root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J box-a.hf root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> root@127.0.0.1"
+   ],
+   "ssh-jump": [
+    "-o BatchMode=yes -o ConnectTimeout=8 -o ClearAllForwardings=yes -W 127.0.0.1:<CLOSED_PORT> box-a.hf",
+    "-o BatchMode=yes -o ConnectTimeout=8 -o ClearAllForwardings=yes -W 127.0.0.1:<SSH_PORT> box-a.hf"
+   ]
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"box-a\": {\n  \"current\": \"ok\",\n  \"pinned\": null,\n  \"history\": {\n   \"ok\": [\n    N,\n    null,\n    N\n   ],\n   \"down\": [\n    null,\n    null,\n    null,\n    null\n   ],\n   \"web\": [\n    null\n   ]\n  },\n  \"checked\": N\n },\n \"vps\": {\n  \"current\": \"hop\",\n  \"pinned\": \"hop\",\n  \"history\": {\n   \"direct\": [\n    N\n   ],\n   \"hop\": [\n    N\n   ],\n   \"badhop\": [\n    null\n   ]\n  },\n  \"checked\": N\n },\n \"ctl-linux\": {\n  \"current\": \"lan\",\n  \"pinned\": null,\n  \"history\": {\n   \"lan\": [\n    N\n   ]\n  },\n  \"checked\": N\n },\n \"ctr\": {\n  \"current\": \"via-box-a\",\n  \"pinned\": null,\n  \"history\": {\n   \"via-box-a\": [\n    N\n   ]\n  },\n  \"checked\": N\n },\n \"down-host\": {\n  \"current\": \"only\",\n  \"pinned\": null,\n  \"history\": {\n   \"only\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 未知节点": [
+  2,
+  "",
+  "舰队中没有主机 nope\n",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ],
+ "route probe 状态损坏": [
+  0,
+  "box  当前：ok（自动）\n  › ok             ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<SSH_PORT>\n    down           ssh        测速失败：ssh: connect to host alice@127.0.0.1 port 22: Connection refused  alice@127.0.0.1:<CLOSED_PORT>\n    web            tailscale  P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<HTTP_PORT>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"box-a\": {\n  \"current\": \"ok\",\n  \"pinned\": null,\n  \"history\": {\n   \"ok\": [\n    N\n   ],\n   \"down\": [\n    null\n   ],\n   \"web\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 维护中": [
+  0,
+  "maint  当前：ok（自动）\n  › ok             ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  alice@127.0.0.1:<SSH_PORT>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"maint\": {\n  \"current\": \"ok\",\n  \"pinned\": null,\n  \"history\": {\n   \"ok\": [\n    N\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 超时与拒绝": [
+  0,
+  "odd  当前：slow（自动）\n  › slow           ssh        测速失败：冷启动超时 12 秒  hang@127.0.0.1:<CLOSED_PORT>\n    auth           ssh        测速失败：Permission denied (publickey).  deny@127.0.0.1:<HTTP_PORT>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> hang@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> deny@127.0.0.1"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"odd\": {\n  \"current\": \"slow\",\n  \"pinned\": null,\n  \"history\": {\n   \"slow\": [\n    null\n   ],\n   \"auth\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "route probe 跳板": [
+  0,
+  "vps  当前：direct（钉住）\n  › direct         ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<SSH_PORT>\n    hop            ssh        P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N  root@127.0.0.1:<SSH_PORT>（经 box-a.hf 跳转）\n    badhop         ssh        测速失败：ssh: connect to host root@127.0.0.1 port 22: Connection refused  root@127.0.0.1:<CLOSED_PORT>（经 box-a.hf 跳转）\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <CLOSED_PORT> -J box-a.hf root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J box-a.hf root@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> root@127.0.0.1"
+   ],
+   "ssh-jump": [
+    "-o BatchMode=yes -o ConnectTimeout=8 -o ClearAllForwardings=yes -W 127.0.0.1:<CLOSED_PORT> box-a.hf",
+    "-o BatchMode=yes -o ConnectTimeout=8 -o ClearAllForwardings=yes -W 127.0.0.1:<SSH_PORT> box-a.hf"
+   ]
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\n \"vps\": {\n  \"current\": \"direct\",\n  \"pinned\": \"direct\",\n  \"history\": {\n   \"direct\": [\n    N\n   ],\n   \"hop\": [\n    N\n   ],\n   \"badhop\": [\n    null\n   ]\n  },\n  \"checked\": N\n }\n}"
+  }
+ ],
+ "session-route 测速 不可达主机": [
+  1,
+  "会话 main 没有挂载 down-host/y\n",
+  "",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ],
+ "session-route 测速 主机": [
+  0,
+  "box-a/dev 的候选线路（当前 direct）：\n  auto                   自动选路（当前 alice@127.0.0.1:<SSH_PORT>） · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n› direct                 alice@127.0.0.1:<SSH_PORT> · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n  tailscale              alice@127.0.0.1:<HTTP_PORT> · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n  via:vps                经跳板 vps · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n  via:down-host          经跳板 down-host · ssh: connect to host alice@127.0.0.1 port 22: Connection refused\n设置：hb session-route main box-a/dev <线路>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -o ProxyUseFdpass=no -o ProxyCommand=<SANDBOX>/bin/hb direct-connect %h %p alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J down-host.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J vps.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ],
+ "session-route 测速 其他节点的窗口": [
+  1,
+  "会话 theirs 没有挂载 vps/q\n",
+  "",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ],
+ "session-route 测速 容器": [
+  0,
+  "ctr/work 的候选线路（当前 parent）：\n  auto                   自动选路（当前 经宿主机 box） · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n› parent                 经宿主机 box · 到宿主机 N + 进容器 N = N · P50/95 N/N · 抖动 N\n  via:vps                经跳板 vps · 到宿主机 N + 进容器 N = N · P50/95 N/N · 抖动 N\n  via:down-host          经跳板 down-host · 失败：ssh: connect to host ctr.hf port 22: Connection refused\n设置：hb session-route main ctr/work <线路>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J down-host.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J vps.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1",
+    "HB_CONNECT_ROUTE=parent -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_ROUTE=parent -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=down-host -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf",
+    "HB_CONNECT_VIA=vps -S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ctr.hf"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": "{\"schema\":1,\"config_digest\":\"<DIGEST>\",\"results\":{\"ctr|parent\":{\"container\":\"ctr\",\"spec\":\"parent\",\"label\":\"经宿主机 box\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:vps\":{\"container\":\"ctr\",\"spec\":\"via:vps\",\"label\":\"经跳板 vps\",\"host_cold_ms\":N,\"total_cold_ms\":N,\"p50_ms\":N,\"p95_ms\":N,\"p99_ms\":N,\"jitter_ms\":N,\"retransmits\":null,\"throughput_kbps\":N,\"error\":\"\",\"category\":\"\",\"host_error\":\"\",\"updated_at\":N,\"via_host\":true},\"ctr|via:down-host\":{\"container\":\"ctr\",\"spec\":\"via:down-host\",\"label\":\"经跳板 down-host\",\"host_cold_ms\":null,\"total_cold_ms\":null,\"p50_ms\":null,\"p95_ms\":null,\"p99_ms\":null,\"jitter_ms\":null,\"retransmits\":null,\"throughput_kbps\":null,\"error\":\"ssh: connect to host ctr.hf port 22: Connection refused\",\"category\":\"refused\",\"host_error\":\"ssh: connect to host alice@N.0.1 port 22: Connection refused\",\"updated_at\":N,\"via_host\":true}}}",
+   "routes.json": null
+  }
+ ],
+ "session-route 测速 已有选路": [
+  0,
+  "box-a/dev 的候选线路（当前 direct）：\n  auto                   自动选路（当前 alice@127.0.0.1:<SSH_PORT>） · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n› direct                 alice@127.0.0.1:<SSH_PORT> · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n  tailscale              alice@127.0.0.1:<HTTP_PORT> · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n  via:vps                经跳板 vps · P50/95/99 N · 抖动 N · 超时 0% · 重传 — · 下行 N · 冷启动 N\n  via:down-host          经跳板 down-host · ssh: connect to host alice@127.0.0.1 port 22: Connection refused\n设置：hb session-route main box-a/dev <线路>\n",
+  "",
+  {
+   "ssh-calls": [
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -o ProxyUseFdpass=no -o ProxyCommand=<SANDBOX>/bin/hb direct-connect %h %p alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J down-host.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> -J vps.hf alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <HTTP_PORT> alice@127.0.0.1",
+    "-S none -o ClearAllForwardings=yes -o Compression=no -o ProxyCommand=none -o ProxyJump=none -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p <SSH_PORT> alice@127.0.0.1"
+   ],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": "{\"box-a\": {\"current\": \"ok\", \"pinned\": null, \"history\": {\"ok\": [N, null], \"down\": [null, null, null]}}, \"vps\": {\"current\": \"direct\", \"pinned\": \"hop\", \"history\": {}}}"
+  }
+ ],
+ "session-route 测速 没有挂载": [
+  1,
+  "会话 main 没有挂载 nope/x\n",
+  "",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ],
+ "session-route 测速 经跳板": [
+  1,
+  "会话 main 没有挂载 vps/x\n",
+  "",
+  {
+   "ssh-calls": [],
+   "ssh-jump": []
+  },
+  {
+   "latency-containers.json": null,
+   "routes.json": null
+  }
+ ]
+}

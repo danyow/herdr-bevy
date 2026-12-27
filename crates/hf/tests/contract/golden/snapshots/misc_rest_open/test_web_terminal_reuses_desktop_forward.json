@@ -1,0 +1,107 @@
+{
+ "01 open sn/web --no-browser --terminal": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--terminal"
+  ],
+  0,
+  "SSH 网页：http://127.0.0.1:<lp1>/ui/terminal/\n",
+  "",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "02 open sn/web --no-browser": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser"
+  ],
+  0,
+  "SSH 网页：http://127.0.0.1:<lp1>/ui/\n",
+  "",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "03 open sn/web --no-browser --terminal": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--terminal"
+  ],
+  0,
+  "SSH 网页：http://127.0.0.1:<lp1>/ui/terminal/\n",
+  "",
+  {
+   "ssh-node/web": {
+    "pid": "<PID>",
+    "port": "<lp1>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "04 open sn/web --stop": [
+  [
+   "open",
+   "sn/web",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "05 open local --no-browser --terminal": [
+  [
+   "open",
+   "local",
+   "--no-browser",
+   "--terminal"
+  ],
+  0,
+  "local：http://127.0.0.1:<PORT>/terminal/\n",
+  "",
+  {}
+ ],
+ "06 open sn/share --no-browser --terminal": [
+  [
+   "open",
+   "sn/share",
+   "--no-browser",
+   "--terminal"
+  ],
+  1,
+  "",
+  "hb: 网页终端只适用于提供终端入口的网页服务\n",
+  {}
+ ],
+ "07 open --terminal": [
+  [
+   "open",
+   "--terminal"
+  ],
+  1,
+  "",
+  "hb: 请指定要操作的桌面服务，例如 hb open vps-east/chromium\n",
+  {}
+ ],
+ "08 文件": {
+  "home/docker.log": null,
+  "home/remmina.log": null,
+  "home/ssh.log": [
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp1>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1"
+  ]
+ }
+}

@@ -1,0 +1,922 @@
+{
+ "DERP：没有 DERP 设备": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "DERP：读取 tailscale 失败": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [
+   "ERROR DERP 白名单同步失败"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "hc 与 herdr 不可用": {
+  "Herdr 请求": [],
+  "hc 调用": [],
+  "herdr 调用": [],
+  "herdr-app 调用": [],
+  "文件列表": [
+   "daemon.lock"
+  ],
+  "日志": [
+   "INFO hb 守护进程启动，节点 ctl-linux（仅桥接）"
+  ],
+  "标准输出": "",
+  "状态文件": {
+   "app-names.json": null,
+   "naming.json": null
+  },
+  "终端表": null,
+  "退出码": [
+   "exit 0"
+  ]
+ },
+ "hc 机器网格": {
+  "hc 调用": [
+   "hc machine add --via <hb> via box-mnt --name box-mnt --install",
+   "hc machine add --via <hb> via cmd-node --name cmd-node --install",
+   "hc machine ls --json",
+   "hc server status --json"
+  ],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [
+   "INFO hc 机器网格：box-mnt: 已加入 hc",
+   "INFO hc 机器网格：cmd-node: 已加入 hc"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "hc 机器网格：读不到登记": {
+  "hc 调用": [
+   "hc machine ls --json"
+  ],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [
+   "INFO hc 机器网格：无法读取 hc machine：hc machine ls: hc core 未运行"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "已有守护进程持锁": {
+  "Herdr 请求": [],
+  "hc 调用": [],
+  "herdr 调用": [],
+  "herdr-app 调用": [],
+  "文件列表": [
+   "daemon.lock"
+  ],
+  "日志": [
+   "INFO 守护进程已在运行"
+  ],
+  "标准输出": "",
+  "状态文件": {
+   "app-names.json": null,
+   "naming.json": null
+  },
+  "终端表": null,
+  "退出码": [
+   "exit 0"
+  ]
+ },
+ "桥接：上报、关闭窗格、命名与 herdr-app": {
+  "Herdr 请求": [
+   "[\"legacy\", \"events.subscribe\", {\"subscriptions\": [{\"type\": \"pane.closed\"}, {\"type\": \"tab.closed\"}, {\"type\": \"workspace.closed\"}]}]",
+   "[\"legacy\", \"pane.get\", {\"pane_id\": \"m1\"}]",
+   "[\"legacy\", \"pane.get\", {\"pane_id\": \"m2\"}]",
+   "[\"legacy\", \"pane.report_agent\", {\"agent\": \"codex\", \"message\": null, \"pane_id\": \"m1\", \"source\": \"hf\", \"state\": \"idle\"}]",
+   "[\"legacy\", \"pane.report_metadata\", {\"pane_id\": \"m1\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": \"P\", \"hf_title\": \"整理\"}}]",
+   "[\"legacy\", \"session.snapshot\", {}]",
+   "[\"legacy\", \"session.snapshot\", {}]",
+   "[\"legacy\", \"tab.rename\", {\"label\": \"整理\", \"tab_id\": \"lt\"}]",
+   "[\"main\", \"events.subscribe\", {\"subscriptions\": [{\"type\": \"pane.closed\"}, {\"type\": \"tab.closed\"}, {\"type\": \"workspace.closed\"}]}]",
+   "[\"main\", \"notification.show\", {\"body\": \"t1 ✳ 修复登录问题\", \"sound\": \"request\", \"title\": \"claude 需要处理\"}]",
+   "[\"main\", \"notification.show\", {\"body\": \"t5\", \"sound\": \"request\", \"title\": \"hc 需要处理\"}]",
+   "[\"main\", \"notification.show\", {\"body\": \"t5\", \"sound\": \"request\", \"title\": \"hc 需要处理\"}]",
+   "[\"main\", \"pane.clear_agent_authority\", {\"pane_id\": \"p1\"}]",
+   "[\"main\", \"pane.clear_agent_authority\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p1\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p1\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p2\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p5\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p5\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p7\"}]",
+   "[\"main\", \"pane.release_agent\", {\"agent\": \"codex\", \"pane_id\": \"p3\", \"source\": \"herdr:codex\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"claude\", \"message\": \"等待确认\", \"pane_id\": \"p1\", \"source\": \"hf\", \"state\": \"blocked\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"claude\", \"message\": \"读文件\", \"pane_id\": \"p1\", \"source\": \"hf\", \"state\": \"working\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"claude\", \"message\": null, \"pane_id\": \"p7\", \"source\": \"hf\", \"state\": \"idle\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"codex\", \"message\": null, \"pane_id\": \"p3\", \"source\": \"hf\", \"state\": \"idle\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"hc\", \"message\": \"崩溃\", \"pane_id\": \"p5\", \"source\": \"hf\", \"state\": \"blocked\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"hc\", \"message\": \"崩溃\", \"pane_id\": \"p5\", \"source\": \"hf\", \"state\": \"blocked\"}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p1\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": \"repo\", \"hf_title\": \"修复登录问题\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p3\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": \"P\", \"hf_title\": \"手动名\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p5\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": null, \"hf_title\": \"3\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p6\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": null, \"hf_title\": \"3\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p7\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": null, \"hf_title\": \"3\"}}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"tab.rename\", {\"label\": \"修复登录问题\", \"tab_id\": \"tab1\"}]"
+  ],
+  "hc 调用": [
+   "kill t2",
+   "kill t4",
+   "label t1 whip.transcript.agent=claude whip.transcript.kind=id whip.transcript.value=sess-1",
+   "label t2 hf.pane.ctl-linux.main=",
+   "label t3 hf.pane.ctl-linux.main=",
+   "label t3 whip.transcript.agent=codex whip.transcript.kind=id whip.transcript.value=cx-9",
+   "label t4 hf.pane.ctl-linux.legacy=",
+   "label t6 whip.transcript.agent= whip.transcript.kind= whip.transcript.value=",
+   "rm t2",
+   "rm t4"
+  ],
+  "herdr 调用": [],
+  "herdr-app 调用": [
+   "herdr-app do space.rename --id sphfaaa --name main · 开发",
+   "herdr-app do tab.rename --id tbhfbbb --name 修复登录问题"
+  ],
+  "文件列表": [
+   "app-names.json",
+   "daemon.lock",
+   "naming.json"
+  ],
+  "日志": [
+   "INFO hb 守护进程启动，节点 ctl-linux（仅桥接）",
+   "INFO hc core 已重启（100 → 200），重建事件流",
+   "INFO herdr-app：space.rename sphfaaa → main · 开发",
+   "INFO herdr-app：tab.rename tbhfbbb → 修复登录问题",
+   "INFO 已清除窗格 main:p1 的 herdr:claude 会话归属，恢复 hb 状态上报",
+   "INFO 已清除窗格 main:p3 的 herdr:codex 会话归属，恢复 hb 状态上报",
+   "INFO 已订阅 Herdr 会话 legacy",
+   "INFO 已订阅 Herdr 会话 main",
+   "INFO 窗格 legacy:m2 已关闭，结束空闲终端 t4",
+   "INFO 窗格 main:p2 已关闭，结束空闲终端 t2",
+   "INFO 窗格 main:p3 已关闭，终端 t3 仍显示在其他会话",
+   "INFO 窗格 main:p5 关闭事件无法核实（Herdr 可能正在退出），暂留终端 t5",
+   "WARNING 无法解析 hc 事件：not json"
+  ],
+  "标准输出": "",
+  "状态文件": {
+   "app-names.json": {
+    "sphfaaa": "main · 开发",
+    "tbhfbbb": "修复登录问题"
+   },
+   "naming.json": {
+    "pinned": [
+     "main|tab2"
+    ],
+    "tabs": {
+     "legacy|lt": {
+      "original": "镜像",
+      "set": "整理"
+     },
+     "main|tab1": {
+      "original": "1",
+      "set": "修复登录问题"
+     }
+    },
+    "tokens": {
+     "legacy|m1|term-m1": {
+      "hf_repo": "P",
+      "hf_title": "整理"
+     },
+     "main|p1|term-p1": {
+      "hf_repo": "repo",
+      "hf_title": "修复登录问题"
+     },
+     "main|p3|term-p3": {
+      "hf_repo": "P",
+      "hf_title": "手动名"
+     },
+     "main|p5|term-p5": {
+      "hf_repo": null,
+      "hf_title": "3"
+     },
+     "main|p6|term-p6": {
+      "hf_repo": null,
+      "hf_title": "3"
+     },
+     "main|p7|term-p7": {
+      "hf_repo": null,
+      "hf_title": "3"
+     }
+    }
+   }
+  },
+  "终端表": [
+   {
+    "address": "t1",
+    "foreground": {
+     "cwd": "<SANDBOX>/home/repo/sub",
+     "name": "claude"
+    },
+    "labels": {
+     "herdr.space": "sphfaaa",
+     "herdr.tab": "tbhfbbb",
+     "hf.agent": "claude",
+     "hf.pane.ctl-linux.main": "p1",
+     "hf.session": "sess-1",
+     "whip.transcript.agent": "claude",
+     "whip.transcript.kind": "id",
+     "whip.transcript.value": "sess-1"
+    },
+    "state": "live",
+    "status": {
+     "app": "claude",
+     "message": "等待确认",
+     "state": "blocked"
+    },
+    "title": "✳ 修复登录问题"
+   },
+   {
+    "address": "t3",
+    "foreground": {
+     "cwd": "/srv/work/proj",
+     "name": "codex"
+    },
+    "labels": {
+     "hf.agent": "codex",
+     "hf.pane.ctl-linux.legacy": "m1",
+     "hf.session": "cx-9",
+     "whip.transcript.agent": "codex",
+     "whip.transcript.kind": "id",
+     "whip.transcript.value": "cx-9"
+    },
+    "state": "live",
+    "status": {
+     "app": "codex",
+     "state": "idle"
+    },
+    "title": "整理 | proj"
+   },
+   {
+    "address": "t5",
+    "foreground": {
+     "name": "agy"
+    },
+    "labels": {
+     "hf.pane.ctl-linux.main": "p5"
+    },
+    "state": "live",
+    "status": {
+     "app": "agy",
+     "message": "崩溃",
+     "state": "error"
+    }
+   },
+   {
+    "address": "t6",
+    "labels": {
+     "hf.agent": "claude"
+    },
+    "state": "live"
+   },
+   {
+    "address": "mac/t7",
+    "foreground": {
+     "name": "claude"
+    },
+    "labels": {
+     "hf.pane.ctl-linux.main": "p7"
+    },
+    "state": "live",
+    "status": {
+     "app": "claude",
+     "state": "done"
+    }
+   },
+   {
+    "address": "t8",
+    "labels": {
+     "other": "x"
+    },
+    "state": "exited"
+   }
+  ],
+  "退出码": [
+   "exit 0"
+  ]
+ },
+ "桥接：关闭 herdr-app 联动且采集工作台": {
+  "Herdr 请求": [
+   "[\"legacy\", \"events.subscribe\", {\"subscriptions\": [{\"type\": \"pane.closed\"}, {\"type\": \"tab.closed\"}, {\"type\": \"workspace.closed\"}]}]",
+   "[\"legacy\", \"pane.get\", {\"pane_id\": \"m1\"}]",
+   "[\"legacy\", \"pane.get\", {\"pane_id\": \"m2\"}]",
+   "[\"legacy\", \"pane.report_agent\", {\"agent\": \"codex\", \"message\": null, \"pane_id\": \"m1\", \"source\": \"hf\", \"state\": \"idle\"}]",
+   "[\"legacy\", \"pane.report_metadata\", {\"pane_id\": \"m1\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": \"P\", \"hf_title\": \"整理\"}}]",
+   "[\"legacy\", \"session.snapshot\", {}]",
+   "[\"legacy\", \"session.snapshot\", {}]",
+   "[\"legacy\", \"session.snapshot\", {}]",
+   "[\"legacy\", \"tab.rename\", {\"label\": \"整理\", \"tab_id\": \"lt\"}]",
+   "[\"main\", \"events.subscribe\", {\"subscriptions\": [{\"type\": \"pane.closed\"}, {\"type\": \"tab.closed\"}, {\"type\": \"workspace.closed\"}]}]",
+   "[\"main\", \"notification.show\", {\"body\": \"t1 ✳ 修复登录问题\", \"sound\": \"request\", \"title\": \"claude 需要处理\"}]",
+   "[\"main\", \"notification.show\", {\"body\": \"t5\", \"sound\": \"request\", \"title\": \"hc 需要处理\"}]",
+   "[\"main\", \"notification.show\", {\"body\": \"t5\", \"sound\": \"request\", \"title\": \"hc 需要处理\"}]",
+   "[\"main\", \"pane.clear_agent_authority\", {\"pane_id\": \"p1\"}]",
+   "[\"main\", \"pane.clear_agent_authority\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.clear_agent_authority\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p1\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p1\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p2\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p3\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p5\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p5\"}]",
+   "[\"main\", \"pane.get\", {\"pane_id\": \"p7\"}]",
+   "[\"main\", \"pane.release_agent\", {\"agent\": \"codex\", \"pane_id\": \"p3\", \"source\": \"herdr:codex\"}]",
+   "[\"main\", \"pane.release_agent\", {\"agent\": \"codex\", \"pane_id\": \"p3\", \"source\": \"herdr:codex\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"claude\", \"message\": \"等待确认\", \"pane_id\": \"p1\", \"source\": \"hf\", \"state\": \"blocked\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"claude\", \"message\": \"读文件\", \"pane_id\": \"p1\", \"source\": \"hf\", \"state\": \"working\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"claude\", \"message\": null, \"pane_id\": \"p7\", \"source\": \"hf\", \"state\": \"idle\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"codex\", \"message\": null, \"pane_id\": \"p3\", \"source\": \"hf\", \"state\": \"idle\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"codex\", \"message\": null, \"pane_id\": \"p3\", \"source\": \"hf\", \"state\": \"idle\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"hc\", \"message\": \"崩溃\", \"pane_id\": \"p5\", \"source\": \"hf\", \"state\": \"blocked\"}]",
+   "[\"main\", \"pane.report_agent\", {\"agent\": \"hc\", \"message\": \"崩溃\", \"pane_id\": \"p5\", \"source\": \"hf\", \"state\": \"blocked\"}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p1\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": \"repo\", \"hf_title\": \"修复登录\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p3\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": \"P\", \"hf_title\": \"手动名\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p5\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": null, \"hf_title\": \"3\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p6\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": null, \"hf_title\": \"3\"}}]",
+   "[\"main\", \"pane.report_metadata\", {\"pane_id\": \"p7\", \"source\": \"hf\", \"tokens\": {\"hf_repo\": null, \"hf_title\": \"3\"}}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"session.snapshot\", {}]",
+   "[\"main\", \"tab.rename\", {\"label\": \"修复登录\", \"tab_id\": \"tab1\"}]"
+  ],
+  "hc 调用": [
+   "kill t2",
+   "label t1 whip.transcript.agent=claude whip.transcript.kind=id whip.transcript.value=sess-1",
+   "label t2 hf.pane.cmd-node.main=",
+   "label t3 whip.transcript.agent=codex whip.transcript.kind=id whip.transcript.value=cx-9",
+   "label t4 hf.pane.cmd-node.legacy=",
+   "label t6 whip.transcript.agent= whip.transcript.kind= whip.transcript.value=",
+   "rm t2"
+  ],
+  "herdr 调用": [],
+  "herdr-app 调用": [],
+  "文件列表": [
+   "daemon.lock",
+   "naming.json",
+   "work/collector.lock"
+  ],
+  "日志": [
+   "INFO hb 守护进程启动，节点 cmd-node（仅桥接）",
+   "INFO hc core 已重启（100 → 200），重建事件流",
+   "INFO 已清除窗格 main:p1 的 herdr:claude 会话归属，恢复 hb 状态上报",
+   "INFO 已清除窗格 main:p3 的 herdr:codex 会话归属，恢复 hb 状态上报",
+   "INFO 已清除窗格 main:p3 的 herdr:codex 会话归属，恢复 hb 状态上报",
+   "INFO 已订阅 Herdr 会话 legacy",
+   "INFO 已订阅 Herdr 会话 main",
+   "INFO 旧镜像窗格 m2 已关闭，保留终端 t4",
+   "INFO 窗格 main:p2 已关闭，结束空闲终端 t2",
+   "INFO 窗格 main:p3 关闭事件无法核实（Herdr 可能正在退出），暂留终端 t3",
+   "INFO 窗格 main:p5 关闭事件无法核实（Herdr 可能正在退出），暂留终端 t5",
+   "WARNING 无法解析 hc 事件：not json"
+  ],
+  "标准输出": "",
+  "状态文件": {
+   "app-names.json": null,
+   "naming.json": {
+    "pinned": [
+     "main|tab2"
+    ],
+    "tabs": {
+     "legacy|lt": {
+      "original": "镜像",
+      "set": "整理"
+     },
+     "main|tab1": {
+      "original": "1",
+      "set": "修复登录"
+     }
+    },
+    "tokens": {
+     "legacy|m1|term-m1": {
+      "hf_repo": "P",
+      "hf_title": "整理"
+     },
+     "main|p1|term-p1": {
+      "hf_repo": "repo",
+      "hf_title": "修复登录"
+     },
+     "main|p3|term-p3": {
+      "hf_repo": "P",
+      "hf_title": "手动名"
+     },
+     "main|p5|term-p5": {
+      "hf_repo": null,
+      "hf_title": "3"
+     },
+     "main|p6|term-p6": {
+      "hf_repo": null,
+      "hf_title": "3"
+     },
+     "main|p7|term-p7": {
+      "hf_repo": null,
+      "hf_title": "3"
+     }
+    }
+   }
+  },
+  "终端表": [
+   {
+    "address": "t1",
+    "foreground": {
+     "cwd": "<SANDBOX>/home/repo/sub",
+     "name": "claude"
+    },
+    "labels": {
+     "herdr.space": "sphfaaa",
+     "herdr.tab": "tbhfbbb",
+     "hf.agent": "claude",
+     "hf.pane.cmd-node.main": "p1",
+     "hf.session": "sess-1",
+     "whip.transcript.agent": "claude",
+     "whip.transcript.kind": "id",
+     "whip.transcript.value": "sess-1"
+    },
+    "state": "live",
+    "status": {
+     "app": "claude",
+     "message": "等待确认",
+     "state": "blocked"
+    },
+    "title": "✳ 修复登录问题"
+   },
+   {
+    "address": "t3",
+    "foreground": {
+     "cwd": "/srv/work/proj",
+     "name": "codex"
+    },
+    "labels": {
+     "hf.agent": "codex",
+     "hf.pane.cmd-node.legacy": "m1",
+     "hf.pane.cmd-node.main": "p3",
+     "hf.session": "cx-9",
+     "whip.transcript.agent": "codex",
+     "whip.transcript.kind": "id",
+     "whip.transcript.value": "cx-9"
+    },
+    "state": "live",
+    "status": {
+     "app": "codex",
+     "state": "idle"
+    },
+    "title": "整理 | proj"
+   },
+   {
+    "address": "t4",
+    "foreground": {
+     "name": "zsh"
+    },
+    "labels": {},
+    "state": "live"
+   },
+   {
+    "address": "t5",
+    "foreground": {
+     "name": "agy"
+    },
+    "labels": {
+     "hf.pane.cmd-node.main": "p5"
+    },
+    "state": "live",
+    "status": {
+     "app": "agy",
+     "message": "崩溃",
+     "state": "error"
+    }
+   },
+   {
+    "address": "t6",
+    "labels": {
+     "hf.agent": "claude"
+    },
+    "state": "live"
+   },
+   {
+    "address": "mac/t7",
+    "foreground": {
+     "name": "claude"
+    },
+    "labels": {
+     "hf.pane.cmd-node.main": "p7"
+    },
+    "state": "live",
+    "status": {
+     "app": "claude",
+     "state": "done"
+    }
+   },
+   {
+    "address": "t8",
+    "labels": {
+     "other": "x"
+    },
+    "state": "exited"
+   }
+  ],
+  "退出码": [
+   "exit 0"
+  ]
+ },
+ "残留扫描：扫描失败的设备": {
+  "hc 调用": [
+   "hc exec --on mac-arm --timeout 75 sh -c inventory_podman_user=''",
+   "hc machine ls --json"
+  ],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[residue]\nenabled = true\ninterval = 10\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/residue.json",
+    "{\"at\": <时间>, \"rows\": [{\"device\": \"ctl-linux\", \"error\": \"exit 0\", \"docker\": \"\", \"disk_total\": 0, \"disk_used\": 0, \"memory_total\": 0, \"memory_used\": 0, \"items\": [], \"alerts\": [], \"container_summary\": {}}, {\"device\": \"mac-arm\", \"error\": \"machine mac-arm offline\", \"docker\": \"\", \"disk_total\": 0, \"disk_used\": 0, \"memory_total\": 0, \"memory_used\": 0, \"items\": [], \"alerts\": [], \"container_summary\": {}}, {\"device\": \"box-mnt\", \"error\": \"exit 0\", \"docker\": \"\", \"disk_total\": 0, \"disk_used\": 0, \"memory_total\": 0, \"memory_used\": 0, \"items\": [], \"alerts\": [], \"container_summary\": {}}, {\"device\": \"vps-a\", \"error\": \"exit 0\", \"docker\": \"\", \"disk_total\": 0, \"disk_used\": 0, \"memory_total\": 0, \"memory_used\": 0, \"items\": [], \"alerts\": [], \"container_summary\": {}}]}"
+   ]
+  ],
+  "日志": [
+   "INFO 残留扫描：0 台设备有资源告警"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "残留扫描：未到间隔": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[residue]\nenabled = true\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/residue.json",
+    "{\"at\": <时间>, \"rows\": []}"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "残留扫描：未启用": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "窗口挂载对齐": {
+  "Herdr 请求": [],
+  "hc 调用": [],
+  "herdr 调用": [
+   "herdr machine add mac-arm.hf --label mac/dev --remote-session dev @ <SANDBOX>/state/herdr-clients/work",
+   "herdr machine disable m2 @ <SANDBOX>/state/herdr-clients/work",
+   "herdr machine list --json @ <SANDBOX>/state/herdr-clients/work",
+   "herdr machine remove m1 @ <SANDBOX>/state/herdr-clients/work",
+   "herdr machine remove m3 @ <SANDBOX>/state/herdr-clients/work"
+  ],
+  "herdr-app 调用": [],
+  "文件列表": [
+   "daemon.lock",
+   "herdr-clients/bad name/x",
+   "herdr-clients/other/x",
+   "herdr-clients/work/sync.lock",
+   "herdr-clients/work/x"
+  ],
+  "日志": [
+   "INFO hb 守护进程启动，节点 ctl-linux（仅桥接）",
+   "INFO 窗口挂载：窗口 work：已停用 <SANDBOX>/state/herdr-clients/work 的 默认（m2）",
+   "INFO 窗口挂载：窗口 work：添加失败 mac/dev：连接失败",
+   "INFO 窗口挂载：窗口 work：移除 vps-a/ops",
+   "INFO 窗口挂载：窗口 work：移除 旧"
+  ],
+  "标准输出": "",
+  "状态文件": {
+   "app-names.json": null,
+   "naming.json": null
+  },
+  "终端表": null,
+  "退出码": [
+   "exit 0"
+  ]
+ },
+ "维护：没有 rclone 时备份失败": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = [\"r2:hb\"]\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": 4000000000.0}"
+   ],
+   [
+    "state/backup.json",
+    "{\"ts\": <时间>, \"head\": \"b444b8d318ff8cc9139b064ae8ceaec00f942fcf\"}"
+   ]
+  ],
+  "日志": [
+   "INFO 备份：r2:hb: 备份失败"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "维护：配置未过期且没有备份目标": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": 4000000000.0}"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "资源采样：已关闭": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[monitor]\nenabled = false\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "资源采样：未到间隔": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/monitor.json",
+    "{\"at\": <时间>, \"rows\": []}"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "资源采样：采样失败的设备": {
+  "hc 调用": [
+   "hc exec --on mac-arm --timeout 15 sh -c ",
+   "hc machine ls --json"
+  ],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/monitor.json",
+    "{\"at\": <时间>, \"rows\": [{\"device\": \"ctl-linux\", \"at\": <时间>, \"checked\": <时间>, \"error\": \"exit 0\", \"cpu\": null, \"cores\": 0, \"load\": [], \"memory_total\": 0, \"memory_used\": 0, \"disks\": [], \"top\": [], \"history\": [], \"container\": false, \"cpu_limit\": 0, \"memory_limited\": false}, {\"device\": \"mac-arm\", \"at\": <时间>, \"checked\": <时间>, \"error\": \"machine mac-arm offline\", \"cpu\": null, \"cores\": 0, \"load\": [], \"memory_total\": 0, \"memory_used\": 0, \"disks\": [], \"top\": [], \"history\": [], \"container\": false, \"cpu_limit\": 0, \"memory_limited\": false}, {\"device\": \"box-mnt\", \"at\": <时间>, \"checked\": <时间>, \"error\": \"exit 0\", \"cpu\": null, \"cores\": 0, \"load\": [], \"memory_total\": 0, \"memory_used\": 0, \"disks\": [], \"top\": [], \"history\": [], \"container\": false, \"cpu_limit\": 0, \"memory_limited\": false}, {\"device\": \"cmd-node\", \"at\": <时间>, \"checked\": <时间>, \"error\": \"exit 0\", \"cpu\": null, \"cores\": 0, \"load\": [], \"memory_total\": 0, \"memory_used\": 0, \"disks\": [], \"top\": [], \"history\": [], \"container\": false, \"cpu_limit\": 0, \"memory_limited\": false}]}"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "配置通知：全部应用后清空队列": {
+  "hc 调用": [
+   "hc exec --on mac-arm --timeout 150 sh -c HB_BIN=\"$HOME/.local/bin/hb\"; [ -x \"$HB_BIN\" ] || HB_BIN=$(command -v hb 2>/dev/null || true); if [ -z \"$HB_BIN\" ]; then echo \"找不到 hb\" >&2; exit 127; fi; \"$HB_BIN\" config pull --expected aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; rc=$?; printf \"",
+   "hc machine ls --json"
+  ],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [
+   "INFO 配置通知 aaaaaaaa：MAC-ARM 已应用 aaaaaaaa"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "配置通知：应用、失败、回读不符、离线与跳过": {
+  "hc 调用": [
+   "hc exec --on box --timeout 150 sh -c HB_BIN=\"$HOME/.local/bin/hb\"; [ -x \"$HB_BIN\" ] || HB_BIN=$(command -v hb 2>/dev/null || true); if [ -z \"$HB_BIN\" ]; then echo \"找不到 hb\" >&2; exit 127; fi; \"$HB_BIN\" config pull --expected aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; rc=$?; printf \"",
+   "hc exec --on gone --timeout 150 sh -c HB_BIN=\"$HOME/.local/bin/hb\"; [ -x \"$HB_BIN\" ] || HB_BIN=$(command -v hb 2>/dev/null || true); if [ -z \"$HB_BIN\" ]; then echo \"找不到 hb\" >&2; exit 127; fi; \"$HB_BIN\" config pull --expected aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; rc=$?; printf \"",
+   "hc exec --on mac-arm --timeout 150 sh -c HB_BIN=\"$HOME/.local/bin/hb\"; [ -x \"$HB_BIN\" ] || HB_BIN=$(command -v hb 2>/dev/null || true); if [ -z \"$HB_BIN\" ]; then echo \"找不到 hb\" >&2; exit 127; fi; \"$HB_BIN\" config pull --expected aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; rc=$?; printf \"",
+   "hc exec --on vps-a --timeout 150 sh -c HB_BIN=\"$HOME/.local/bin/hb\"; [ -x \"$HB_BIN\" ] || HB_BIN=$(command -v hb 2>/dev/null || true); if [ -z \"$HB_BIN\" ]; then echo \"找不到 hb\" >&2; exit 127; fi; \"$HB_BIN\" config pull --expected aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; rc=$?; printf \"",
+   "hc machine ls --json"
+  ],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/config-notifications.json",
+    "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": <时间>, \"updated_at\": <时间>, \"last_error\": \"\", \"nodes\": {\"mac-arm\": {\"machine\": \"mac-arm\", \"display\": \"MAC-ARM\", \"state\": \"applied\", \"attempts\": 1, \"retry_at\": <时间>, \"last_error\": \"\", \"head\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"last_attempt\": <时间>, \"applied_at\": <时间>}, \"vps-a\": {\"machine\": \"vps-a\", \"display\": \"VPS-A\", \"state\": \"pending\", \"attempts\": 3, \"retry_at\": <时间>, \"last_error\": \"拉取失败：冲突\", \"head\": \"cccccccccccccccccccccccccccccccccccccccc\", \"last_attempt\": <时间>}, \"box\": {\"machine\": \"box\", \"display\": \"BOX\", \"state\": \"pending\", \"attempts\": 1, \"retry_at\": <时间>, \"last_error\": \"节点已应用 dddddddd，预期 aaaaaaaa\", \"head\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"last_attempt\": <时间>}, \"cmd-node\": {\"machine\": \"cmd-node\", \"display\": \"CMD-NODE\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": <时间>, \"last_error\": \"节点离线\", \"head\": \"\"}, \"done\": {\"machine\": \"gone\", \"display\": \"GONE\", \"state\": \"applied\", \"attempts\": 0, \"retry_at\": <时间>, \"last_error\": \"\", \"head\": \"\"}, \"later\": {\"machine\": \"gone\", \"display\": \"GONE\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": <时间>, \"last_error\": \"\", \"head\": \"\"}, \"gone\": {\"machine\": \"gone\", \"display\": \"GONE\", \"state\": \"pending\", \"attempts\": 1, \"retry_at\": <时间>, \"last_error\": \"x\", \"head\": \"\", \"last_attempt\": <时间>}, \"odd\": \"x\"}}"
+   ]
+  ],
+  "日志": [
+   "INFO 配置通知 aaaaaaaa：CMD-NODE 离线，保留待重试（本机 未知）",
+   "INFO 配置通知 aaaaaaaa：MAC-ARM 已应用 aaaaaaaa",
+   "WARNING 配置通知 aaaaaaaa：BOX 拉取失败（本机 aaaaaaaa）：节点已应用 dddddddd，预期 aaaaaaaa",
+   "WARNING 配置通知 aaaaaaaa：GONE 拉取失败（本机 未知）：x",
+   "WARNING 配置通知 aaaaaaaa：VPS-A 拉取失败（本机 cccccccc）：拉取失败：冲突"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "配置通知：没有节点时删除队列": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "配置通知：读不到在线节点": {
+  "hc 调用": [
+   "hc machine ls --json"
+  ],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/config-notifications.json",
+    "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": <时间>, \"updated_at\": <时间>, \"last_error\": \"无法读取在线节点：hc machine ls: hc core 未运行\", \"nodes\": {\"mac-arm\": {\"machine\": \"mac-arm\", \"display\": \"MAC-ARM\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": <时间>, \"last_error\": \"\", \"head\": \"\"}}}"
+   ]
+  ],
+  "日志": [
+   "WARNING 配置通知 aaaaaaaa：无法读取在线节点：hc machine ls: hc core 未运行"
+  ],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "配置通知：队列损坏": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "state/config-notifications.json",
+    "[1, 2]"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ },
+ "配置通知：非控制端不处理": {
+  "hc 调用": [],
+  "报错": [],
+  "文件": [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\n"
+   ],
+   [
+    "state/config-notifications.json",
+    "{\"version\": 1, \"target\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"ref\": \"refs/heads/main\", \"message\": \"测试\", \"queued_at\": <时间>, \"updated_at\": <时间>, \"last_error\": \"\", \"nodes\": {\"mac-arm\": {\"machine\": \"mac-arm\", \"display\": \"MAC-ARM\", \"state\": \"pending\", \"attempts\": 0, \"retry_at\": <时间>, \"last_error\": \"\", \"head\": \"\"}}}"
+   ]
+  ],
+  "日志": [],
+  "标准输出": "",
+  "退出码": 0
+ }
+}

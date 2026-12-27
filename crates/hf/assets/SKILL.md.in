@@ -1,0 +1,86 @@
+# hb 手册（herdr-bevy）
+
+hb 是 Herdr 插件和舰队管理工具：统一启动 agent、恢复会话、管理多台机器。它建立在 hc 之上：
+
+- **hc**（herdr-core）：持久终端。终端、agent 状态和 label 都以 hc 为准。用法见 `hc --skill`。
+- **herdr**：给人看的终端界面，负责会话、工作区、标签和窗格。用法见 `herdr --skill`。
+- **hb**：把两者接起来。每个 Herdr 窗格都是一个 hc 终端；hb 负责 agent 启动参数（YOLO、Codex profile）、会话恢复，以及舰队里的节点、线路、网络和服务。
+
+所有命令都以本机安装的 `hb` 为准：`hb --help` 列出命令，`hb <命令> --help` 查看参数。本手册末尾的命令速查由同一份参数定义生成。
+
+## 节点、别名和登记名
+
+- 舰队里每台机器（包括容器）都是一个节点。节点有**登记名**，也可以在舰队配置中设置**别名**。
+- 给用户看的输出优先显示别名，没有别名时显示登记名。连接、`hc --on`、配置写入一律使用登记身份。hb 的命令两种名字都接受。
+- `hb fleet status`：节点、Tailscale 和 hc 连接状态。`hb status --json`：全舰队的 hc 终端。`hb doctor`：本机逐项检查。
+- 角色决定一台设备负责什么，例如控制端、agent 环境、工作区、桌面或网络出口。只读查看用 `hb role show <设备>`、`hb role check`；`hb role map` 可查看角色、组件和资源的对照。
+
+## 开一个用户看得见的会话：`hb spawn`
+
+`hc run --bg` 开出的终端不会出现在任何 Herdr 窗格里，用户看不到。只要是需要用户观察或接管的工作，例如派给另一个 agent 的任务、长时间运行的程序或交互式 shell，就用 `hb spawn`：
+
+```sh
+hb spawn --json --name review claude "只审查 src/x.py，不要改文件。完成或卡住时用 hc send $HC_TERMINAL_ID 汇报。"
+hb spawn --json --on <节点> --cwd /srv/app codex "修复失败的测试"
+hb spawn --json --name logs -- tail -f /var/log/syslog
+hb spawn --json                      # 不带命令：开一个 shell
+```
+
+- 第一个参数是 hb agent 表里的名字（claude、codex、agy、grok、gemini 等）时，会经 `hb launch` 启动，自动带上 YOLO 和会话恢复；首条任务也会按该 agent 的方式交给它。`--` 后面可以跟任意命令。
+- 在 Herdr 里运行时，会在当前工作区新开一个标签，默认不抢焦点，加 `--focus` 才切过去；同时打上 herdr-app 标签，herdr-app 里也能看到。`--session`、`--workspace` 用来指定别的本机会话或工作区。
+- 不在 Herdr 里时只建终端，结果中的 `visible` 会说明它出现在哪里。
+- 结果中的 `address` 是 hc 地址，之后照常用 hc 交互：
+
+```sh
+hc wait <address>                    # 等它停下或结束
+hc read --lines 100 <address>        # 读屏幕和历史
+hc send <address> "继续，顺便检查 y.py"
+hc wait --children any               # spawn 出来的终端是你的子终端
+```
+
+- 新终端是你的子终端，但你退出后它仍然保留（outlive parent），用户的标签不会消失。工作被接受后才清理，而且只清理你自己开的：`hc kill <address>; hc rm <address>`。
+- 只给自己用的短命令或后台构建，仍然用 `hc run` 或 `hc exec`。
+- 结果中的 `first_message.sent` 为 false 时，说明任务没有送达。先用 `hc read` 看屏幕再决定是否重发，不要盲目重发。
+
+## 在其他机器上工作
+
+- 远端文件和命令用 hc：`hc exec --on <机器> --cwd <目录> -- <命令>`、`hc file read/edit/write --on <机器>`。
+- 工作区只能经 hc 访问的 agent 环境（workspace-hc 角色）里，项目入口目录只放 AGENTS.md，真正的仓库在 AGENTS.md 写明的机器上。阅读、修改和测试都通过 `hc exec --on` 在那台机器上进行。
+- `hb route ls`、`hb route probe`：查看和测量到各节点的连接方式。`hb latency best`：每个目标的最佳线路。
+
+## Herdr 会话
+
+- `hb session ls`：本机和远端的 Herdr 会话。`hb session new|mount|rename|start|stop|restart|delete`：会话管理。
+- `hb session-machines`、`hb session-route`：本机窗口挂载的远程会话及其线路。
+- 看板（`hb` 或 Herdr 的 `prefix+f`）是给人用的界面。agent 不要用模拟按键的方式操作看板，一律使用对应的 CLI。
+
+## 各领域入口
+
+| 领域 | 常用只读命令 | 说明 |
+| --- | --- | --- |
+| 舰队与节点 | `hb fleet status`、`hb node`、`hb config` | 舰队配置是 git 仓库，修改后由 hb 同步到所有节点 |
+| 角色 | `hb role show`、`hb role check`、`hb role plan`、`hb role residue` | 增删角色用 `hb role change`，默认只预览 |
+| agent 环境 | `hb skill status`、`hb rules status` | skill 和工作区入口 AGENTS.md 由 agent-skills、agent-rules 角色下发 |
+| Clash | `hb clash status`、`hb clash preview`、`hb clash verify` | 先 verify，再 apply |
+| SSH 授权 | `hb ssh status`、`hb ssh inventory`、`hb ssh plan` | 签名策略与隔离 |
+| 桌面与服务 | `hb open`、`hb service status` | 桌面容器 |
+| 网络 | `hb route ls`、`hb latency status`、`hb derp`、`hb easytier`、`hb punch-guard` | 线路、DERP 与备用组网 |
+| GitHub CLI | `hb gh status`、`hb gh status --cached` | 各设备 gh 的登录账号、令牌是否有效、实际权限范围与过期时间；看板“机器 › GitHub”。登录由人完成（`gh auth login`） |
+
+## 必须先征得用户同意的操作
+
+下面这些操作会改变真实环境或影响其他机器。执行前先向用户展示预览（大多数命令默认只预览），得到明确同意后才执行：
+
+- 角色变更：`hb role change … --apply`、`hb role set|add|rm`、`hb role sync --apply`、`hb role init`、`hb role retire|revoke`。
+- 清理：`hb role clean`、删除容器、删除卷或目录。残留只列出并展示，真实删除需要用户逐项同意。
+- 会话和终端：`hb session stop|restart|delete`，以及结束不是你开的终端。
+- SSH：`hb ssh apply|isolate|rotate|revoke|recover`。
+- 网络：`hb clash apply|rollback`、`hb tailscale up`、`hb expose`。
+- 控制端：`hb promote`、`hb demote`、`hb fleet` 下改变节点的命令。
+- git 推送、合并和发布。
+
+## 常见问题
+
+- 找不到节点：先用 `hb fleet status` 确认登记名和别名。
+- hc 机器显示 `needs_login`：请用户在终端运行 `hc machine login <名字>`。
+- agent 状态显示 blocked：表示需要人处理（权限确认或提问）。读屏幕后告诉用户，不要用 `--force` 绕过。

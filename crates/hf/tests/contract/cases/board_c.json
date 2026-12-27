@@ -1,0 +1,31 @@
+{
+ "ssh": {
+  "fleet": "[nodes.ctl-linux]\nuser = \"{user}\"\nplatform = \"linux\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\nhost_keys = [\"{hostkey}\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.mac-arm]\nuser = \"{user}\"\nplatform = \"macos\"\nroles = [\"workstation\"]\nhost_keys = [\"{hostkey}\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[[nodes.mac-arm.routes]]\nname = \"ts\"\ntype = \"tailscale\"\nhost = \"100.64.0.5\"\n\n[nodes.box-mnt]\nuser = \"{user}\"\nplatform = \"linux\"\nparent = \"ctl-linux\"\ncontainer = \"box\"\nhost_authorized_keys = \"{mount}\"\n\n[nodes.down-node]\nuser = \"{user}\"\nplatform = \"linux\"\nhost_keys = [\"{hostkey}\"]\n\n[[nodes.down-node.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"down.example\"\n\n[nodes.perm-node]\nuser = \"{user}\"\nplatform = \"linux\"\nhost_keys = [\"{hostkey}\"]\n\n[[nodes.perm-node.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"perm.example\"\n\n[nodes.spare]\nuser = \"{user}\"\nplatform = \"linux\"\nroles = [\"mobile\"]\n\n[[nodes.spare.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"spare.example\"\n\n[ssh_hosts.vps-a]\nuser = \"{user}\"\nplatform = \"linux\"\nhost_keys = [\"{hostkey}\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[secrets]\nrecipients = [\"{recipient}\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nbox-mnt = \"box\"\nvps-a = \"vps\"\n",
+  "grants": {
+   "controller": [
+    "*"
+   ],
+   "mobile": [
+    "workstation"
+   ],
+   "temp-controller": [
+    "*"
+   ],
+   "workspace-hc": [
+    "@workspace-source"
+   ],
+   "workspace-mount": [
+    "@workspace-source"
+   ],
+   "workstation": [
+    "*"
+   ]
+  },
+  "git_env": {
+   "GIT_AUTHOR_DATE": "2026-01-02T03:04:05Z",
+   "GIT_COMMITTER_DATE": "2026-01-02T03:04:05Z",
+   "GIT_CONFIG_GLOBAL": "/dev/null",
+   "GIT_CONFIG_NOSYSTEM": "1"
+  }
+ }
+}

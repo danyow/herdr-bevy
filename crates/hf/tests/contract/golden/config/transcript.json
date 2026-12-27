@@ -1,0 +1,118 @@
+[
+ {
+  "argv": [
+   "config",
+   "set",
+   "nodes.mac-arm.yolo",
+   "false"
+  ],
+  "exit": 0,
+  "stdout": [
+   "已提交：设置 nodes.mac-arm.yolo = false",
+   "推送失败：没有 origin 远端，无法发布配置",
+   "无 remote，跳过拉取",
+   "已更新 <SANDBOX>/config/shell.sh",
+   "已在 <SANDBOX>/home/.bashrc 中加入 source 行",
+   "已在 <SANDBOX>/home/.bashrc 中加入 hb 路径",
+   "已在 <SANDBOX>/home/.profile 中加入 hb 路径",
+   "已更新 <SANDBOX>/home/.ssh/hf_config",
+   "已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config",
+   "⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply",
+   "已更新 <SANDBOX>/config/bin/hf-pane-shell",
+   "已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中",
+   "已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent",
+   "已添加快捷键 prefix+f → 舰队看板（hb）",
+   "已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）",
+   "已添加快捷键 prefix+t → 工作台：工作树与会话（hb）",
+   "已添加快捷键 prefix+shift+c → 一键回收工作树（hb）"
+  ]
+ },
+ {
+  "argv": [
+   "config",
+   "set",
+   "defaults.extra_args",
+   "[\"--x\"]"
+  ],
+  "exit": 0,
+  "stdout": [
+   "已提交：设置 defaults.extra_args = [\"--x\"]",
+   "推送失败：没有 origin 远端，无法发布配置",
+   "无 remote，跳过拉取",
+   "⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply"
+  ]
+ },
+ {
+  "argv": [
+   "config",
+   "set",
+   "nodes.vps-a.agents.codex.restore",
+   "false"
+  ],
+  "exit": 1,
+  "stdout": []
+ },
+ {
+  "argv": [
+   "config",
+   "unset",
+   "defaults.hc_wrap"
+  ],
+  "exit": 0,
+  "stdout": [
+   "已提交：删除 defaults.hc_wrap",
+   "推送失败：没有 origin 远端，无法发布配置",
+   "无 remote，跳过拉取",
+   "⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply"
+  ]
+ },
+ {
+  "argv": [
+   "set",
+   "box-mnt",
+   "restore",
+   "off"
+  ],
+  "exit": 0,
+  "stdout": [
+   "已提交：设置 nodes.box-mnt.restore = off",
+   "推送失败：没有 origin 远端，无法发布配置",
+   "无 remote，跳过拉取",
+   "⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply"
+  ]
+ },
+ {
+  "argv": [
+   "set",
+   "all",
+   "hc_wrap",
+   "inherit"
+  ],
+  "exit": 0,
+  "stdout": [
+   "推送失败：没有 origin 远端，无法发布配置",
+   "无 remote，跳过拉取",
+   "⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply"
+  ]
+ },
+ {
+  "argv": [
+   "fleet",
+   "rename",
+   "mac-arm",
+   "mac-2"
+  ],
+  "exit": 0,
+  "stdout": [
+   "节点 mac-arm 改名为 mac-2：3 处改写",
+   "  nodes.mac-arm：mac-arm → mac-2",
+   "  node_aliases.mac-arm：mac-arm → mac-2",
+   "  sessions.main.machines：mac-arm/dev → mac-2/dev",
+   "以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：",
+   "  nodes.mac-2.routes[0].host = 'mac-arm'",
+   "受影响的窗口挂载：main（配置分发后，各节点守护进程会自动对齐本机入口）",
+   "改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name mac-2",
+   "预览完成，未修改配置；加 --apply 提交并分发"
+  ]
+ }
+]

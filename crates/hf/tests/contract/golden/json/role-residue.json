@@ -1,0 +1,41 @@
+{
+ "exit": 1,
+ "mode": "shape",
+ "stdout": [
+  {
+   "alerts": [],
+   "container_summary": {},
+   "device": "str",
+   "disk_total": "number",
+   "disk_used": "number",
+   "docker": "str",
+   "error": "str",
+   "items": [
+    {
+     "category": "str",
+     "device": "str",
+     "memory": "number",
+     "note": "str",
+     "owner": "str",
+     "resource": "str",
+     "size": "number",
+     "state": "str"
+    }
+   ],
+   "memory_total": "number",
+   "memory_used": "number"
+  },
+  {
+   "alerts": [],
+   "container_summary": {},
+   "device": "str",
+   "disk_total": "number",
+   "disk_used": "number",
+   "docker": "str",
+   "error": "str",
+   "items": [],
+   "memory_total": "number",
+   "memory_used": "number"
+  }
+ ]
+}

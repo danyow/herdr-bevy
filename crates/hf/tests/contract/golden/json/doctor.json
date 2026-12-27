@@ -1,0 +1,13 @@
+{
+ "exit": 1,
+ "mode": "shape",
+ "stdout": {
+  "checks": [
+   {
+    "level": "str",
+    "text": "str"
+   }
+  ],
+  "ok": "bool"
+ }
+}

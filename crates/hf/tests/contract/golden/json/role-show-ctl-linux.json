@@ -1,0 +1,24 @@
+{
+ "exit": 0,
+ "mode": "exact",
+ "stdout": {
+  "effective": [
+   "member",
+   "controller",
+   "workstation",
+   "docker-host",
+   "secrets"
+  ],
+  "form": "pc",
+  "hc": "ctl-linux",
+  "kind": "hf",
+  "name": "ctl-linux",
+  "roles": [
+   "controller",
+   "workstation",
+   "docker-host"
+  ],
+  "unconfirmed": [],
+  "workspace": {}
+ }
+}

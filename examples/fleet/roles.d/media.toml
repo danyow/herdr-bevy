@@ -1,0 +1,33 @@
+# 自定义角色示例：放在舰队配置仓库的 roles.d/ 下，只能新增，不能覆盖内置角色。字段说明见 docs/extensions.md 的“角色”。
+
+[shared]
+commands = ["hello"]                 # 扩展加的命令要归属某个角色；不属于任何角色时写在这里
+
+[profiles]
+media-box = ["docker-host", "media"] # 方案：fleet.toml 里写 profile = "media-box" 等于声明这两个角色
+
+[components.media-server]
+label = "媒体库容器"
+handler = "manual"                  # 由人安装，hb 只核对
+resources = ["container:media"]
+data = ["path:/srv/media"]
+keep_on_remove = true
+
+[roles.media]
+commands = ["service"]
+board = ["会话 › 桌面"]
+components = ["media-server"]
+install = "manual"
+remove = "manual"
+on_remove = "停止容器，保留媒体文件"
+group = "服务"
+summary = "媒体库"
+features = "open services"
+requires = ["docker-host"]
+forms = ["pc", "vps"]
+kinds = ["hf"]
+level = "manual"
+step = "在设备上启动 media 容器，并登记 media 服务"
+services_any = ["media"]
+services_label = "媒体库"
+short = "媒体"

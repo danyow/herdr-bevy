@@ -1,0 +1,152 @@
+{
+ "desktops": [
+  "▼ ctl（本机）",
+  "└── Chromium 桌面 ctl/chromium 端口 3000",
+  "▼ cmd",
+  "├── 桌面 cmd/desk 端口 3010 运行中 · 按需",
+  "├── 单元桌面 cmd/unit 端口 3011 运行中 · 常驻",
+  "└── 普通 cmd/plain 端口 3012",
+  "▼ vps",
+  "└── chromium vps/chromium 端口 3001 未知 · 常驻",
+  "Chromium 桌面 ctl/chromium 端口 3000"
+ ],
+ "machines": [
+  [
+   "▼ 🟢 ctl（本机） 未接入 跳板 1 个终端",
+   "├── ▼ 🔴 box-mnt（容器） 不可用 跳板 1 个终端",
+   "│ └── 空闲 claude wk t-4",
+   "└── bash local shell t-1",
+   "▼ 🟢 mac 跳板 1 个终端（另有 1 个后台）",
+   "└── 工作 claude /Users/a/proj t-2",
+   "▼ 🟢 stray 不可用 0 个终端",
+   "▼ ⚪ cmd-node 跳板 0 个终端",
+   "vps SSH 跳板"
+  ],
+  [
+   "🟢 ctl（本机） 未接入 跳板 1 个终端",
+   "herdr — hc — hb —",
+   "Linux <架构> 用户 <用户>",
+   "跳板：默认（首跳 自动选路 · 出站 系统路由）"
+  ]
+ ],
+ "overview": [
+  "舰队在线 2/4 待处理 错误 3 · 警告 6 hb <版本> 按 g 查看总览",
+  "错误 mac 的 claude 在等你处理 mac-arm/t1 · /w 打开这个终端",
+  "错误 mac 超出角色权限 多出 docker 组 hb role check mac-arm",
+  "错误 mac 资源告警 磁盘 / 已用 97%，剩余 3.0GB 在“用量 › 资源”查看占用",
+  "警告 box-mnt 资源需要关注 可回收或残留合计 2.0GB 在“机器 › 残留盘点”查看",
+  "警告 box-mnt 未连接 hc 状态：unreachable 检查设备和线路",
+  "警告 cmd-node 未接入 hc 舰队已登记，本机 hc 没有它 hb fleet sync",
+  "警告 mac-arm 读取机器信息失败 nope 检查该设备",
+  "警告 stray 读取机器信息失败 nope 检查该设备",
+  "警告 没有配置异地备份 [backup].targets 为空 配置 rclone 目标",
+  "提示 hc 机器 stray 未登记到舰队 登记或移除",
+  "提示 还没有线路测量数据 按 S 扫描"
+ ],
+ "roles all roles-map": [
+  [
+   "成员 member 有 缺 hb、hc 与节点配置、GitHub 专用 Deploy Key（配置仓库与源码仓库只读）",
+   "SSH ssh-target 人工 人工 主机公钥与路由登记",
+   "主控 controller 有 有 控制端守护进程、Herdr 插件与互信、Herdr 与会话集成、配置仓库写权限（控制端的配置 Deploy Key 可写）",
+   "临控 temp-controller 有 有 控制端守护进程、Herdr 插件与互信、Herdr 与会话集成、配置仓库写权限（控制端的配置 Deploy Key 可写）",
+   "密钥 secrets 人工 人工 age 私钥",
+   "备份 backup 有 部分 配置备份",
+   "工作机 workstation 有 有 Herdr 与会话集成",
+   "手机 mobile 只改声明 只改声明",
+   "工作区 workspace 人工 只改声明 项目目录",
+   "订阅 agent-sub 有 有 Claude CLI、Codex CLI、Antigravity CLI、DeepSeek Harness CLI、Agent 会话 hook",
+   "自管 agent-custom 有 有 Claude CLI、Codex CLI、Antigravity CLI、DeepSeek Harness CLI、Agent 会话 hook",
+   "挂载 workspace-mount 部分 部分 工作区挂载",
+   "经hc workspace-hc 有 有 到工作区的 hc 连接",
+   "TS tailnet 有 有 Tailscale",
+   "TS连接器 tailnet-connector 人工 人工 App Connector 绑定",
+   "WG wg-peer 人工 只改声明 WireGuard 隧道配置",
+   "Clash clash-client 有 有 受管 Clash profile、Clash Verge 服务开机恢复内核所需的运行目录",
+   "跳板 jump 有 部分 跳板策略与转发授权",
+   "中转 transit 有 部分 跳板策略与转发授权",
+   "测速 latency-probe 有 有 延迟探测授权",
+   "Docker docker-host 有 人工 Docker 与 Compose",
+   "开桌面 desktop-client 有 有 桌面专用访问密钥",
+   "桌面 desktop 有 有 Chromium 工作桌面",
+   "桌面工具 desktop-tools 只改声明 只改声明",
+   "开网页终端 desktop-terminal-client 有 有 网页终端专用访问密钥",
+   "安卓 android 人工 缺 Waydroid 安卓桌面、安卓按需启动的 systemd drop-in",
+   "磁盘维护 disk-care 有 有 磁盘维护（日志上限、每周清理）",
+   "内网网关 tailnet-gateway 有 有 局域网 Tailnet 网关",
+   "DERP tailnet-derp 有 有 自建 DERP 中转、STUN 与舰队准入",
+   "EasyTier easytier 有 有 EasyTier 备用组网（成员网卡或发现节点）",
+   "内网出口 mesh-exit 有 有 内网出口",
+   "技能 agent-skills 有 有 Agent 技能手册（hb、hc、herdr，按 agent 表的 skill 目录安装）",
+   "入口规范 agent-rules 有 部分 工作区项目入口目录与定制 AGENTS.md",
+   "gh github-cli 有 只改声明 GitHub CLI（gh），登录由人完成"
+  ]
+ ],
+ "roles all roles-residue": [
+  [
+   "vps 可回收 3.9MB 1.0KB docker:image/x",
+   "vps 残留 2.0MB exited docker:container/old 停止 30 天"
+  ]
+ ],
+ "roles roles-map": [
+  "功能对照 最近扫描：5 分钟前 未完成：mac",
+  [
+   "成员 member 有 缺 hb、hc 与节点配置、GitHub 专用 Deploy Key（配置仓库与源码仓库只读）",
+   "SSH ssh-target 人工 人工 主机公钥与路由登记",
+   "主控 controller 有 有 控制端守护进程、Herdr 插件与互信、Herdr 与会话集成、配置仓库写权限（控制端的配置 Deploy Key 可写）",
+   "临控 temp-controller 有 有 控制端守护进程、Herdr 插件与互信、Herdr 与会话集成、配置仓库写权限（控制端的配置 Deploy Key 可写）",
+   "密钥 secrets 人工 人工 age 私钥",
+   "备份 backup 有 部分 配置备份",
+   "工作机 workstation 有 有 Herdr 与会话集成",
+   "手机 mobile 只改声明 只改声明",
+   "工作区 workspace 人工 只改声明 项目目录",
+   "订阅 agent-sub 有 有 Claude CLI、Codex CLI、Antigravity CLI、DeepSeek Harness CLI、Agent 会话 hook",
+   "自管 agent-custom 有 有 Claude CLI、Codex CLI、Antigravity CLI、DeepSeek Harness CLI、Agent 会话 hook",
+   "挂载 workspace-mount 部分 部分 工作区挂载",
+   "经hc workspace-hc 有 有 到工作区的 hc 连接",
+   "TS tailnet 有 有 Tailscale",
+   "TS连接器 tailnet-connector 人工 人工 App Connector 绑定",
+   "WG wg-peer 人工 只改声明 WireGuard 隧道配置",
+   "Clash clash-client 有 有 受管 Clash profile、Clash Verge 服务开机恢复内核所需的运行目录",
+   "跳板 jump 有 部分 跳板策略与转发授权",
+   "中转 transit 有 部分 跳板策略与转发授权",
+   "测速 latency-probe 有 有 延迟探测授权",
+   "Docker docker-host 有 人工 Docker 与 Compose",
+   "开桌面 desktop-client 有 有 桌面专用访问密钥",
+   "桌面 desktop 有 有 Chromium 工作桌面",
+   "桌面工具 desktop-tools 只改声明 只改声明"
+  ],
+  "member 安装：有 卸载：缺"
+ ],
+ "roles roles-matrix": [
+  "设备角色 最近扫描：5 分钟前 未完成：mac",
+  [
+   "ctl 电脑 主控 工作机 Docker 未扫描",
+   "└─ box-mnt 容器 工作区 未扫描",
+   "mac 电脑 工作机 未知",
+   "vps VPS Docker 2"
+  ],
+  "ctl（ctl-linux） 电脑 接入 hb hc ctl-linux 残留/可回收 未扫描"
+ ],
+ "roles roles-residue": [
+  "残留盘点 最近扫描：5 分钟前 未完成：mac 筛选：全部",
+  [
+   "vps 可回收 3.9MB 1.0KB docker:image/x",
+   "vps 残留 2.0MB exited docker:container/old 停止 30 天"
+  ],
+  "分类：可回收 来自角色：desktop"
+ ],
+ "sessions": [
+  "▼ ctl（本机） 1/2 运行中",
+  "├── box-mnt（容器） 0/0 运行中",
+  "├── ▶ 主窗口 (main) 2 工作区 待办 1 工作 1 完成 1 空闲 1 ⇢ 6 挂载 8 处失效",
+  "└── ▶ work 未运行 ⇢ 2 挂载 1 处失效",
+  "▼ mac 1/2 运行中",
+  "├── ▶ 开发 (dev) 2 工作区 待办 1 工作 1 完成 1 空闲 1",
+  "└── old 未运行",
+  "cmd-node 0/0 运行中",
+  "▼ 未显示在任何会话中的终端 1 个",
+  "└── ▼ mac",
+  "└── 构建 claude idle mac-arm/t1",
+  "主窗口 (main) 2 工作区 待办 1 工作 1 完成 1 空闲 1 · 原名 ctl-linux/main"
+ ]
+}

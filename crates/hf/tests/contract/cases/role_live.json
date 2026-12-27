@@ -1,0 +1,788 @@
+{
+"blobs": [
+"#!/bin/sh\nmode=enc; out=; recips=; in=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -d) mode=dec;; -p) mode=pass;; -a) ;; -i) shift;; -r) recips=\"$recips $2\"; shift;; -o) out=$2; shift;; *) in=$1;;\n  esac\n  shift\ndone\n[ -n \"$in\" ] && exec <\"$in\"\n[ -n \"$out\" ] && exec >\"$out\"\nif [ $mode = dec ]; then sed 1d; else echo \"FAKE-AGE$recips\"; sed -E 's/\\.set_at\": [0-9]+/.set_at\": 0/g'; fi\n",
+"#!/bin/sh\ncase \"$1\" in -y) echo age1fakepublic;; -o) echo AGE-SECRET-KEY-FAKE > \"$2\";; *) exit 1;; esac\n",
+"AGE-SECRET-KEY-FAKE\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"#!/bin/sh\ncase \"$1\" in\n  debug) f=\"$HOME/derp-map\" ;;\n  *) exit 1 ;;\nesac\n[ -f \"$f\" ] || { echo \"tailscale: 失败\" >&2; exit 1; }\n/bin/cat \"$f\"\n",
+"#!/bin/sh\n[ -f \"$HOME/active\" ] || { echo inactive; exit 3; }\nprintf \"active\\nactive\\n\"\n",
+"#!/bin/sh\nif [ \"$1\" = /etc/hf-derp/certname ]; then [ -f \"$HOME/certname\" ] && exec /bin/cat \"$HOME/certname\"; exit 1; fi\nexec /bin/cat \"$@\"\n",
+"#!/bin/sh\nfor last; do :; done\nhost=$(printf '%s\\n' \"$*\" | grep -oE '(198\\.51\\.100|203\\.0\\.113|192\\.0\\.2)\\.[0-9]+' | head -1)\nfirst=$(printf '%s\\n' \"$last\" | head -1 | cut -c1-100)\necho \"$host $first\" >> \"$HOME/tick-calls\"\nreply() { if [ -f \"$HOME/$1\" ]; then /bin/cat \"$HOME/$1\"; [ -f \"$HOME/$1.exit\" ] && exit \"$(/bin/cat \"$HOME/$1.exit\")\"; exit 0; fi; echo \"ssh: $1 无回放\" >&2; exit 255; }\ncase \"$last\" in\n  *HB_ROLE_PATHS*) echo \"ssh: connect to host $host port 22: Connection refused\" >&2; exit 255 ;;\n  *is-active\\ hf-derper*) reply \"derp-$host\" ;;\n  *certname*) echo derp.example.invalid ;;\n  *easytier-cli*) reply \"et-$host\" ;;\n  *docker\\ inspect*) c=$(printf '%s\\n' \"$last\" | awk '{print $NF}'); reply \"docker-$host-$c\" ;;\n  *systemctl\\ show*) reply \"unit-$host\" ;;\n  *) echo \"ssh: $last\" >&2; exit 255 ;;\nesac\n",
+"{\"Regions\": {\"900\": {\"RegionCode\": \"hf-vps-a\", \"Nodes\": [{\"HostName\": \"198.51.100.7\", \"DERPPort\": 24380, \"STUNPort\": 3478, \"CertName\": \"derp.example.invalid\"}]}}}",
+"",
+"ctl.example\n",
+"active\nactive\n",
+"active\n| ipv4 | hostname | cost | lat_ms | loss_rate | rx_bytes | tx_bytes | tunnel_proto | nat_type | version |\n|------|----------|------|--------|-----------|----------|----------|--------------|----------|---------|\n| 10.144.0.9 | vps-a | Local | - | - | - | - | - | - | 2.6.4 |\n| 10.144.0.1 | ctl-linux | relay(2) | 40.1 | 0.0 | 1 kB | 2 kB | tcp | Symmetric | 2.6.4 |\n| 10.144.0.1 | mac-arm | p2p | 3.5 | 0.0 | 1 kB | 2 kB | udp | Cone | 2.6.4 |\n",
+"active\n| ipv4 | hostname | cost | lat_ms | loss_rate | rx_bytes | tx_bytes | tunnel_proto | nat_type | version |\n| 10.144.0.1 | ctl-linux | relay(2) | 40.1 | 0.0 | 1 kB | 2 kB | tcp | Symmetric | 2.6.4 |\n",
+"running\thealthy\n",
+"exited\t-\n",
+"LoadState=loaded\nActiveState=inactive\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.chromium-desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"failed\n",
+"服务 inactive\n",
+"no-helper\n",
+"1",
+"Error: No such object: chromium\n",
+"@@@ WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! @@@\n",
+"255",
+"LoadState=not-found\nActiveState=inactive\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.300/24\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 3478\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"LoadState=loaded\nActiveState=active\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"always\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"{\"at\": 1, \"keys\": [\"vps-b|easytier|service|missing\"]}",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\nstun = 5\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n",
+"#!/bin/sh\ncase \"$1 $2\" in\n\"status --json\") cat <<'EOF'\n{\"BackendState\": \"Running\", \"Self\": {\"TailscaleIPs\": [\"100.64.0.1\"]},\n \"Peer\": {\"k1\": {\"DNSName\": \"mac-arm.tail.ts.net.\", \"HostName\": \"mac\", \"Online\": true},\n          \"k2\": {\"ID\": \"nPEER2\", \"Online\": true, \"PrimaryRoutes\": [\"10.10.0.0/16\"]},\n          \"k3\": \"skip\"}}\nEOF\n;;\n\"appc-routes --all\") printf 'corp.example:\\n  192.0.2.5\\n  192.0.2.6\\n  192.0.2.5\\n';;\n*) exit 1;;\nesac\n",
+"#!/bin/sh\nif [ \"$1\" = \"-j\" ]; then\n  echo '[{\"ifname\": \"lo\", \"addr_info\": [{\"local\": \"127.0.0.1\", \"prefixlen\": 8}]},\n         {\"ifname\": \"eth0\", \"addr_info\": [{\"local\": \"192.168.70.20\", \"prefixlen\": 24}, {\"local\": \"fe80::1\", \"prefixlen\": 64}, {\"local\": \"x\"}]},\n         {\"ifname\": \"tailscale0\", \"addr_info\": [{\"local\": \"100.64.0.1\", \"prefixlen\": 32}]}]'\n  exit 0\nfi\ncase \"$4\" in\n  10.10.0.1) echo \"10.10.0.1 dev tailscale0 table 52 src 100.64.0.1 uid 1000\";;\n  *) echo \"$4 via 192.168.70.1 dev eth0 src 192.168.70.20 uid 1000\";;\nesac\n",
+"# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n\n[nodes.sub]\nuser = \"root\"\n\n[[nodes.sub.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"fake-sub\"\n\n[[nodes.sub.routes]]\nname = \"pub\"\ntype = \"ssh\"\nhost = \"8.8.4.4\"\n\n[clash_compose]\nupstream_secret = \"clash-up\"\nrules_repo = \"me/rules\"\nrules_direct = [\"direct.yaml\"]\nrules_proxy = [\"proxy.yaml\"]\nexclude_networks = [\"derp\"]\n\n[clash_compose.networks.extra]\ntype = \"direct\"\npatterns = [\"*.example.org\"]\n\n[clash_compose.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.20.0.0/16\"]\nprovider_name = \"mac-arm\"\nbypass_tun = false\n\n[clash_compose.devices.ctl-linux]\n\n[clash_compose.devices.mac-arm]\nclient = \"flclash\"\n\n[clash_compose.devices.phone]\nclient = \"mobile\"\n\n[clash_compose.devices.viadev]\nclient = \"mobile\"\ntailnet_via = [\"香港\"]\n",
+"#!/bin/sh\necho \"argv: $1\" >&2\ncase \"$1\" in\n*\" provider\") cat \"$HOME/provider.json\";;\n*\" device-put \"*) cat > \"$HOME/put-$(basename \"$1\").yaml\"; cat \"$HOME/put-url\" 2>/dev/null; exit $(cat \"$HOME/put-code\" 2>/dev/null || echo 0);;\n*\" device-rm \"*) echo \"removed\"; exit $(cat \"$HOME/rm-code\" 2>/dev/null || echo 0);;\n*) exit 5;;\nesac\n",
+"#!/bin/sh\necho \"gh $*\" >> \"$HOME/gh.log\"\ncase \"$2\" in\nrepos/me/rules/contents/direct.yaml) cat \"$HOME/direct.yaml\";;\n*) exit 1;;\nesac\n",
+"{\"proxies\": [{\"name\": \"\\u9999\\u6e2f\", \"type\": \"ss\", \"server\": \"1.1.1.1\", \"port\": 8388}, {\"name\": \"vps-trojan\", \"type\": \"trojan\", \"server\": \"10.0.0.1\", \"port\": 443, \"sni\": \"a b\"}, {\"name\": \"v6\", \"type\": \"ss\", \"server\": \"8.8.4.4\", \"port\": 1}]}",
+"payload:\n  - DOMAIN-SUFFIX,cn.example\n  - IP-CIDR,1.2.3.0/24,no-resolve\n  - PROCESS-NAME,WeChat\n",
+"https://sub.example/sub/d/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n",
+"mixed-port: 7890\nexternal-controller: 127.0.0.1:9090\nsecret: panel\ndns:\n  enable: true\n  nameserver-policy: {'+.corp.example': 'udp://100.100.100.100:53#tailscale0'}\nproxies:\n  - {name: 香港, type: ss, server: hk.example, port: 1, password: x}\n  - {name: 日本, type: ss, server: jp.example, port: 2, password: y}\nproxy-groups:\n  - {name: 🔰 节点选择, type: select, proxies: [香港, 日本]}\n  - {name: 本地直连, type: select, proxies: [DIRECT]}\n  - {name: 自动, type: url-test, proxies: [香港, 日本], url: 'http://cp.cloudflare.com', interval: 300}\nrule-providers:\n  ads: {type: http, behavior: domain, url: 'https://rules.example/ads.yaml', interval: 86400}\nrules:\n  - RULE-SET,ads,REJECT\n  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve\n  - MATCH,🔰 节点选择\n",
+"{\"fetched_at\": {now-60}, \"subscription-userinfo\": \"upload=1073741824; download=536870912; total=107374182400; expire=1767225600\"}",
+"payload:\n- DOMAIN-KEYWORD,google\n- DOMAIN,x.example\n",
+"FAKE-AGE\n{\"tailnet-gateway.ctl-linux\": \"pw-1\", \"tailnet-gateway.mac-arm\": \"\"}\n",
+"# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n\n[nodes.sub]\nuser = \"root\"\n\n[[nodes.sub.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"fake-sub\"\n\n[[nodes.sub.routes]]\nname = \"pub\"\ntype = \"ssh\"\nhost = \"8.8.4.4\"\n\n[clash_compose]\nupstream_secret = \"clash-up\"\nrules_repo = \"me/rules\"\nrules_direct = [\"direct.yaml\"]\nrules_proxy = [\"proxy.yaml\"]\nexclude_networks = [\"derp\"]\n\n[clash_compose.networks.extra]\ntype = \"direct\"\npatterns = [\"*.example.org\"]\n\n[clash_compose.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.20.0.0/16\"]\nprovider_name = \"mac-arm\"\nbypass_tun = false\n\n[clash_compose.devices.ctl-linux]\n\n[clash_compose.devices.mac-arm]\nclient = \"flclash\"\n\n[clash_compose.devices.phone]\nclient = \"mobile\"\n\n[clash_compose.devices.viadev]\nclient = \"mobile\"\ntailnet_via = [\"香港\"]\n\n[nodes.ctl-linux.tailnet_gateway]\naddress = \"8.8.8.8\"\n",
+"# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n\n[nodes.sub]\nuser = \"root\"\n\n[[nodes.sub.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"fake-sub\"\n\n[[nodes.sub.routes]]\nname = \"pub\"\ntype = \"ssh\"\nhost = \"8.8.4.4\"\n\n[clash_compose]\nupstream_secret = \"clash-up\"\nrules_repo = \"me/rules\"\nrules_direct = [\"direct.yaml\"]\nrules_proxy = [\"proxy.yaml\"]\nexclude_networks = [\"derp\"]\n\n[clash_compose.networks.extra]\ntype = \"direct\"\npatterns = [\"*.example.org\"]\n\n[clash_compose.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.20.0.0/16\"]\nprovider_name = \"mac-arm\"\nbypass_tun = false\n\n[clash_compose.devices.ctl-linux]\n\n[clash_compose.devices.mac-arm]\nclient = \"flclash\"\n\n[clash_compose.devices.phone]\nclient = \"mobile\"\n\n[clash_compose.devices.viadev]\nclient = \"mobile\"\ntailnet_via = [\"香港\"]\n\n[nodes.ctl-linux.tailnet_gateway]\naddress = \"192.168.1.5\"\n",
+"{stub:sh}",
+"192.168.1.9\nbound=192.168.1.5:24450\n",
+"192.168.1.5\nbound=192.168.1.5:24450\n",
+"2",
+"连不上\n",
+"192.168.1.9\nbound=\n",
+"192.168.1.9\n",
+"# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\ntailnet_gateway = { address = \"192.168.1.5\" }\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nconfig_file = \"~/clash//a.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\nselector = \"scene\"\noffice_dns_suffixes = [\"Corp.Example.\"]\n\n[clash.devices.mac-arm]\nprofile = \"mac\"\nservice_mode = true\n\n[clash.devices.phone]\nadapter = \"unsupported\"\nprocess_mode = \"systemd-user\"\n\n[clash.subscriptions.main]\nprofile = \"home\"\nsecret = \"clash-main\"\n\n[clash.subscriptions.spare]\nprofile = \"spare\"\nsecret = \"clash-spare\"\ninterval_hours = 6\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n\n[clash.networks.company]\ntype = \"app_connector\"\ndomains = [\"*.corp.example\"]\nprovider_name = \"mac-arm\"\nnameserver = \"udp://100.100.100.100:53\"\n\n[clash.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.10.1.2/16\", \"192.168.70.0/255.255.255.0\"]\nprovider_id = \"nPEER2\"\n\n[clash.networks.derp]\ntype = \"direct\"\npatterns = [\"derp*.tailscale.com.\"]\n\n[clash.probes.git]\nnetwork = \"company\"\ntype = \"https\"\ntarget = \"https://git.corp.example\"\n\n[secrets]\nrecipients = [\"age1x\", \"age1y\"]\n\n[nodes.sub]\nuser = \"root\"\n\n[[nodes.sub.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"fake-sub\"\n\n[[nodes.sub.routes]]\nname = \"pub\"\ntype = \"ssh\"\nhost = \"8.8.4.4\"\n\n[clash_compose]\nupstream_secret = \"clash-up\"\nrules_repo = \"me/rules\"\nrules_direct = [\"direct.yaml\"]\nrules_proxy = [\"proxy.yaml\"]\nexclude_networks = [\"derp\"]\n\n[clash_compose.networks.extra]\ntype = \"direct\"\npatterns = [\"*.example.org\"]\n\n[clash_compose.networks.lan]\ntype = \"tailnet_subnet\"\ncidrs = [\"10.20.0.0/16\"]\nprovider_name = \"mac-arm\"\nbypass_tun = false\n\n[clash_compose.devices.ctl-linux]\n\n[clash_compose.devices.mac-arm]\nclient = \"flclash\"\n\n[clash_compose.devices.phone]\nclient = \"mobile\"\n\n[clash_compose.devices.viadev]\nclient = \"mobile\"\ntailnet_via = [\"香港\"]\n",
+"容器没有保持运行\n",
+"6",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[patrol]\nenabled = true\ninterval = 300\n",
+"{\"at\": 1, \"keys\": [\"vps-a|tailnet-derp|stale|drift\"]}",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\nstun = 5\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[patrol]\nenabled = true\ninterval = 300\n",
+"[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\nform = \"pc\"\nroles = [\"controller\", \"docker-host\", \"tailnet-derp\", \"desktop\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\n\n[nodes.ctl-linux.services.chromium]\nport = 3000\nlifecycle = \"on_demand\"\ndocker_container = \"chromium\"\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"darwin\"\nform = \"pc\"\nroles = [\"easytier\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"198.51.100.20\"\n\n[nodes.box]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nparent = \"vps-a\"\ncontainer = \"box\"\nroles = [\"desktop\"]\n\n[[nodes.box.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 2222\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"tailnet-derp\", \"easytier\", \"desktop\", \"android\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\n\n[ssh_hosts.vps-a.services.chromium]\nport = 3001\nlifecycle = \"always\"\ndocker_container = \"chromium\"\n\n[ssh_hosts.vps-a.services.desk]\nport = 3003\nlifecycle = \"on_demand\"\ndocker_container = \"desk\"\ncontainer = \"box\"\n\n[ssh_hosts.vps-a.services.android]\nport = 3002\nsystemd_unit = \"waydroid.service\"\nlifecycle = \"on_demand\"\n\n[ssh_hosts.vps-b]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-b.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.8\"\n\n[ssh_hosts.vps-c]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = []\n\n[[ssh_hosts.vps-c.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"203.0.113.9\"\n\n[role_params.vps-a.tailnet-derp]\npublic_ip = \"198.51.100.7\"\n\n[role_params.vps-a.easytier]\nhub = true\npublic_ip = \"198.51.100.7\"\n\n[role_params.ctl-linux.tailnet-derp]\npublic_ip = \"192.0.2.10\"\nderp_port = 24390\n\n[role_params.ctl-linux.easytier]\nip = \"10.144.0.1/24\"\n\n[role_params.mac-arm.easytier]\nip = \"10.144.0.1/24\"\np2p = false\nport = \"x\"\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\n\n[patrol]\nenabled = true\ninterval = 300\n"
+],
+"cases": [
+{
+"title": "在线核对：全部正常",
+"argv": [
+"role",
+"check"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "在线核对 json",
+"argv": [
+"role",
+"check",
+"--json"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "在线核对：容器桌面",
+"argv": [
+"role",
+"check",
+"box",
+"--json"
+],
+"files": {
+"config/fleet/fleet.toml": 17,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "在线核对：失败与偏差",
+"argv": [
+"role",
+"check"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-198.51.100.7": 18,
+"home/et-198.51.100.7": 19,
+"home/et-198.51.100.20": 20,
+"home/docker-198.51.100.7-chromium": 22,
+"home/docker-198.51.100.7-chromium.exit": 21,
+"home/docker-198.51.100.7-desk": 23,
+"home/docker-198.51.100.7-desk.exit": 24,
+"home/unit-198.51.100.7": 25
+}
+},
+{
+"title": "在线核对：失败与偏差 json",
+"argv": [
+"role",
+"check",
+"--json"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-198.51.100.7": 18,
+"home/et-198.51.100.7": 19,
+"home/et-198.51.100.20": 20,
+"home/docker-198.51.100.7-chromium": 22,
+"home/docker-198.51.100.7-chromium.exit": 21,
+"home/docker-198.51.100.7-desk": 23,
+"home/docker-198.51.100.7-desk.exit": 24,
+"home/unit-198.51.100.7": 25
+}
+},
+{
+"title": "在线核对：远端都不可达",
+"argv": [
+"role",
+"check"
+],
+"files": {
+"config/fleet/fleet.toml": 3
+}
+},
+{
+"title": "在线核对：EasyTier 参数无效",
+"argv": [
+"role",
+"check",
+"--json"
+],
+"files": {
+"config/fleet/fleet.toml": 26,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "在线核对：DERP 参数无效",
+"argv": [
+"role",
+"check",
+"ctl"
+],
+"files": {
+"config/fleet/fleet.toml": 27,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "在线核对：Android 缺单元",
+"argv": [
+"role",
+"check",
+"vps"
+],
+"files": {
+"config/fleet/fleet.toml": 28,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "在线核对：Android 运行中",
+"argv": [
+"role",
+"check",
+"vps",
+"--json"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 29
+}
+},
+{
+"title": "在线核对：Android 常驻已停止",
+"argv": [
+"role",
+"check",
+"vps"
+],
+"files": {
+"config/fleet/fleet.toml": 30,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "在线核对：没有桌面服务",
+"argv": [
+"role",
+"check",
+"mac-arm",
+"box"
+],
+"files": {
+"config/fleet/fleet.toml": 31,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "审计",
+"argv": [
+"role",
+"audit"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-198.51.100.7": 18,
+"home/et-198.51.100.7": 19,
+"home/et-198.51.100.20": 20,
+"home/docker-198.51.100.7-chromium": 22,
+"home/docker-198.51.100.7-chromium.exit": 21,
+"home/docker-198.51.100.7-desk": 23,
+"home/docker-198.51.100.7-desk.exit": 24,
+"home/unit-198.51.100.7": 25
+}
+},
+{
+"title": "计划",
+"argv": [
+"role",
+"plan"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-198.51.100.7": 18,
+"home/et-198.51.100.7": 19,
+"home/et-198.51.100.20": 20,
+"home/docker-198.51.100.7-chromium": 22,
+"home/docker-198.51.100.7-chromium.exit": 21,
+"home/docker-198.51.100.7-desk": 23,
+"home/docker-198.51.100.7-desk.exit": 24,
+"home/unit-198.51.100.7": 25
+}
+},
+{
+"title": "计划 json",
+"argv": [
+"role",
+"plan",
+"--json"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "巡检",
+"argv": [
+"role",
+"patrol"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-198.51.100.7": 18,
+"home/et-198.51.100.7": 19,
+"home/et-198.51.100.20": 20,
+"home/docker-198.51.100.7-chromium": 22,
+"home/docker-198.51.100.7-chromium.exit": 21,
+"home/docker-198.51.100.7-desk": 23,
+"home/docker-198.51.100.7-desk.exit": 24,
+"home/unit-198.51.100.7": 25
+}
+},
+{
+"title": "巡检 json",
+"argv": [
+"role",
+"patrol",
+"--json"
+],
+"files": {
+"config/fleet/fleet.toml": 3,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16,
+"state/patrol.json": 32
+}
+}
+],
+"crash_cases": [
+{
+"title": "EasyTier stun 类型错误",
+"argv": [
+"role",
+"check",
+"mac-arm"
+],
+"files": {
+"config/fleet/fleet.toml": 33,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+}
+],
+"clash_cases": [
+{
+"title": "compose tailnet_via 网关登记无效",
+"argv": [
+"clash",
+"compose",
+"viadev"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 46,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44,
+"config/fleet/secrets.age": 45
+}
+},
+{
+"title": "gateways 没有网关",
+"argv": [
+"clash",
+"gateways"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 36,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44
+}
+},
+{
+"title": "gateways 登记无效",
+"argv": [
+"clash",
+"gateways"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 46,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44
+}
+},
+{
+"title": "gateways 状态",
+"argv": [
+"clash",
+"gateways"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 47,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44,
+"bin/sh": 48,
+"home/gw/status.out": 49
+}
+},
+{
+"title": "gateways 正常",
+"argv": [
+"clash",
+"gateways",
+"--refresh"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 47,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44,
+"bin/sh": 48,
+"home/gw/status.out": 50
+}
+},
+{
+"title": "gateways 读取失败",
+"argv": [
+"clash",
+"gateways"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 47,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44,
+"bin/sh": 48,
+"home/gw/status.code": 51,
+"home/gw/status.err": 52
+}
+},
+{
+"title": "gateways 部署失败",
+"argv": [
+"clash",
+"gateways",
+"--refresh"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 55,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44,
+"config/fleet/secrets.age": 45,
+"bin/sh": 48,
+"home/gw/status.out": 53,
+"home/gw/detect.out": 54,
+"home/gw/deploy.err": 56,
+"home/gw/deploy.code": 57
+}
+},
+{
+"title": "gateways 帮助",
+"argv": [
+"clash",
+"gateways",
+"-h"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 36,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44
+}
+},
+{
+"title": "gateways 多余参数",
+"argv": [
+"clash",
+"gateways",
+"x"
+],
+"files": {
+"bin/age": 0,
+"bin/age-keygen": 1,
+"config/age.key": 2,
+"bin/tailscale": 34,
+"bin/ip": 35,
+"config/fleet/fleet.toml": 36,
+"bin/fake-sub": 37,
+"bin/gh": 38,
+"home/provider.json": 39,
+"home/direct.yaml": 40,
+"home/put-url": 41,
+"state/clash/compose/upstream.yaml": 42,
+"state/clash/compose/upstream.json": 43,
+"state/clash/compose/rules/me__rules/proxy.yaml": 44
+}
+}
+],
+"daemon_patrol": [
+{
+"title": "巡检：全部正常",
+"files": {
+"config/fleet/fleet.toml": 58,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "巡检：失败与偏差",
+"files": {
+"config/fleet/fleet.toml": 58,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-198.51.100.7": 18,
+"home/et-198.51.100.7": 19,
+"home/et-198.51.100.20": 20,
+"home/docker-198.51.100.7-chromium": 22,
+"home/docker-198.51.100.7-chromium.exit": 21,
+"home/docker-198.51.100.7-desk": 23,
+"home/docker-198.51.100.7-desk.exit": 24,
+"home/unit-198.51.100.7": 25,
+"state/patrol.json": 59
+}
+},
+{
+"title": "巡检：EasyTier 参数类型错误",
+"files": {
+"config/fleet/fleet.toml": 60,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+},
+{
+"title": "巡检：EasyTier 端口无效",
+"files": {
+"config/fleet/fleet.toml": 61,
+"bin/tailscale": 4,
+"bin/systemctl": 5,
+"bin/cat": 6,
+"bin/ssh": 7,
+"home/derp-map": 8,
+"home/active": 9,
+"home/certname": 10,
+"home/derp-198.51.100.7": 11,
+"home/et-198.51.100.7": 12,
+"home/et-198.51.100.20": 13,
+"home/docker-198.51.100.7-chromium": 14,
+"home/docker-198.51.100.7-desk": 15,
+"home/unit-198.51.100.7": 16
+}
+}
+]
+}

@@ -1,0 +1,94 @@
+{
+ "fleet rename mac-arm mac2 --apply": [
+  0,
+  "节点 mac-arm 改名为 mac2：5 处改写\n  nodes.mac-arm：mac-arm → mac2\n  node_aliases.mac-arm：mac-arm → mac2\n  sessions.main.machines：mac-arm/dev → mac2/dev\n  sessions.side.machines：mac-arm/side → mac2/side\n  session_aliases：mac-arm/dev → mac2/dev\n以下位置与旧名相同，但不确定是节点引用，未改写，请人工核对：\n  nodes.mac2.routes[0].host = 'mac-arm'\n受影响的窗口挂载：main、side（配置分发后，各节点守护进程会自动对齐本机入口）\n改名不涉及 hc 机器名、Tailscale 设备名；被改名的节点上还需执行 hb node --name mac2\n已提交：节点 mac-arm 改名为 mac2\n推送失败：没有 origin 远端，无法发布配置\n无 remote，跳过拉取\n已更新 <SANDBOX>/config/shell.sh\n已在 <SANDBOX>/home/.bashrc 中加入 source 行\n已在 <SANDBOX>/home/.bashrc 中加入 hb 路径\n已在 <SANDBOX>/home/.profile 中加入 hb 路径\n已更新 <SANDBOX>/home/.ssh/hf_config\n已在 <SANDBOX>/home/.ssh/config 开头加入 Include hf_config\n⚠ 本机 GitHub 公钥尚未登记，暂不切换配置仓库的 key；请在控制端执行 hb fleet github-keys --apply\n已更新 <SANDBOX>/config/bin/hf-pane-shell\n已设置 Herdr [terminal] default_shell，新窗格将运行在 hc 中\n已设置 Herdr [session] resume_agents_on_restore = false，重启后由 hc 接回 agent\n已添加快捷键 prefix+f → 舰队看板（hb）\n已添加快捷键 prefix+shift+f → 本会话的远程机器（hb）\n已添加快捷键 prefix+t → 工作台：工作树与会话（hb）\n已添加快捷键 prefix+shift+c → 一键回收工作树（hb）\n",
+  "",
+  [
+   [
+    "config/bin/hf-pane-shell",
+    "#!/bin/sh\n# Herdr 窗格默认 shell：交给 hb 放进 hc；hb 无法运行时退回普通 shell。\nif <HB_BIN> --version >/dev/null 2>&1; then exec <HB_BIN> pane-shell; fi\nexec \"${SHELL:-/bin/sh}\"\n"
+   ],
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[nodes.mac2]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac2.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.mac2.services.web]\nlabel = \"网页\"\nport = 8080\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac2/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nvps-a = \"vps\"\nmac2 = \"mac\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[sessions.side]\nnode = \"ctl-linux\"\nmachines = [\"mac2/side\"]\n\n[session_aliases]\n\"mac2/dev\" = \"开发\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "config/shell.sh",
+    "# 由 hb 根据舰队配置生成，请勿手工修改；修改配置后运行 hb config apply。\n__hf_bin=<HB_BIN>\n__hf_hc=<SANDBOX>/bin/hc\n\n# 非登录 shell 未必继承 ~/.local/bin，补入 hb 所在目录以找到同装的 hc 和 agent。\n__hf_bin_dir=$(dirname -- \"$__hf_bin\")\ncase \":${PATH:-}:\" in\n    *\":$__hf_bin_dir:\"*) ;;\n    *) PATH=\"$__hf_bin_dir${PATH:+:$PATH}\"; export PATH ;;\nesac\n\n# agent 正常退出后清除会话记录，只有被中断（例如机器重启）的会话才会自动恢复。\n__hf_launch() {\n    command \"$__hf_bin\" launch \"$@\"\n    __hf_rc=$?\n    if [ -n \"${HC_TERMINAL_ID:-}\" ]; then\n        command \"$__hf_hc\" label \"$HC_TERMINAL_ID\" hf.session= >/dev/null 2>&1\n    fi\n    return $__hf_rc\n}\n\nunalias agy 2>/dev/null; agy() { __hf_launch agy \"$@\"; }\nunalias aider 2>/dev/null; aider() { __hf_launch aider \"$@\"; }\nunalias amp 2>/dev/null; amp() { __hf_launch amp \"$@\"; }\nunalias amp-local 2>/dev/null; amp-local() { __hf_launch amp-local \"$@\"; }\nunalias antigravity 2>/dev/null; antigravity() { __hf_launch antigravity \"$@\"; }\nunalias antigravity-cli 2>/dev/null; antigravity-cli() { __hf_launch antigravity-cli \"$@\"; }\nunalias claude 2>/dev/null; claude() { __hf_launch claude \"$@\"; }\nunalias claude-code 2>/dev/null; claude-code() { __hf_launch claude-code \"$@\"; }\nunalias cline 2>/dev/null; cline() { __hf_launch cline \"$@\"; }\nunalias codex 2>/dev/null; codex() { __hf_launch codex \"$@\"; }\nunalias copilot 2>/dev/null; copilot() { __hf_launch copilot \"$@\"; }\nunalias crush 2>/dev/null; crush() { __hf_launch crush \"$@\"; }\nunalias cursor 2>/dev/null; cursor() { __hf_launch cursor \"$@\"; }\nunalias cursor-agent 2>/dev/null; cursor-agent() { __hf_launch cursor-agent \"$@\"; }\nunalias devin 2>/dev/null; devin() { __hf_launch devin \"$@\"; }\nunalias devin-cli 2>/dev/null; devin-cli() { __hf_launch devin-cli \"$@\"; }\nunalias droid 2>/dev/null; droid() { __hf_launch droid \"$@\"; }\nunalias dsh 2>/dev/null; dsh() { __hf_launch dsh \"$@\"; }\nunalias gemini 2>/dev/null; gemini() { __hf_launch gemini \"$@\"; }\nunalias ghcs 2>/dev/null; ghcs() { __hf_launch ghcs \"$@\"; }\nunalias github-copilot 2>/dev/null; github-copilot() { __hf_launch github-copilot \"$@\"; }\nunalias grok 2>/dev/null; grok() { __hf_launch grok \"$@\"; }\nunalias grok-build 2>/dev/null; grok-build() { __hf_launch grok-build \"$@\"; }\nunalias hermes 2>/dev/null; hermes() { __hf_launch hermes \"$@\"; }\nunalias hermes-agent 2>/dev/null; hermes-agent() { __hf_launch hermes-agent \"$@\"; }\nunalias kilo 2>/dev/null; kilo() { __hf_launch kilo \"$@\"; }\nunalias kilo-code 2>/dev/null; kilo-code() { __hf_launch kilo-code \"$@\"; }\nunalias kimi 2>/dev/null; kimi() { __hf_launch kimi \"$@\"; }\nunalias kimi-code 2>/dev/null; kimi-code() { __hf_launch kimi-code \"$@\"; }\nunalias kiro 2>/dev/null; kiro() { __hf_launch kiro \"$@\"; }\nunalias kiro-cli 2>/dev/null; kiro-cli() { __hf_launch kiro-cli \"$@\"; }\nunalias maki 2>/dev/null; maki() { __hf_launch maki \"$@\"; }\nunalias mastra-code 2>/dev/null; mastra-code() { __hf_launch mastra-code \"$@\"; }\nunalias mastracode 2>/dev/null; mastracode() { __hf_launch mastracode \"$@\"; }\nunalias omp 2>/dev/null; omp() { __hf_launch omp \"$@\"; }\nunalias open-code 2>/dev/null; open-code() { __hf_launch open-code \"$@\"; }\nunalias opencode 2>/dev/null; opencode() { __hf_launch opencode \"$@\"; }\nunalias pi 2>/dev/null; pi() { __hf_launch pi \"$@\"; }\nunalias qoder 2>/dev/null; qoder() { __hf_launch qoder \"$@\"; }\nunalias qodercli 2>/dev/null; qodercli() { __hf_launch qodercli \"$@\"; }\nunalias qoderclicn 2>/dev/null; qoderclicn() { __hf_launch qoderclicn \"$@\"; }\nunalias qodercn 2>/dev/null; qodercn() { __hf_launch qodercn \"$@\"; }\nunalias qwen 2>/dev/null; qwen() { __hf_launch qwen \"$@\"; }\nunalias qwen-code 2>/dev/null; qwen-code() { __hf_launch qwen-code \"$@\"; }\n\n# hc 终端中的新 shell 第一次显示提示符时检查是否需要恢复会话。\n__hf_restore_once() {\n    if [ -n \"${ZSH_VERSION:-}\" ]; then\n        precmd_functions=(${precmd_functions:#__hf_restore_once})\n    else\n        PROMPT_COMMAND=\"${PROMPT_COMMAND#__hf_restore_once;}\"\n    fi\n    unset -f __hf_restore_once\n    __hf_cmd=\"$(command \"$__hf_bin\" restore --auto 2>/dev/null)\"\n    if [ -n \"$__hf_cmd\" ]; then eval \"$__hf_cmd\"; fi\n    unset __hf_cmd\n}\ncase $- in\n    *i*)\n        if [ -n \"${HC_TERMINAL_ID:-}\" ] && [ -z \"${HB_NO_RESTORE:-}\" ]; then\n            if [ -n \"${ZSH_VERSION:-}\" ]; then\n                precmd_functions+=(__hf_restore_once)\n            else\n                PROMPT_COMMAND=\"__hf_restore_once;${PROMPT_COMMAND:-}\"\n            fi\n        fi\n        # 配置过期时在后台拉取，不阻塞 shell 启动。\n        ( command \"$__hf_bin\" config apply --if-stale >/dev/null 2>&1 & )\n        ;;\nesac\n"
+   ],
+   [
+    "home/.bashrc",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n# >>> herdr-bevy >>>\n# hb agent 启动器与会话恢复（hb shell uninstall 可移除）\n[ -f <SANDBOX>/config/shell.sh ] && . <SANDBOX>/config/shell.sh\n# <<< herdr-bevy <<<\n"
+   ],
+   [
+    "home/.config/herdr/config.toml",
+    "[terminal]\ndefault_shell = \"<SANDBOX>/config/bin/hf-pane-shell\"  # 由 hb 设置\n\n[session]\nresume_agents_on_restore = false  # 由 hb 设置：agent 常驻 hc，Herdr 不自行恢复\n\n[[keys.command]]\nkey = \"prefix+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.open\"\ndescription = \"舰队看板（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+f\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.machines\"\ndescription = \"本会话的远程机器（hb）\"\n\n[[keys.command]]\nkey = \"prefix+t\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.work\"\ndescription = \"工作台：工作树与会话（hb）\"\n\n[[keys.command]]\nkey = \"prefix+shift+c\"\ntype = \"plugin_action\"\ncommand = \"herdr.bevy.reclaim\"\ndescription = \"一键回收工作树（hb）\"\n"
+   ],
+   [
+    "home/.profile",
+    "# >>> herdr-bevy path >>>\n# 让登录和非交互 shell 也能找到 hb（hb config apply 维护）\ncase \":$PATH:\" in\n    *\":<HB_BIN_DIR>:\"*) ;;\n    *) PATH=\"<HB_BIN_DIR>:$PATH\"; export PATH ;;\nesac\n# <<< herdr-bevy path <<<\n"
+   ],
+   [
+    "home/.ssh/config",
+    "# herdr-fleet：为舰队节点生成的 Host <节点>.hf（hf config apply 维护）\nInclude hf_config\n\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy",
+    "<KEY>\n"
+   ],
+   [
+    "home/.ssh/hf-config-deploy.pub",
+    "<KEY> hf-config-ctl-linux\n"
+   ],
+   [
+    "home/.ssh/hf-github-deploy",
+    "<KEY>\n"
+   ],
+   [
+    "home/.ssh/hf-github-deploy.pub",
+    "<KEY> hf-source-ctl-linux\n"
+   ],
+   [
+    "home/.ssh/hf_config",
+    "# 由 hb 生成，请勿手改；修改舰队配置后执行 hb config apply。\n\nHost box-mnt.hf\n    HostName box-mnt\n    User agent\n    ProxyCommand <HB_BIN> connect box-mnt\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost mac2.hf mac.hf\n    HostName mac2\n    User alice\n    ProxyCommand <HB_BIN> connect mac2\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n\nHost vps-a.hf vps.hf\n    HostName vps-a\n    User root\n    ProxyCommand <HB_BIN> connect vps-a\n    ServerAliveInterval 15\n    ServerAliveCountMax 4\n    StrictHostKeyChecking accept-new\n"
+   ],
+   [
+    "home/.ssh/hf_github_known_hosts",
+    "[ssh.github.com]:443 <KEY>\n"
+   ],
+   [
+    "state/applied.json",
+    "{\"pulled\": <T>, \"head\": \"03b31beabed56b46c46c5d0a5a00bc7b280b33c2\"}"
+   ],
+   [
+    "state/config-pull.json",
+    "{\"expected\": \"\", \"error\": \"\", \"at\": <T>, \"head\": \"03b31beabed56b46c46c5d0a5a00bc7b280b33c2\"}"
+   ],
+   [
+    "state/known_hosts",
+    ""
+   ]
+  ],
+  "节点 mac-arm 改名为 mac2|hb@ctl-linux|hb@localhost\n\n fleet.toml | 40 ++++++++++++++++++++--------------------\n 1 file changed, 20 insertions(+), 20 deletions(-)\ninit|t|t@x\n\n fleet.toml | 122 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 122 insertions(+)\n"
+ ],
+ "session rename mac/x 新别名": [
+  0,
+  "已将 mac-arm/x 的显示名设为 新别名\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n\n[nodes.mac-arm.services.web]\nlabel = \"网页\"\nport = 8080\n\n[sessions.side]\nnode = \"ctl-linux\"\nmachines = [\"mac-arm/side\"]\n\n[session_aliases]\n\"mac-arm/dev\" = \"开发\"\n\"mac-arm/x\" = \"新别名\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ]
+  ],
+  "会话 mac-arm/x 别名设为 新别名|hb@ctl-linux|hb@localhost\n\n fleet.toml | 1 +\n 1 file changed, 1 insertion(+)\ninit|t|t@x\n\n fleet.toml | 122 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 122 insertions(+)\n"
+ ]
+}

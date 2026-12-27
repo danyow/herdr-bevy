@@ -1,0 +1,104 @@
+{
+ "01 open sn/box --no-browser": [
+  [
+   "open",
+   "sn/box",
+   "--no-browser"
+  ],
+  0,
+  "按需桌面：http://127.0.0.1:<lp4>/\n",
+  "",
+  {
+   "ssh-node/box": {
+    "pid": "<PID>",
+    "port": "<lp4>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "02 转发": [
+  "转发",
+  "echo:hi"
+ ],
+ "03 open sn/box --stop": [
+  [
+   "open",
+   "sn/box",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "04 open sn/web --no-browser --route tailscale": [
+  [
+   "open",
+   "sn/web",
+   "--no-browser",
+   "--route",
+   "tailscale"
+  ],
+  0,
+  "SSH 网页（经 Tailscale）：http://127.0.0.1:<PORT>/ui/\n",
+  "",
+  {
+   "ssh-node%2Fweb#tailscale": {
+    "pid": "<PID>",
+    "port": "<PORT>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "05 open sn/web --route tailscale --stop": [
+  [
+   "open",
+   "sn/web",
+   "--route",
+   "tailscale",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "06 open sn/box --no-browser": [
+  [
+   "open",
+   "sn/box",
+   "--no-browser"
+  ],
+  0,
+  "按需桌面：http://127.0.0.1:<lp4>/\n",
+  "",
+  {
+   "ssh-node/box": {
+    "pid": "<PID>",
+    "port": "<lp4>",
+    "started": "<T>"
+   }
+  }
+ ],
+ "07 open sn/box --stop": [
+  [
+   "open",
+   "sn/box",
+   "--stop"
+  ],
+  0,
+  "已停止转发\n",
+  "",
+  {}
+ ],
+ "08 文件": {
+  "home/docker.log": null,
+  "home/remmina.log": null,
+  "home/ssh.log": [
+   "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp4>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1",
+   "ssh -S none -o PermitLocalCommand=yes -o LocalCommand=echo hf-ssh-ready -o ProxyCommand=none -o ProxyJump=none -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<PORT>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2224 bob@127.0.0.9",
+   "ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1 docker inspect --format '{{.State.Status}}\t{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}}' box",
+   "ssh -i <SANDBOX>/home/.ssh/hf-desktop-client -o IdentitiesOnly=yes -o IdentityAgent=none -o ControlPath=none -N -o ExitOnForwardFailure=yes -L 127.0.0.1:<lp4>:127.0.0.1:<echo> -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p 2222 bob@127.0.0.1"
+  ]
+ }
+}

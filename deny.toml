@@ -1,0 +1,41 @@
+# 依赖的已知漏洞、许可证与来源检查，用法：cargo deny check advisories licenses bans sources
+# 依赖清单与许可证文本由 scripts/third-party.py 生成，见 THIRD-PARTY-NOTICES.md。
+
+[graph]
+# 只检查发布的四个平台，Windows 等平台的依赖不会进入产物。
+targets = [
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+]
+
+[licenses]
+# 只列实际依赖用到的许可证，都允许以 MIT 分发整个程序，只要求随附声明。
+# 可以多选一的依赖（例如 “MIT OR Apache-2.0”）按已列出的那一种使用。
+# 没有列 GPL、LGPL、AGPL、MPL 等带传染性的许可证，出现时要先评估。
+allow = [
+    "MIT",               # 大多数依赖，也是本项目的许可证
+    "Apache-2.0",        # ring、approx 只有这一种；不要求整个程序改用它
+    "BSD-3-Clause",      # subtle
+    "ISC",               # ring、rustls-webpki、untrusted
+    "Zlib",              # foldhash、zlib-rs
+    "Unicode-3.0",       # unicode-ident 里的 Unicode 数据表
+]
+confidence-threshold = 0.9
+# 允许清单里出现没有用到的条目时报错，保持清单与实际依赖一致。
+unused-allowed-license = "deny"
+
+[bans]
+# 同一个库有两个版本由上游的依赖决定，不影响许可证，不检查。
+multiple-versions = "allow"
+# 工作区内部用路径依赖，不写版本号。
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# 只允许 crates.io，不允许 git 依赖和其他登记处。
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

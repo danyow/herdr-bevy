@@ -1,0 +1,61 @@
+{
+ "cli board --bogus": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: --bogus\n"
+ ],
+ "cli board --help": [
+  0,
+  "usage: hb board [-h] [--tab TAB] [--reclaim] [--popup]\n\noptions:\n  -h, --help  show this help message and exit\n  --tab TAB   启动后显示的子页签，例如 work-trees、work-sessions\n  --reclaim   打开工作台后直接进入一键回收\n  --popup     在 Herdr 弹窗中运行：跳转到会话后关闭看板\n",
+  ""
+ ],
+ "cli board --tab": [
+  2,
+  "",
+  "usage: hb board [-h] [--tab TAB] [--reclaim] [--popup]\nhb board: error: argument --tab: expected one argument\n"
+ ],
+ "cli board --tab x extra": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: extra\n"
+ ],
+ "cli session-picker --help": [
+  0,
+  "usage: hb session-picker [-h]\n\noptions:\n  -h, --help  show this help message and exit\n",
+  ""
+ ],
+ "cli session-picker x": [
+  2,
+  "",
+  "usage: hb [-h] [--version] [-v] <命令> ...\nhb: error: unrecognized arguments: x\n"
+ ],
+ "rows work-sessions": [
+  "活动 1 个，历史 4 个",
+  "活动会话",
+  "● 实现 TASK-008 的功能 claude 刚刚 proj t009 · t008 · #4 · !3 ·…",
+  "历史会话（最近 40 个，搜索时查全部）",
+  "○ dirty codex 刚刚 wt/dirty",
+  "○ open claude 刚刚 wt/open",
+  "○ 索引里的名字 codex <ago> wt/dirty",
+  "○ ? codex <ago> -"
+ ],
+ "rows work-trees": [
+  "1 个仓库，9 个附属工作树 · 共 9 个 | 活跃 0 | 未合入 2 | 有未提交 1 | 磁盘 <S> | 内存 0B | 可回收 <S> · 按最近活跃排序 · 采集于刚刚",
+  "附属工作树",
+  "○ wt/中文树 feat-中文 已合入 0 无远端 <S> - 刚刚·git操作 可回收",
+  "○ wt/locked feat-locked 已合入 0 无远端 <S> - 刚刚·git操作 可回收",
+  "○ wt/equiv feat-equiv 已合入(等价, … 0 无远端 <S> - 刚刚·git操作 可回收",
+  "○ wt/detached detached 已合入 0 - <S> - 刚刚·git操作 可回收",
+  "○ wt/dirty feat-dirty 已合入 2 无远端 <S> - 刚刚·改动 有未提交(已",
+  "○ wt/pushed feat-pushed 未合入 +1 0 0 <S> - 刚刚·git操作 待合并/已放",
+  "○ wt/open feat-open 未合入 +1 0 无远端 <S> - 刚刚·git操作 登记保留",
+  "○ wt/merged feat-merged 已合入 0 无远端 <S> - 刚刚·git操作 可回收",
+  "○ wt/gone feat-gone - 0 - - - -·- 目录缺失",
+  "主工作树",
+  "○ proj main 已合入 0 0 <S> - 刚刚·git操作 主工作树",
+  "孤立目录与容器",
+  "remote.git 不含已登记工作树",
+  "wt/stray 不含已登记工作树",
+  "nowhere 登记表 k2 的目录已不存在"
+ ]
+}

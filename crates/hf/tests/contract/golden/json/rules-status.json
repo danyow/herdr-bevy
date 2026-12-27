@@ -1,0 +1,12 @@
+{
+ "exit": 1,
+ "mode": "exact",
+ "stdout": {
+  "device": "ctl-linux",
+  "error": "agent-rules 需要 workspace-hc 或 workspace-mount",
+  "items": [],
+  "ok": false,
+  "root": "<SANDBOX>/home",
+  "source": ""
+ }
+}
