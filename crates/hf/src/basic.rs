@@ -44,10 +44,13 @@ pub fn node_main(args: &[OsString]) -> i32 {
 }
 
 pub fn status_main(args: &[OsString]) -> i32 {
-    let m = match parse(Parser { prog: "hb status", description: "", args: vec![Arg::flag(&["--all"], "all", ""), Arg::flag(&["--json"], "json", "")] }, args) {
+    let m = match parse(Parser { prog: "hb status", description: "", args: vec![Arg::flag(&["--all"], "all", ""), Arg::flag(&["--stale"], "stale", "只列出可能没人用的终端：无窗格的闲置 shell、成批留下的终端"), Arg::flag(&["--json"], "json", "")] }, args) {
         Ok(m) => m,
         Err(code) => return code,
     };
+    if m.flag("stale") {
+        return crate::stale::main(m.flag("json"));
+    }
     let call: &[&str] = if m.flag("all") { &["ls", "--all"] } else { &["ls"] };
     let data = match hc::call(call, Duration::from_secs(20)) {
         Ok(d) => d,

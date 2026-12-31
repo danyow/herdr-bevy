@@ -652,6 +652,24 @@ fn board_core_killed_leaves_no_extension() {
     assert!(poll(5.0, || !alive(&pid[0].to_string())), "核心崩溃时扩展据控制通道关闭退出");
 }
 
+/// 忽略 SIGHUP 后，终端断开只能靠界面库自己发现；不能卡在读取里空转。
+#[test]
+fn board_exits_when_terminal_is_gone() {
+    let board = board_sandbox();
+    for (tab, text) in [("overview", "总览"), ("hello", PAGE)] {
+        let mut env = board.b.env.clone();
+        env.insert("TERM".into(), "xterm-256color".into());
+        let bin = crate::harness::hf_bin();
+        let mut p = Pty::spawn(&["/bin/sh", "-c", "trap '' HUP; exec \"$0\" board --tab \"$1\"", &bin, tab], &env, &board.b.home);
+        p.wait(text);
+        let mut pids = ext_pids(&p);
+        assert_eq!(pids.len(), usize::from(tab == "hello"));
+        p.hang_up();
+        assert!(p.exited(10.0).is_some(), "{tab}：看板应退出");
+        assert!(poll(5.0, || { pids.retain(|x| alive(&x.to_string())); pids.is_empty() }), "扩展应退出");
+    }
+}
+
 #[test]
 fn board_write_continues_after_leaving_tab() {
     let board = board_sandbox();

@@ -39,6 +39,10 @@ hc wait --children any               # spawn 出来的终端是你的子终端
 ```
 
 - 新终端是你的子终端，但你退出后它仍然保留（outlive parent），用户的标签不会消失。工作被接受后才清理，而且只清理你自己开的：`hc kill <address>; hc rm <address>`。
+- agent 和 shell 的终端意外中断后会原地恢复。`--` 后面的普通命令不会，中断就结束；确实要保留终端时加 `--keep`。
+- 不要在命令末尾加 `sleep` 来占住终端：程序结束后终端和输出仍在，用 `hc read` 就能看。
+- 停止任务用 `hc kill <address>`，不要直接 `kill` 进程。
+- 预览服务换新版时，先停掉自己开的旧版，只留最新的和用户指定保留的。收尾时用 `hb status --stale` 检查有没有遗漏。
 - 只给自己用的短命令或后台构建，仍然用 `hc run` 或 `hc exec`。
 - 结果中的 `first_message.sent` 为 false 时，说明任务没有送达。先用 `hc read` 看屏幕再决定是否重发，不要盲目重发。
 

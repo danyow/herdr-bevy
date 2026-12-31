@@ -162,6 +162,7 @@ impl Guest {
     /// 持有终端，直到需要交还（Some）或核心要求退出（None）。
     fn foreground(&mut self) -> io::Result<Option<Leave>> {
         enable_raw_mode()?;
+        crate::hangup::watch();
         execute!(io::stdout(), EnableMouseCapture)?;
         let mut terminal = fresh_terminal()?;
         self.host.exit = false;

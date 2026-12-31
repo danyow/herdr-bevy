@@ -23,6 +23,8 @@ struct Plan {
     pending_task: String,
     /// 首条任务已随启动参数交给 agent。
     task_in_argv: bool,
+    /// 终端意外中断后由 hc 原地恢复。只给 agent 和交互 shell：普通命令被杀后会留下一个没人用的 shell。
+    keep: bool,
 }
 
 /// (hc 机器名或 None, 登记名, 显示名)。别名和登记名都接受，连接一律用登记身份。
@@ -57,7 +59,7 @@ fn prompt_args(agent: &Agent, task: &str) -> Option<Vec<String>> {
 
 /// 组装终端里要运行的命令：command 形如 [agent, 参数…, 任务]、['--', 命令…] 或 []（shell）。
 fn build_plan(command: &[String], agents: &[Agent], machine: Option<&str>, hf_exe: &str, site: &str) -> Plan {
-    let plain = |argv: &[String]| Plan { argv: argv.to_vec(), agent: String::new(), pending_task: String::new(), task_in_argv: false };
+    let plain = |argv: &[String]| Plan { argv: argv.to_vec(), agent: String::new(), pending_task: String::new(), task_in_argv: false, keep: argv.is_empty() };
     if command.is_empty() {
         return plain(&[]);
     }
@@ -85,11 +87,12 @@ fn build_plan(command: &[String], agents: &[Agent], machine: Option<&str>, hf_ex
     argv.push(command[0].clone());
     argv.extend(rest);
     argv.extend(extra);
-    Plan { argv, agent: agent.name.clone(), task_in_argv: !task.is_empty() && pending.is_empty(), pending_task: pending }
+    Plan { argv, agent: agent.name.clone(), task_in_argv: !task.is_empty() && pending.is_empty(), pending_task: pending, keep: true }
 }
 
 /// 在 hc 中后台启动程序，返回终端地址（程序退出后保留终端）。Err 为 HcError 的说明。
-fn run_bg(argv: &[String], labels: &[(&str, String)], cwd: Option<&str>, on: Option<&str>, name: Option<&str>, parent: Option<&str>, outlive: bool) -> Result<String, String> {
+#[allow(clippy::too_many_arguments)]
+fn run_bg(argv: &[String], labels: &[(&str, String)], cwd: Option<&str>, on: Option<&str>, name: Option<&str>, parent: Option<&str>, outlive: bool, keep: bool) -> Result<String, String> {
     let exe = hc::find_tool("hc").ok_or("找不到 hc，请先安装 herdr-core")?;
     let mut args: Vec<String> = vec![exe.to_string_lossy().into_owned(), "run".into(), "--bg".into(), "--json".into()];
     match parent {
@@ -99,7 +102,9 @@ fn run_bg(argv: &[String], labels: &[(&str, String)], cwd: Option<&str>, on: Opt
     if parent.is_some() && outlive {
         args.push("--outlive-parent".into());
     }
-    args.push("--keep".into());
+    if keep {
+        args.push("--keep".into());
+    }
     for (flag, value) in [("--cwd", cwd), ("--on", on), ("--name", name)] {
         if let Some(v) = value.filter(|v| !v.is_empty()) {
             args.extend([flag.to_string(), v.to_string()]);
@@ -206,6 +211,7 @@ struct Options<'a> {
     session: Option<&'a str>,
     workspace: Option<&'a str>,
     focus: bool,
+    keep: bool,
     site: &'a str,
 }
 
@@ -228,10 +234,11 @@ fn spawn(command: &[String], o: &Options) -> Result<Map<String, Value>, String> 
         None if machine.is_none() => Some(here()?),
         None => None,
     };
-    let address = match run_bg(&plan.argv, &labels, workdir.as_deref(), machine.as_deref(), o.name, caller.as_deref(), true) {
+    let keep = plan.keep || o.keep;
+    let address = match run_bg(&plan.argv, &labels, workdir.as_deref(), machine.as_deref(), o.name, caller.as_deref(), true, keep) {
         Ok(a) => a,
         // 跨机器时 hc 可能不接受本机终端作为父终端，退回无父终端。
-        Err(_) if caller.is_some() => run_bg(&plan.argv, &labels, workdir.as_deref(), machine.as_deref(), o.name, None, false)?,
+        Err(_) if caller.is_some() => run_bg(&plan.argv, &labels, workdir.as_deref(), machine.as_deref(), o.name, None, false, keep)?,
         Err(e) => return Err(e),
     };
     let label = tab_label(o.label, o.name, &plan.agent, &address);
@@ -281,6 +288,7 @@ pub fn main(args: &[OsString]) -> i32 {
             Arg::option(&["--session"], "session", "本机 Herdr 会话名，默认当前窗格所在会话"),
             Arg::option(&["--workspace"], "workspace", "工作区名或 ID，默认当前工作区"),
             Arg::flag(&["--focus"], "focus", "切换到新标签（默认不抢焦点）"),
+            Arg::flag(&["--keep"], "keep", "普通命令意外中断或机器重启后，原地换上 shell 保留终端（agent 和 shell 总是保留）"),
             Arg::option(&["--relay-site"], "site", "用扩展提供的指定站点启动 agent"),
             Arg::flag(&["--json"], "json", ""),
             Arg::positional("command", "<agent> [参数…] [任务]，或 -- <命令…>；不填则开 shell").remainder(),
@@ -298,6 +306,7 @@ pub fn main(args: &[OsString]) -> i32 {
         session: m.value("session"),
         workspace: m.value("workspace"),
         focus: m.flag("focus"),
+        keep: m.flag("keep"),
         site: m.value("site").unwrap_or(""),
     };
     let result = match spawn(&m.values("command"), &options) {
@@ -350,9 +359,11 @@ mod tests {
         let agents = agents::defaults();
         let p = build_plan(&words(&["claude", "--model", "x", "修 bug"]), &agents, None, "/h/hf", "");
         assert_eq!(p.argv, words(&["/h/hf", "launch", "--in-hc", "claude", "--model", "x", "修 bug"]));
-        assert!(p.task_in_argv && p.pending_task.is_empty());
+        assert!(p.task_in_argv && p.pending_task.is_empty() && p.keep);
         let p = build_plan(&words(&["--", "ls", "-l"]), &agents, Some("m"), "/h/hf", "s");
         assert_eq!(p.argv, words(&["ls", "-l"]));
+        assert!(!p.keep, "普通命令中断后不留 shell");
+        assert!(build_plan(&[], &agents, None, "/h/hf", "").keep);
         let p = build_plan(&words(&["claude", "--resume"]), &agents, Some("m"), "/h/hf", "s");
         assert_eq!(p.argv, words(&["hb", "launch", "--in-hc", "--relay-site", "s", "claude", "--resume"]));
         assert!(!p.task_in_argv);

@@ -66,6 +66,7 @@ const COMMANDS: &[(&str, &str)] = &[
     ("hb spawn [<agent>|-- 命令]", "开一个在 Herdr 和 herdr-app 中看得见的 agent 或 shell"),
     ("hb launch <agent> [参数]", "按舰队配置在当前目录启动 agent"),
     ("hb status", "列出舰队的 hc 终端"),
+    ("hb status --stale", "列出可能没人用的终端，不自动清理"),
     ("hb fleet status", "查看节点和连接状态"),
     ("hb fleet inventory [机器]", "查看机器信息和工具版本"),
     ("hb role show <设备>", "查看设备的声明角色和带入的角色"),

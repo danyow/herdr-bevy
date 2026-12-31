@@ -483,6 +483,7 @@ impl Host {
 
     pub fn run_mut(&mut self) -> io::Result<Option<Vec<String>>> {
         enable_raw_mode()?;
+        crate::hangup::watch();
         // 运行期间标准错误改到 /dev/null：后台模块的警告（util::log）写到终端会弄乱界面。
         let saved_stderr = unsafe { libc::dup(2) };
         if let Ok(null) = std::fs::OpenOptions::new().write(true).open("/dev/null") {

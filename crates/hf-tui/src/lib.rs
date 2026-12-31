@@ -16,6 +16,7 @@ pub mod app;
 pub mod control;
 pub mod ext;
 pub mod forms;
+mod hangup;
 pub mod help;
 pub mod select;
 pub mod tabs;

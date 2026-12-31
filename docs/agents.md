@@ -47,6 +47,9 @@ hb spawn --json -- tail -f app.log          # 任意命令；什么都不写则�
 - 新终端开在当前 Herdr 工作区的新标签里，默认不抢焦点。`--session`、`--workspace` 指定别的位置，`--focus` 切换过去。
 - 它同时出现在 Herdr 和 herdr-app（Herdr 的图形客户端）中。
 - 它是调用者的子终端，但调用者退出后仍然保留。之后用 `hc send`、`hc wait`、`hc read` 与它交互。
+- agent 和 shell 的终端意外中断或机器重启后会原地恢复。`--` 后面的普通命令中断后直接结束，加 `--keep` 才会换上 shell 保留终端。
+
+终端不会自动清理。`hb status --stale` 列出没有窗格、闲置超过一天的 shell，以及名字只有末尾编号不同、成批留下的终端。它只列出，确认不再需要后用 `hc kill` 和 `hc rm` 清理。
 
 ## 给 agent 用的手册
 

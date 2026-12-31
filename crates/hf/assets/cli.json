@@ -209,6 +209,16 @@
      },
      {
       "flags": [
+       "--stale"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
        "--json"
       ],
       "takes_value": false,
@@ -6549,6 +6559,16 @@
      {
       "flags": [
        "--focus"
+      ],
+      "takes_value": false,
+      "nargs": 0,
+      "choices": null,
+      "required": false,
+      "hidden": false
+     },
+     {
+      "flags": [
+       "--keep"
       ],
       "takes_value": false,
       "nargs": 0,

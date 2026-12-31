@@ -2407,14 +2407,14 @@
    ],
    [
     "home/hc.log",
-    "run --bg --json --no-parent --keep --cwd <SANDBOX>/home -- claude x\n"
+    "run --bg --json --no-parent --cwd <SANDBOX>/home -- claude x\n"
    ]
   ],
   []
  ],
  "spawn 帮助": [
   0,
-  "usage: hb spawn [-h] [--on ON] [--cwd CWD] [--name NAME] [--label LABEL]\n                [--session SESSION] [--workspace WORKSPACE] [--focus]\n                [--relay-site SITE] [--json]\n                ...\n\npositional arguments:\n  command               <agent> [参数…] [任务]，或 -- <命令…>；不填则开 shell\n\noptions:\n  -h, --help            show this help message and exit\n  --on ON               目标节点（别名或登记名），默认本机\n  --cwd CWD             工作目录，默认当前目录（远端默认 home）\n  --name NAME           hc 终端名（1-32 位 a-z 0-9 - _ .），未给 --label 时同时作为标签名\n  --label LABEL         Herdr 标签名，可含中文和空格；默认取 --name\n  --session SESSION     本机 Herdr 会话名，默认当前窗格所在会话\n  --workspace WORKSPACE\n                        工作区名或 ID，默认当前工作区\n  --focus               切换到新标签（默认不抢焦点）\n  --relay-site SITE     用扩展提供的指定站点启动 agent\n  --json\n",
+  "usage: hb spawn [-h] [--on ON] [--cwd CWD] [--name NAME] [--label LABEL]\n                [--session SESSION] [--workspace WORKSPACE] [--focus] [--keep]\n                [--relay-site SITE] [--json]\n                ...\n\npositional arguments:\n  command               <agent> [参数…] [任务]，或 -- <命令…>；不填则开 shell\n\noptions:\n  -h, --help            show this help message and exit\n  --on ON               目标节点（别名或登记名），默认本机\n  --cwd CWD             工作目录，默认当前目录（远端默认 home）\n  --name NAME           hc 终端名（1-32 位 a-z 0-9 - _ .），未给 --label 时同时作为标签名\n  --label LABEL         Herdr 标签名，可含中文和空格；默认取 --name\n  --session SESSION     本机 Herdr 会话名，默认当前窗格所在会话\n  --workspace WORKSPACE\n                        工作区名或 ID，默认当前工作区\n  --focus               切换到新标签（默认不抢焦点）\n  --keep                普通命令意外中断或机器重启后，原地换上 shell 保留终端（agent 和 shell 总是保留）\n  --relay-site SITE     用扩展提供的指定站点启动 agent\n  --json\n",
   "",
   [
    [
@@ -2445,6 +2445,26 @@
   []
  ],
  "spawn 普通命令": [
+  0,
+  "box:t7（ctl）未开标签\n不在 Herdr 中：终端只在看板会话页和 hc ls 中可见\n",
+  "",
+  [
+   [
+    "config/fleet/fleet.toml",
+    "# 约定测试用的虚构舰队配置：名字、地址和密钥都是假的。\n# 开关按 [defaults] → [agents.X] → [nodes.N] → [nodes.N.agents.X] 逐层覆盖。\n\n[defaults]\nyolo = true      # 自动注入免审批参数\nrestore = true\nhc_wrap = true\n\n[fleet]\nsource = \"git+ssh://git@example.invalid/hf/herdr-bevy.git\"\n\n[backup]\ntargets = []\nkeep = 30\n\n[nodes.ctl-linux]\nuser = \"alice\"\nplatform = \"linux\"\ntags = [\"home\"]\nform = \"pc\"\nroles = [\"controller\", \"workstation\", \"docker-host\"]\n\n[[nodes.ctl-linux.routes]]\nname = \"lan\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 22\n\n[nodes.ctl-linux.services.chromium]\nlabel = \"Chromium 桌面\"\nport = 3000\n\n[nodes.mac-arm]\nuser = \"alice\"\nplatform = \"macos\"\ntags = []\nform = \"pc\"\nroles = [\"workstation\"]\n\n[[nodes.mac-arm.routes]]\nname = \"ssh\"\ntype = \"ssh\"\nhost = \"mac-arm\"\n\n[nodes.box-mnt]\nuser = \"agent\"\nplatform = \"linux\"\nform = \"container\"\nroles = [\"workspace\"]\n\n[nodes.box-mnt.workspace]\nprovides = [\"/srv/work\"]\n\n[[nodes.box-mnt.routes]]\nname = \"sshd\"\ntype = \"ssh\"\nhost = \"192.0.2.10\"\nport = 2322\nuser = \"agent\"\n\n# command 线路：命令行在本机由 sh -c 执行，供离线测试 hb via。\n[nodes.cmd-node]\nuser = \"alice\"\nplatform = \"linux\"\n\n[[nodes.cmd-node.routes]]\nname = \"local\"\ntype = \"command\"\ncommand = \"sh -c\"\n\n[ssh_hosts.vps-a]\nuser = \"root\"\nplatform = \"linux\"\nform = \"vps\"\nroles = [\"docker-host\"]\n\n[[ssh_hosts.vps-a.routes]]\nname = \"direct\"\ntype = \"ssh\"\nhost = \"198.51.100.7\"\nport = 22\n\n[[ssh_hosts.vps-a.routes]]\nname = \"wg\"\ntype = \"ssh\"\nhost = \"10.0.0.7\"\n\n[ssh_hosts.vps-a.services.dashboard]\nlabel = \"监控面板\"\nport = 8300\n\n[sessions.main]\nmachines = [\"mac-arm/dev\", \"vps-a\"]\n\n[node_aliases]\nctl-linux = \"ctl\"\nmac-arm = \"mac\"\nvps-a = \"vps\"\n\n[container_hosts]\nbox-mnt = \"ctl-linux\"\n\n[naming.aliases]\n\"/srv/work/proj\" = \"P\"\n\n[work]\nrequirements = [{prefix = \"TASK\", short = \"t\", side = \"T\"}]\n\n[work.projects.\"example.invalid/team/proj\"]\nalias = \"P\"\nmr_prefix = \"P\"\n"
+   ],
+   [
+    "config/node.toml",
+    "name = \"ctl-linux\"\ncontroller = true\n"
+   ],
+   [
+    "home/hc.log",
+    "run --bg --json --no-parent --cwd <SANDBOX>/home -- ls -l\n"
+   ]
+  ],
+  []
+ ],
+ "spawn 普通命令保留终端": [
   0,
   "box:t7（ctl）未开标签\n不在 Herdr 中：终端只在看板会话页和 hc ls 中可见\n",
   "",
@@ -2543,7 +2563,7 @@
  "spawn 缺选项值": [
   2,
   "",
-  "usage: hb spawn [-h] [--on ON] [--cwd CWD] [--name NAME] [--label LABEL]\n                [--session SESSION] [--workspace WORKSPACE] [--focus]\n                [--relay-site SITE] [--json]\n                ...\nhb spawn: error: argument --on: expected one argument\n",
+  "usage: hb spawn [-h] [--on ON] [--cwd CWD] [--name NAME] [--label LABEL]\n                [--session SESSION] [--workspace WORKSPACE] [--focus] [--keep]\n                [--relay-site SITE] [--json]\n                ...\nhb spawn: error: argument --on: expected one argument\n",
   [
    [
     "config/fleet/fleet.toml",

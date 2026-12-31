@@ -140,8 +140,8 @@ fn resume_command(agent: &str, native_id: &str) -> Result<Vec<String>, String> {
 pub fn spawn(args: &[String]) -> Result<Value, String> {
     let exe = crate::paths::hf_exe().map_err(|e| e.to_string())?;
     let out = Command::new(&exe)
-        .arg("spawn")
-        .arg("--json")
+        // 看板开的都是 agent 会话，以命令形式传入，要显式保留终端才能在中断后恢复。
+        .args(["spawn", "--json", "--keep"])
         .args(args)
         .stdin(Stdio::null())
         .output()

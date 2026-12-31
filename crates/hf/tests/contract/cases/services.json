@@ -121,6 +121,22 @@
   "herdr": false
  },
  {
+  "title": "spawn 普通命令保留终端",
+  "argv": [
+   "spawn",
+   "--keep",
+   "--",
+   "ls",
+   "-l"
+  ],
+  "env": {},
+  "files": {
+   "bin/hc": "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$HOME/hc.log\"\ncase \"$1\" in\nrun)\n  if [ -n \"$FAKE_HC_PARENT_FAIL\" ]; then case \" $* \" in *\" --parent \"*) echo \"parent refused\" >&2; exit 1;; esac; fi\n  if [ -n \"$FAKE_HC_RUN_FAIL\" ]; then echo \"run boom\" >&2; exit 1; fi\n  echo '{\"address\": \"box:t7\"}';;\nsend)\n  if [ -n \"$FAKE_HC_SEND_FAIL\" ]; then echo \"send boom\" >&2; exit 3; fi\n  echo '{}';;\nmachine)\n  echo '{\"machines\": [{\"name\": \"box\", \"state\": \"connected\"}, {\"name\": \"ctl-linux\", \"state\": \"connected\"}, {\"name\": \"mac-arm\", \"state\": \"offline\"}]}';;\nexec)\n  shift 5\n  if [ \"$1\" = \"-i\" ]; then shift; fi\n  exec \"$@\";;\n*)\n  echo \"unexpected hc $1\" >&2; exit 2;;\nesac\n",
+   "bin/herdr": "#!/bin/sh\ncase \"$1 $2\" in\n\"session list\")\n  if [ -n \"$FAKE_HERDR_SESSIONS\" ]; then printf '%s\\n' \"$FAKE_HERDR_SESSIONS\"; else echo '{\"sessions\": []}'; fi;;\n\"server reload-config\")\n  echo \"reload $HERDR_SOCKET_PATH\" >> \"$HOME/herdr.log\";;\n*)\n  exit 1;;\nesac\n"
+  },
+  "herdr": false
+ },
+ {
   "title": "spawn shell",
   "argv": [
    "spawn",

@@ -324,6 +324,7 @@ pub struct Pty {
     child: Child,
     size: (u16, u16),
     reader: Option<std::thread::JoinHandle<()>>,
+    closing: Arc<std::sync::atomic::AtomicBool>,
 }
 
 fn set_size(fd: i32, rows: u16, cols: u16) {
@@ -342,6 +343,10 @@ impl Pty {
         let (mut master, mut slave) = (0, 0);
         let rc = unsafe { libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()) };
         assert_eq!(rc, 0, "openpty 失败");
+        // 并行测试同时启动的子进程不能继承主端，否则这里关闭后终端仍算连着。
+        for fd in [master, slave] {
+            unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) };
+        }
         set_size(slave, rows, cols);
         let slave_fd = unsafe { OwnedFd::from_raw_fd(slave) };
         crate::attach::prepare(env.get("HB_CONFIG_DIR").map(std::ffi::OsStr::new));
@@ -370,9 +375,20 @@ impl Pty {
         let shared = Arc::new(Mutex::new(Shared { screen: Screen::new(cols as usize, rows as usize), raw: vec![] }));
         let mut reader_file = master.try_clone().unwrap();
         let s = shared.clone();
+        let closing = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let stop = closing.clone();
         let reader = std::thread::spawn(move || {
+            use std::os::fd::AsRawFd;
             let mut buf = [0u8; 65536];
             loop {
+                let mut p = libc::pollfd { fd: reader_file.as_raw_fd(), events: libc::POLLIN, revents: 0 };
+                let ready = unsafe { libc::poll(&mut p, 1, 200) } > 0;
+                if stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    break;
+                }
+                if !ready {
+                    continue;
+                }
                 match reader_file.read(&mut buf) {
                     Ok(0) | Err(_) => break,
                     Ok(n) => {
@@ -383,7 +399,17 @@ impl Pty {
                 }
             }
         });
-        Self { shared, master, child, size: (rows, cols), reader: Some(reader) }
+        Self { shared, master, child, size: (rows, cols), reader: Some(reader), closing }
+    }
+
+    /// 断开终端：关闭主端，像终端窗口消失一样。之后不能再发按键。
+    pub fn hang_up(&mut self) {
+        // 读线程也持有主端，先让它退出：换成 /dev/null 后关闭原描述符。
+        self.closing.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(reader) = self.reader.take() {
+            reader.join().unwrap();
+        }
+        self.master = File::options().read(true).write(true).open("/dev/null").unwrap();
     }
 
     pub fn send(&mut self, data: impl AsRef<[u8]>, pause: f64) {
