@@ -137,6 +137,14 @@ unlock = true
 
 密码只经标准输入交给客户端，不进命令行和日志。
 
+### 无屏时共享原桌面
+
+看板和 `hb open` 共用这一步。仅在启用了 `unlock`、目标用户已有活动的 GNOME Wayland 桌面、Mutter 明确报告没有显示器和逻辑屏时，才启动临时虚拟屏（2560×1440，30 Hz）。已接屏、探测结果不明确或目标机尚不支持 `hb internal --has rdp-display` 时沿用原解锁流程。没有登录桌面时不能用它创建登录会话。
+
+虚拟屏由目标机的用户级 `hb-rdp-display.service` 持有。重复打开复用同一块屏，RDP 连接期间保持，断开约十分钟或接回并启用物理屏后释放。临时屏使用 PipeWire 协商尺寸，内部管道直接丢弃帧。不会保存画面或修改锁屏设置。
+
+目标机需要 systemd 用户会话、`busctl` 和 `ss`。无屏时还需要支持 `RecordVirtual` 的 Mutter、系统 Python 3 与 PyGObject、PipeWire 和 GStreamer 的 `pipewiresrc`。在 Ubuntu 上可检查 `python3-gi`、`gstreamer1.0-tools`、`gstreamer1.0-pipewire`。启动失败时在目标机查看 `journalctl --user -u hb-rdp-display`。
+
 ## 安卓桌面
 
 `android` 角色用于 Waydroid 桌面。桌面本身由你安装和维护，`hb` 只核对状态。登记为 `lifecycle = "on_demand"` 并写明 `systemd_unit` 时，`hb role init` 会补上按需启停所需的 systemd 设置。

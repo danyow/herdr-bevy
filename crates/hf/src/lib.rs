@@ -83,6 +83,7 @@ pub mod pyos;
 pub mod pyurl;
 pub mod qr;
 pub mod rdp;
+mod rdp_display;
 pub mod release;
 pub mod restore;
 pub mod role_apply;

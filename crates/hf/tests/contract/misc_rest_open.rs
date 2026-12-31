@@ -731,7 +731,7 @@ fn test_rdp() {
     let rdp_port = rdp.port;
     let files = [
         ("config/fleet/fleet.toml", fleet(&ports, "", "", "unlock = true\n")),
-        ("home/remote.out", rdp_status(rdp_port, &fp, "rdp-user", " p:w ")),
+        ("home/remote.out", format!("hb-rdp-display created\n{}", rdp_status(rdp_port, &fp, "rdp-user", " p:w "))),
         // 沙盒里没有可用的钥匙环：secret-tool 查不到也写不进。
         ("bin/secret-tool", "#!/bin/sh\ncat >/dev/null\nexit 1\n".to_string()),
     ];
@@ -748,7 +748,7 @@ fn test_rdp() {
     run_scenario("test_rdp", &mut s, |s| {
         s.hf(&["open", "sn/share", "--no-browser"]); // 解锁、核对证书、钥匙环写入失败、生成连接文件
         s.hf(&["open", "sn/share"]); // 复用转发并启动 Remmina
-        s.write("home/remote.out", &rdp_status(rdp_port, &fp, "(hidden)", " p:w "));
+        s.write("home/remote.out", &format!("hb-rdp-display reused\n{}", rdp_status(rdp_port, &fp, "(hidden)", " p:w ")));
         s.hf(&["open", "sn/share", "--no-browser", "--route", "tailscale"]); // 稳定端口；没有凭据
         s.hf(&["open", "sn/share", "--route", "tailscale", "--stop"]);
         s.write("home/remote.out", &rdp_status(1, "AA:BB", "rdp-user", " p:w "));
@@ -769,4 +769,28 @@ fn test_rdp() {
     });
     drop(s);
     drop(rdp);
+}
+
+/// 目标机只在确认无屏时尝试启动服务。已接屏和未知状态都不触发系统依赖。
+#[test]
+fn rdp_display_probe() {
+    let b = Sandbox::with("", "ctl-linux");
+    let cmd = ["internal", "rdp-display", "3390"];
+    assert_eq!(b.hf(&["internal", "--has", "rdp-display"]).code, 0);
+    assert_eq!(b.hf(&["internal", "rdp-display", "0"]).code, 2);
+    b.write("bin/systemd-run", "#!/bin/sh\ntouch \"$HOME/started\"\nexit 1\n");
+    b.write("bin/busctl", "#!/bin/sh\nexit 1\n");
+    assert_eq!(b.hf(&cmd).stdout.trim(), "unknown");
+    b.write("bin/busctl", "#!/bin/sh\necho '{\"data\":[1,[{}],[{}],{}]}'\n");
+    let runtime = b.home.to_str().unwrap();
+    let env = [("XDG_RUNTIME_DIR", runtime)];
+    assert_eq!(b.run(&cmd, None, &env).stdout.trim(), "present");
+    b.write("home/hb-rdp-display/ready", "");
+    assert_eq!(b.run(&cmd, None, &env).stdout.trim(), "reused");
+    b.write("bin/busctl", "#!/bin/sh\necho '{\"data\":[1,[],[],{}]}'\n");
+    b.write("bin/gst-inspect-1.0", "#!/bin/sh\nexit 1\n");
+    let out = b.hf(&cmd);
+    assert_eq!(out.code, 1);
+    assert!(out.stderr.contains("目标机无屏"), "{}", out.stderr);
+    assert!(b.read("home/started").is_none());
 }

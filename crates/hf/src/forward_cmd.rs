@@ -979,7 +979,9 @@ pub fn open_service(fleet: &Fleet, svc: &Service, browser: bool, sel: &Selection
     }
     let route_label = if label.is_empty() { String::new() } else { format!("（{label}）") };
     if let Some(prepared) = prepared {
-        return Ok(format!("{}{route_label}：{}", svc.label, open_rdp(fleet, svc, &url, browser, prepared)?));
+        // 命令行和看板共用同一条状态消息，两个客户端都保留虚拟屏提示。
+        let note = prepared.display_note;
+        return Ok(format!("{}{route_label}：{}{note}", svc.label, open_rdp(fleet, svc, &url, browser, prepared)?));
     }
     let note = if browser { open_url(&url) } else { "" };
     Ok(format!("{}{route_label}：{url}  {note}", svc.label).trim_end().to_string())

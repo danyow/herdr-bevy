@@ -41,6 +41,7 @@ pub struct Prepared {
     pub fingerprints: BTreeSet<String>,
     pub credential: Option<Credential>,
     pub scope: String,
+    pub display_note: &'static str,
 }
 
 /// 目标机上的准备脚本：按需解锁当前用户的物理桌面，并输出 GNOME 远程桌面的证书指纹。
@@ -51,15 +52,40 @@ if [ -z \"$(ss -lntH '( sport = :{port} )')\" ]; then\n    echo \"目标机的�
     );
     if unlock {
         steps += &format!(
-            "me=$(id -un)\nsession=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null || true)\n\
-if [ -z \"$session\" ] || [ \"$(loginctl show-session \"$session\" -p Name --value)\" != \"$me\" ]; then\n    \
-echo \"目标机没有属于 $me 的活动物理桌面\" >&2; exit 3\nfi\n\
-# 连接准备期间暂时避免空闲锁屏，到时自动恢复。\n\
-systemd-run --user --collect --quiet --unit=\"hf-rdp-prep-$$\" -- gnome-session-inhibit --app-id=hf-rdp \\\n    \
---reason=远程桌面连接准备 --inhibit=idle sleep {UNLOCK_WAIT} >/dev/null 2>&1 || true\n\
-if [ \"$(loginctl show-session \"$session\" -p LockedHint --value)\" = yes ]; then\n    loginctl unlock-session \"$session\"\nfi\n\
-i=0\nwhile [ \"$(loginctl show-session \"$session\" -p LockedHint --value)\" != no ]; do\n    \
-[ \"$i\" -lt 40 ] || {{ echo \"等待目标机桌面解锁超时\" >&2; exit 5; }}\n    sleep 0.5; i=$((i + 1))\ndone\n"
+            r#"me=$(id -un)
+session=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null || true)
+if [ -z "$session" ] || [ "$(loginctl show-session "$session" -p Name --value)" != "$me" ]; then
+    echo "目标机没有属于 $me 的活动物理桌面" >&2; exit 3
+fi
+# 仅新版目标机在 Wayland 会话内按需补屏，旧版和其他桌面沿用原流程。
+display=legacy
+if [ "$(loginctl show-session "$session" -p Type --value)" = wayland ]; then
+    h="$HOME/.local/bin/hb"
+    [ -x "$h" ] || h=$(command -v hb || true)
+    if [ -n "$h" ] && "$h" internal --has rdp-display >/dev/null 2>&1; then
+        display=$("$h" internal rdp-display {port})
+        echo "hb-rdp-display $display"
+    fi
+fi
+# 连接准备期间暂时避免空闲锁屏，到时自动恢复。
+systemd-run --user --collect --quiet --unit="hf-rdp-prep-$$" -- gnome-session-inhibit --app-id=hf-rdp \
+    --reason=远程桌面连接准备 --inhibit=idle sleep {UNLOCK_WAIT} >/dev/null 2>&1 || true
+if [ "$(loginctl show-session "$session" -p LockedHint --value)" = yes ]; then
+    loginctl unlock-session "$session"
+fi
+i=0
+while [ "$(loginctl show-session "$session" -p LockedHint --value)" != no ]; do
+    if [ "$i" -ge 40 ]; then
+        case "$display" in
+            unknown) echo "等待目标机桌面解锁超时，未能读取 GNOME 显示状态" >&2 ;;
+            created|reused) echo "临时虚拟屏已就绪，但等待目标机桌面解锁超时" >&2 ;;
+            *) echo "等待目标机桌面解锁超时" >&2 ;;
+        esac
+        exit 5
+    fi
+    sleep 0.5; i=$((i + 1))
+done
+"#
         );
     }
     for (scope, command) in SCOPE_COMMANDS {
@@ -164,7 +190,13 @@ fn parse_status(output: &str, port: i64, unlock: bool) -> Prepared {
     let hidden = ["", "(hidden)", "(empty)", "(null)"];
     let credential =
         (!hidden.contains(&user) && !hidden.contains(&password)).then(|| Credential { user: user.to_string(), password: password.to_string() });
-    Prepared { fingerprints, credential, scope }
+    // 只识别准备阶段的固定标记，不能把 grdctl 的任意输出带进消息。
+    let display_note = match output.lines().next() {
+        Some("hb-rdp-display created") if unlock => "；已自动创建临时虚拟屏",
+        Some("hb-rdp-display reused") if unlock => "；已复用临时虚拟屏",
+        _ => "",
+    };
+    Prepared { fingerprints, credential, scope, display_note }
 }
 
 // ---- 证书 ----
