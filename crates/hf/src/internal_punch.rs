@@ -6,7 +6,11 @@
 //! - 关键对端都能直连时什么都不做；
 //! - 连续多次只能中转时，用 STUN 向自建 derper 探测候选端口，挑出有回包（且映射出口符合要求）的端口，
 //!   改 /etc/default/tailscaled 并重启；
-//! - 重启后用 tailscale ping 验证，未能直连就恢复原端口。
+//! - 重启后用 tailscale ping 验证，未能直连就恢复原端口；连续失败时冷却时间逐次翻倍。
+//!
+//! Tailscale 可能套在 EasyTier 里，这时 ping 总显示 `via <虚拟地址>`，要再查 EasyTier 自己是直连还是中转：
+//! 中转且延迟超过 relay_ms 才算故障（经同一局域网的成员转发只有十几毫秒，不必处理）。
+//! 本机 EasyTier 的 STUN 失效会让 NAT 类型停在 Unknown，断线后无法重新打洞；这时换用有回包的 STUN，不换端口。
 //!
 //! 定时器的 ExecStart 指向设备上 hb 的绝对路径（`<hb> internal punch-guard run`）。
 //! 早期安装把脚本落盘在 /usr/local/lib/hf/punch_guard.py，这样的设备 status 回执带 `legacy: true`，
@@ -36,6 +40,13 @@ const TIMER_NAME: &str = "hf-punch-guard.timer";
 const FWMARK: u32 = 0x80000;
 const MAGIC: u32 = 0x2112A442;
 const HISTORY: usize = 20;
+const EASYTIER_CLI: &str = "/opt/hf-easytier/easytier-cli";
+const EASYTIER_UNIT: &str = "/etc/systemd/system/hf-easytier.service";
+const EASYTIER_SERVICE: &str = "hf-easytier.service";
+/// 登记的 STUN 失效时依次试用的公共服务。写 IP，避免 Clash 的 fake-ip。
+const STUN_FALLBACK: [&str; 4] = ["162.159.207.0:3478", "77.72.169.213:3478", "77.72.169.210:3478", "74.125.250.129:19302"];
+/// EasyTier 至少收到两台 STUN 的回包才能判断 NAT 类型。
+const STUN_NEED: usize = 2;
 const VERIFY_SECONDS: u64 = 60;
 
 fn service_source(hf: &str) -> String {
@@ -283,6 +294,127 @@ fn ping_direct(target: &str, count: u64) -> (bool, String) {
     parse_ping(&text)
 }
 
+// ---- EasyTier ----
+
+/// 本机 EasyTier 的对端列表（含本机）；没装或没运行时为空。
+fn easytier_peers() -> Vec<Value> {
+    if !Path::new(EASYTIER_CLI).exists() {
+        return vec![];
+    }
+    let out = agent::run(&[EASYTIER_CLI, "-p", "127.0.0.1:15888", "-o", "json", "peer"], 10);
+    match out.filter(|o| o.code == 0).and_then(|o| serde_json::from_str(&o.stdout).ok()) {
+        Some(Value::Array(peers)) => peers,
+        _ => vec![],
+    }
+}
+
+fn text<'a>(peer: &'a Value, key: &str) -> &'a str {
+    peer[key].as_str().unwrap_or("")
+}
+
+fn nat_unknown(peer: &Value) -> bool {
+    text(peer, "nat_type") == "Unknown"
+}
+
+fn local_nat_unknown(peers: &[Value]) -> bool {
+    peers.iter().any(|p| text(p, "cost") == "Local" && nat_unknown(p))
+}
+
+/// tailscale 输出的延迟（`340ms`、`2.667s`）换成毫秒。
+fn millis(latency: &str) -> Option<f64> {
+    match latency.strip_suffix("ms") {
+        Some(n) => n.parse().ok(),
+        None => latency.strip_suffix('s')?.parse::<f64>().ok().map(|n| n * 1000.0),
+    }
+}
+
+/// 直连路径落在 EasyTier 里，而 EasyTier 在中转且延迟超过上限时，返回那个 EasyTier 对端。
+fn slow_relay<'a>(detail: &str, peers: &'a [Value], limit: f64) -> Option<&'a Value> {
+    let (addr, latency) = detail.split_once(' ')?;
+    let (ip, _) = addr.rsplit_once(':')?;
+    let peer = peers.iter().find(|p| text(p, "ipv4") == ip && text(p, "cost").starts_with("relay"))?;
+    millis(latency).is_some_and(|ms| ms > limit).then_some(peer)
+}
+
+/// 单元 ExecStart 里登记的 STUN 服务器。
+fn unit_stun(unit: &str) -> Vec<String> {
+    let line = unit.lines().find(|l| l.starts_with("ExecStart=")).unwrap_or("");
+    line.split_whitespace().skip_while(|w| *w != "--stun-servers").skip(1).take_while(|w| !w.starts_with('-')).map(String::from).collect()
+}
+
+/// 换掉 ExecStart 里的 STUN 服务器，其他内容不动。
+fn with_stun(unit: &str, old: &[String], new: &[String]) -> String {
+    unit.replacen(&format!("--stun-servers {}", old.join(" ")), &format!("--stun-servers {}", new.join(" ")), 1)
+}
+
+/// 并行探测，按原顺序返回有回包的服务器。
+fn answering(servers: &[String]) -> Vec<String> {
+    let probe = |server: &String| {
+        let (host, port) = server.rsplit_once(':')?;
+        stun_probe(0, host, port.parse().ok()?).map(|_| server.clone())
+    };
+    std::thread::scope(|scope| {
+        let tasks: Vec<_> = servers.iter().map(|s| scope.spawn(move || probe(s))).collect();
+        tasks.into_iter().filter_map(|t| t.join().ok().flatten()).collect()
+    })
+}
+
+fn restart_easytier() -> R<()> {
+    agent::systemctl_ok(&["daemon-reload"])?;
+    agent::systemctl_ok(&["restart", EASYTIER_SERVICE])
+}
+
+/// 换 STUN 并重启 EasyTier，等 NAT 类型测出来；测不出就恢复原单元。
+fn replace_stun(unit: &str, old: &[String], new: &[String]) -> R<bool> {
+    agent::atomic_write(EASYTIER_UNIT, &with_stun(unit, old, new), 0o644)?;
+    if restart_easytier().is_ok() {
+        let deadline = Instant::now() + Duration::from_secs(VERIFY_SECONDS);
+        while Instant::now() < deadline {
+            std::thread::sleep(Duration::from_secs(3));
+            let peers = easytier_peers();
+            if peers.iter().any(|p| text(p, "cost") == "Local") && !local_nat_unknown(&peers) {
+                return Ok(true);
+            }
+        }
+    }
+    agent::atomic_write(EASYTIER_UNIT, unit, 0o644)?;
+    restart_easytier()?;
+    Ok(false)
+}
+
+/// 本机 NAT 类型未知时检查 STUN 并修复。返回 None 表示 STUN 没有问题，继续按端口失效处理。
+fn repair_stun(cfg: &Value, state: &mut Map<String, Value>, now: f64) -> R<Option<String>> {
+    if !Path::new(EASYTIER_UNIT).exists() {
+        return Ok(None);
+    }
+    let unit = agent::read(EASYTIER_UNIT)?;
+    let old = unit_stun(&unit);
+    let mut good = answering(&old);
+    if old.is_empty() || good.len() >= STUN_NEED {
+        return Ok(None);
+    }
+    let cause = format!("EasyTier 的 STUN 失效（{} 台中 {} 台有回包）", old.len(), good.len());
+    state.insert("diagnosis".into(), json!(cause));
+    let left = cooling(state, "stun", cfg, now);
+    if left > 0 {
+        return Ok(Some(format!("{cause}，冷却中，{left} 秒后再试")));
+    }
+    let spare: Vec<String> = STUN_FALLBACK.iter().map(|s| s.to_string()).filter(|s| !old.contains(s)).collect();
+    good.extend(answering(&spare));
+    good.truncate(3);
+    if good.len() < STUN_NEED {
+        return Ok(Some(format!("{cause}，备用 STUN 也没有回包，不做改动")));
+    }
+    let ok = replace_stun(&unit, &old, &good)?;
+    let detail = if ok { "NAT 类型已恢复；请把新地址登记到 easytier.stun，否则下次部署会换回" } else { "换 STUN 后仍测不出 NAT 类型，已恢复原配置" };
+    let servers = good.join("、");
+    record(state, json!({"kind": "stun", "time": strftime_local("%Y%m%d%H%M%S", now), "at": now, "from": "EasyTier STUN", "to": servers, "ok": ok, "detail": detail}));
+    if ok {
+        state.insert("fails".into(), json!(0));
+    }
+    Ok(Some(format!("{cause}，换用 {servers}：{detail}")))
+}
+
 fn tailscale_status() -> R<Value> {
     match agent::run(&["tailscale", "status", "--json"], 15) {
         Some(r) if r.code == 0 => serde_json::from_str(&r.stdout).map_err(|e| err(pyjson::loads_error(&r.stdout, &e))),
@@ -315,8 +447,49 @@ fn peer_names(cfg: &Value) -> Vec<String> {
     cfg["peers"].as_array().into_iter().flatten().map(py_str).collect()
 }
 
-/// 返回只能中转的在线对端，以及每个对端的探测说明。
-fn relayed(cfg: &Value) -> R<(Vec<String>, Map<String, Value>)> {
+/// 探测一个对端：(是否正常, 说明, 是否因对端的 EasyTier 测不出 NAT 而中转)。
+fn inspect(target: &str, count: u64, limit: f64) -> (bool, String, bool) {
+    let (direct, detail) = ping_direct(target, count);
+    if !direct {
+        return (false, format!("中转（{detail}）"), false);
+    }
+    match slow_relay(&detail, &easytier_peers(), limit) {
+        Some(peer) => (false, format!("中转（EasyTier {} {detail}）", text(peer, "cost")), nat_unknown(peer)),
+        None => (true, format!("直连 {detail}"), false),
+    }
+}
+
+fn relay_limit(cfg: &Value) -> f64 {
+    cfg["relay_ms"].as_f64().unwrap_or(100.0)
+}
+
+/// 历史记录，最新的在前。
+fn record(state: &mut Map<String, Value>, entry: Value) {
+    let mut history = vec![entry];
+    if let Some(Value::Array(old)) = state.get("history") {
+        history.extend(old.iter().cloned());
+    }
+    history.truncate(HISTORY);
+    state.insert("history".into(), Value::Array(history));
+}
+
+/// 同类操作还要冷却多少秒。连续失败 n 次后冷却时间为 cooldown × 2^n（n 最大为 5），避免反复重启。
+fn cooling(state: &Map<String, Value>, kind: &str, cfg: &Value, now: f64) -> i64 {
+    let history = state.get("history").and_then(Value::as_array);
+    let same: Vec<&Value> = history.into_iter().flatten().filter(|e| e["kind"].as_str().unwrap_or("port") == kind).collect();
+    let last = match kind {
+        "port" => state.get("last_switch").and_then(Value::as_f64),
+        _ => same.first().and_then(|e| e["at"].as_f64()),
+    };
+    let Some(last) = last else { return 0 };
+    let failed = same.iter().take_while(|e| !truthy(&e["ok"])).count().min(5) as u32;
+    let wait = cfg["cooldown"].as_i64().unwrap_or(1800).saturating_mul(1 << failed);
+    (wait - (now - last) as i64).max(0)
+}
+
+/// 返回只能中转的在线对端（附是否因对端 EasyTier 所致），以及每个对端的探测说明。
+#[allow(clippy::type_complexity)]
+fn relayed(cfg: &Value) -> R<(Vec<(String, bool)>, Map<String, Value>)> {
     let names = peer_names(cfg);
     let targets = peer_targets(&tailscale_status()?, &names);
     let (mut bad, mut notes) = (Vec::new(), Map::new());
@@ -329,17 +502,17 @@ fn relayed(cfg: &Value) -> R<(Vec<String>, Map<String, Value>)> {
             notes.insert(name, json!("离线"));
             continue;
         }
-        let (direct, detail) = ping_direct(&py_str(&info["ip"]), 6);
-        notes.insert(name.clone(), json!(if direct { format!("直连 {detail}") } else { format!("中转（{detail}）") }));
-        if !direct {
-            bad.push(name);
+        let (good, note, remote) = inspect(&py_str(&info["ip"]), 6, relay_limit(cfg));
+        notes.insert(name.clone(), json!(note));
+        if !good {
+            bad.push((name, remote));
         }
     }
     Ok((bad, notes))
 }
 
 /// 改端口并重启；对端仍不能直连就恢复原配置。
-fn switch(port: i64, old_text: &str, peers: &[String], stamp: &str) -> R<(bool, String)> {
+fn switch(port: i64, old_text: &str, peers: &[String], stamp: &str, limit: f64) -> R<(bool, String)> {
     let backup = format!("{DEFAULTS_PATH}.bak-hf-guard-{stamp}");
     agent::atomic_write(&backup, old_text, 0o644)?;
     agent::atomic_write(DEFAULTS_PATH, &with_port(old_text, port), 0o644)?;
@@ -351,9 +524,9 @@ fn switch(port: i64, old_text: &str, peers: &[String], stamp: &str) -> R<(bool, 
         let targets = peer_targets(&tailscale_status()?, peers);
         for name in peers {
             if let Some(info) = targets.get(name).filter(|i| truthy(&i["online"])) {
-                let (direct, detail) = ping_direct(&py_str(&info["ip"]), 3);
-                if direct {
-                    return Ok((true, format!("{name} 直连 {detail}")));
+                let (good, note, _) = inspect(&py_str(&info["ip"]), 3, limit);
+                if good {
+                    return Ok((true, format!("{name} {note}")));
                 }
             }
         }
@@ -375,21 +548,12 @@ fn int(value: Option<&Value>, default: i64) -> R<i64> {
     }
 }
 
-fn float(value: Option<&Value>) -> R<f64> {
-    match value {
-        None => Ok(0.0),
-        Some(Value::Number(n)) => Ok(n.as_f64().unwrap_or(0.0)),
-        Some(Value::Bool(b)) => Ok(*b as i64 as f64),
-        Some(v @ Value::String(s)) => s.trim().parse().map_err(|_| err(format!("could not convert string to float: {}", crate::pyos::py_repr(v)))),
-        Some(other) => Err(err(format!("float() argument must be a string or a real number, not '{}'", crate::devcall::py_type(other)))),
-    }
-}
-
 /// 执行一次检查，返回结论；state 原地更新。
 fn check_once(cfg: &Value, state: &mut Map<String, Value>, now: f64) -> R<String> {
     let (bad, notes) = relayed(cfg)?;
     state.insert("last_check".into(), json!(now));
     state.insert("peers".into(), Value::Object(notes));
+    state.remove("diagnosis");
     if bad.is_empty() {
         state.insert("fails".into(), json!(0));
         return Ok("关键对端均可直连或离线，不做改动".into());
@@ -397,13 +561,28 @@ fn check_once(cfg: &Value, state: &mut Map<String, Value>, now: f64) -> R<String
     let fails = int(state.get("fails"), 0)? + 1;
     state.insert("fails".into(), json!(fails));
     let need = cfg["fails"].as_i64().unwrap_or(2);
+    let remote = bad.iter().all(|(_, remote)| *remote);
+    let bad: Vec<String> = bad.into_iter().map(|(name, _)| name).collect();
     let names = bad.join("、");
     if fails < need {
         return Ok(format!("{names} 只能中转（第 {fails}/{need} 次），继续观察"));
     }
-    let since = now - float(state.get("last_switch"))?;
-    if since < cfg["cooldown"].as_i64().unwrap_or(1800) as f64 {
-        return Ok(format!("{names} 只能中转，但距上次切换仅 {} 秒，冷却中", since as i64));
+    if local_nat_unknown(&easytier_peers()) {
+        if let Some(message) = repair_stun(cfg, state, now)? {
+            return Ok(format!("{names} 只能中转：{message}"));
+        }
+    }
+    if remote {
+        let cause = format!("{names} 的 EasyTier 测不出 NAT 类型，多半是那一侧的 STUN 失效，需要在那一侧处理");
+        state.insert("diagnosis".into(), json!(cause));
+        return Ok(format!("只能中转：{cause}"));
+    }
+    if cfg["switch_port"] == json!(false) {
+        return Ok(format!("{names} 只能中转，本机未启用换端口"));
+    }
+    let left = cooling(state, "port", cfg, now);
+    if left > 0 {
+        return Ok(format!("{names} 只能中转，冷却中，{left} 秒后再换端口"));
     }
     let text = agent::read(DEFAULTS_PATH)?;
     let old = current_port(&text);
@@ -423,16 +602,10 @@ fn check_once(cfg: &Value, state: &mut Map<String, Value>, now: f64) -> R<String
     };
     let stamp = strftime_local("%Y%m%d%H%M%S", now);
     let to = chosen["port"].as_i64().unwrap_or(0);
-    let (ok, detail) = switch(to, &text, &bad, &stamp)?;
+    let (ok, detail) = switch(to, &text, &bad, &stamp, relay_limit(cfg))?;
     state.insert("last_switch".into(), json!(now));
     state.insert("fails".into(), json!(0));
-    let entry = json!({"time": stamp, "from": old, "to": to, "mapped": chosen["mapped"], "ok": ok, "detail": detail});
-    let mut history = vec![entry];
-    if let Some(Value::Array(old_history)) = state.get("history") {
-        history.extend(old_history.iter().cloned());
-    }
-    history.truncate(HISTORY);
-    state.insert("history".into(), Value::Array(history));
+    record(state, json!({"time": stamp, "from": old, "to": to, "mapped": chosen["mapped"], "ok": ok, "detail": detail}));
     let old_text = old.map(|p| p.to_string()).unwrap_or_else(|| "None".into());
     Ok(if ok {
         format!("端口 {old_text} → {to}（映射 {}）：{detail}", py_str(&chosen["mapped"]))
@@ -573,12 +746,64 @@ mod tests {
     }
 
     #[test]
+    fn easytier_relay() {
+        let peers = [
+            json!({"ipv4": "10.9.0.2", "cost": "Local", "nat_type": "Unknown"}),
+            json!({"ipv4": "10.9.0.1", "cost": "relay(2)", "nat_type": "Unknown"}),
+            json!({"ipv4": "10.9.0.3", "cost": "p2p", "nat_type": "PortRestricted"}),
+        ];
+        assert!(local_nat_unknown(&peers) && !local_nat_unknown(&peers[1..]));
+        // 高延迟中转是故障；低延迟中转、EasyTier 直连、EasyTier 之外的直连都不是。
+        assert!(slow_relay("10.9.0.1:30988 340ms", &peers, 100.0).is_some_and(nat_unknown));
+        assert!(slow_relay("10.9.0.1:30988 2.667s", &peers, 100.0).is_some());
+        assert!(slow_relay("10.9.0.1:30988 12ms", &peers, 100.0).is_none());
+        assert!(slow_relay("10.9.0.3:30988 340ms", &peers, 100.0).is_none());
+        assert!(slow_relay("198.51.100.1:30988 340ms", &peers, 100.0).is_none());
+        assert!(slow_relay("10.9.0.1:30988 340ms", &[], 100.0).is_none());
+    }
+
+    #[test]
+    fn stun_unit() {
+        let unit = "[Service]\nExecStart=/opt/x --latency-first --stun-servers 1.1.1.1:1 2.2.2.2:2 --disable-p2p true\nRestart=always\n";
+        let old = unit_stun(unit);
+        assert_eq!(old, ["1.1.1.1:1", "2.2.2.2:2"]);
+        let changed = with_stun(unit, &old, &["3.3.3.3:3".into(), "4.4.4.4:4".into()]);
+        assert_eq!(changed, unit.replace("1.1.1.1:1 2.2.2.2:2", "3.3.3.3:3 4.4.4.4:4"));
+        assert_eq!(unit_stun("ExecStart=/opt/x --stun-servers 1.1.1.1:1\n"), ["1.1.1.1:1"]);
+        assert!(unit_stun("ExecStart=/opt/x\n").is_empty());
+    }
+
+    #[test]
+    fn cooldown_backoff() {
+        let cfg = json!({"cooldown": 600});
+        let mut state = Map::new();
+        assert_eq!(cooling(&state, "port", &cfg, 1000.0), 0);
+        state.insert("last_switch".into(), json!(1000.0));
+        assert_eq!(cooling(&state, "port", &cfg, 1100.0), 500);
+        for _ in 0..2 {
+            record(&mut state, json!({"ok": false}));
+        }
+        assert_eq!(cooling(&state, "port", &cfg, 1100.0), 2300);
+        // 两类操作分开计算
+        assert_eq!(cooling(&state, "stun", &cfg, 1100.0), 0);
+        record(&mut state, json!({"kind": "stun", "at": 1000.0, "ok": true}));
+        assert_eq!(cooling(&state, "stun", &cfg, 1100.0), 500);
+        assert_eq!(cooling(&state, "port", &cfg, 1100.0), 2300);
+        for _ in 0..30 {
+            record(&mut state, json!({"ok": false}));
+        }
+        assert_eq!(cooling(&state, "port", &cfg, 1000.0), 600 * 32);
+        assert_eq!(state["history"].as_array().unwrap().len(), HISTORY);
+    }
+
+    #[test]
     fn config_and_unit() {
         assert_eq!(parse_config(&json!(null)).unwrap_err().0, "端口守护配置必须是 JSON 对象");
         assert_eq!(parse_config(&json!({"peers": []})).unwrap_err().0, "peers 须为非空的设备名列表");
         let cfg = parse_config(&json!({"peers": ["a"], "stun": [{"host": "1.2.3.4", "port": 3478}]})).unwrap();
         assert_eq!(cfg["fails"], 2);
         assert_eq!(cfg["random"], 8);
+        assert_eq!((&cfg["relay_ms"], &cfg["switch_port"]), (&json!(100), &json!(true)));
         let unit = service_source("/root/.local/bin/hb");
         assert!(unit.contains("ExecStart=/root/.local/bin/hb internal punch-guard run\n"));
         assert!(unit.contains("After=tailscaled.service"));

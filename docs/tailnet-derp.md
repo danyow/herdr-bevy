@@ -134,7 +134,9 @@ macOS 上的 Tailscale 不会经 EasyTier 的虚拟网卡收发数据，所以�
 ```toml
 [role_params.ctl-linux.punch-guard]
 peers = ["mac-arm"]             # 应当能直连的 Tailscale 设备
-cooldown = 1800                 # 两次更换至少间隔的秒数
+cooldown = 1800                 # 两次更换至少间隔的秒数，连续失败时逐次翻倍
+relay_ms = 100                  # EasyTier 中转的延迟超过这个毫秒数才算故障
+switch_port = true              # false：只诊断和修复 EasyTier 的 STUN，不换 tailscaled 端口
 ```
 
 ```bash
@@ -144,4 +146,12 @@ hb punch-guard status
 hb punch-guard uninstall ctl-linux
 ```
 
-只装在端口会失效的那一侧。对面的端口没有问题时，在那里安装反而会换掉正确的端口。
+Tailscale 走 EasyTier 时，`tailscale ping` 总显示虚拟地址，看不出 EasyTier 是否在中转。守护会再查 EasyTier 的对端状态：
+
+- 本机测不出 NAT 类型，且登记的 STUN 只剩不到两台有回包：换用有回包的公共 STUN 并重启 EasyTier，60 秒内仍测不出就恢复。修复只改设备上的服务，之后要把新地址登记到 `[role_params.<设备>.easytier].stun`。
+- 对端测不出 NAT 类型：只给出诊断，不动本机。需要在那一侧也安装守护。
+- 其他情况按端口失效处理。
+
+`hb punch-guard status` 显示诊断结论和每次修复的结果。守护只支持 Linux，macOS 成员的 STUN 失效时要手动更换。
+
+换端口只应在端口会失效的那一侧启用。对面的端口没有问题时，在那里安装要设 `switch_port = false`，否则会换掉正确的端口。

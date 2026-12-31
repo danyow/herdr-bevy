@@ -98,6 +98,11 @@ pub(crate) fn parse_config(raw: &Map<String, Value>) -> Result<Value, Fail> {
         devcall::ipv4(&text).map_err(Fail::Crash)?;
         egress.push(text);
     }
+    let switch_port = match raw.get("switch_port") {
+        None => true,
+        Some(Value::Bool(b)) => *b,
+        Some(_) => return Err(guard("switch_port 应为 true 或 false")),
+    };
     let int = |key: &str, default: i64| raw.get(key).map(py_int).unwrap_or(Ok(default));
     Ok(json!({
         "peers": peers,
@@ -107,6 +112,8 @@ pub(crate) fn parse_config(raw: &Map<String, Value>) -> Result<Value, Fail> {
         "fails": int("fails", 2)?.max(1),
         "cooldown": int("cooldown", 1800)?.max(0),
         "random": int("random", 8)?.max(0),
+        "relay_ms": int("relay_ms", 100)?.max(0),
+        "switch_port": switch_port,
     }))
 }
 
@@ -140,6 +147,10 @@ fn show_status(info: &Value, display: &str) -> Result<Vec<String>, Fail> {
         }
         v if !truthy(v) => {}
         other => return Err(devcall::no_get(other)),
+    }
+    let diagnosis = get(state, "diagnosis")?;
+    if truthy(diagnosis) {
+        lines.push(format!("  诊断：{}", py_str(diagnosis)));
     }
     let fails = get(state, "fails")?;
     if truthy(fails) {

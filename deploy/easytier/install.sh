@@ -153,7 +153,13 @@ RUN
 PLIST
     chmod 644 "$plist"
     unload
-    launchctl bootstrap system "$plist"
+    # 旧服务刚卸载时仍可能报 5: Input/output error，稍等重试，避免服务停在未加载的状态。
+    i=0
+    until launchctl bootstrap system "$plist"; do
+        i=$((i + 1))
+        [ $i -lt 5 ] || exit 1
+        sleep 2
+    done
     sleep 3
     pgrep -f "$root/easytier-core" >/dev/null || { tail -n 20 /var/log/hf-easytier.log 2>/dev/null; exit 1; }
     echo "EasyTier 已运行（${name}）"

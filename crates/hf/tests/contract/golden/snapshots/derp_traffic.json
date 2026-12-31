@@ -309,7 +309,7 @@
    ],
    [
     "home/sudo-task",
-    "{\"config\": {\"peers\": [\"mac-arm\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [41641, 41700], \"egress\": [\"192.0.2.1\"], \"fails\": 1, \"cooldown\": 1800, \"random\": 8}}"
+    "{\"config\": {\"peers\": [\"mac-arm\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [41641, 41700], \"egress\": [\"192.0.2.1\"], \"fails\": 1, \"cooldown\": 1800, \"random\": 8, \"relay_ms\": 100, \"switch_port\": true}}"
    ]
   ]
  ],
@@ -330,7 +330,7 @@
    ],
    [
     "home/ssh-task",
-    "{\"config\": {\"peers\": [\"ctl-linux\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [], \"egress\": [], \"fails\": 2, \"cooldown\": 1800, \"random\": 8}}"
+    "{\"config\": {\"peers\": [\"ctl-linux\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [], \"egress\": [], \"fails\": 2, \"cooldown\": 1800, \"random\": 8, \"relay_ms\": 100, \"switch_port\": true}}"
    ]
   ]
  ],
@@ -355,7 +355,7 @@
    ],
    [
     "home/sudo-task",
-    "{\"config\": {\"peers\": [\"mac-arm\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [41641, 41700], \"egress\": [\"192.0.2.1\"], \"fails\": 1, \"cooldown\": 1800, \"random\": 8}}"
+    "{\"config\": {\"peers\": [\"mac-arm\"], \"stun\": [{\"host\": \"192.0.2.10\", \"port\": 3478}, {\"host\": \"198.51.100.7\", \"port\": 3478}], \"ports\": [41641, 41700], \"egress\": [\"192.0.2.1\"], \"fails\": 1, \"cooldown\": 1800, \"random\": 8, \"relay_ms\": 100, \"switch_port\": true}}"
    ]
   ]
  ],

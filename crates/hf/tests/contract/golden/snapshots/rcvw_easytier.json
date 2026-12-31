@@ -137,7 +137,7 @@
    ],
    [
     "home/bundle-bootstrap",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\neasytier/easytier.sha256 b'0' False 0o4 8433ac1280f34c35"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\neasytier/easytier.sha256 b'0' False 0o4 8433ac1280f34c35"
    ],
    [
     "home/curl-log",
@@ -176,7 +176,7 @@
    ],
    [
     "home/bundle-bootstrap",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\neasytier/easytier.sha256 b'0' False 0o4 8433ac1280f34c35"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\neasytier/easytier.sha256 b'0' False 0o4 8433ac1280f34c35"
    ],
    [
     "home/code",
@@ -721,7 +721,7 @@
    ],
    [
     "home/bundle-install",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
    ],
    [
     "home/curl-log",
@@ -856,7 +856,7 @@
    ],
    [
     "home/bundle-install",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
    ],
    [
     "home/curl-log",
@@ -930,7 +930,7 @@
    ],
    [
     "home/bundle-install",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
    ],
    [
     "home/curl-log",
@@ -1048,7 +1048,7 @@
    ],
    [
     "home/bundle-install",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
    ],
    [
     "home/curl-log",
@@ -1256,7 +1256,7 @@
    ],
    [
     "home/bundle-install",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 <随机 32 字节>"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 <随机 32 字节>"
    ],
    [
     "home/curl-log",
@@ -1295,7 +1295,7 @@
    ],
    [
     "home/bundle-install",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 46b352118524b931\neasytier/easytier-cli b'0' True 0o5 3d8a04e8db3e7aa0\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 46b352118524b931\neasytier/easytier-cli b'0' True 0o5 3d8a04e8db3e7aa0\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
    ],
    [
     "home/release.zip",
@@ -1368,7 +1368,7 @@
    ],
    [
     "home/bundle-install",
-    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 a136d8d1070d24ce\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
+    "easytier b'5' True 0o5 e3b0c44298fc1c14\neasytier/bootstrap-macos.sh b'0' False 0o4 474e4bb6f419ac92\neasytier/install.sh b'0' True 0o5 9b7920be318ab90b\nfirewall b'5' True 0o5 e3b0c44298fc1c14\nfirewall/firewall.sh b'0' False 0o4 466614c21164b7ae\neasytier/easytier-core b'0' True 0o5 69b38feb035efbb7\neasytier/easytier-cli b'0' True 0o5 8340097e2c6f69b1\neasytier/secret b'0' False 0o0 1ec1c26b50d5d3c5"
    ],
    [
     "home/code",
