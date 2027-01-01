@@ -12,6 +12,8 @@ use crate::{hc, paths, pyjson, util};
 const CATEGORIES: [&str; 5] = ["residue", "reclaimable", "unknown", "ignored", "active"];
 const SUMMARY_FIELDS: [&str; 5] = ["running", "created", "exited", "other", "volumes"];
 const DOCKER_KINDS: [&str; 4] = ["container", "volume", "image", "cache"];
+/// 可以标记保留的资源类型，与盘点列出的一致。
+const IGNORE_KINDS: [&str; 6] = ["container", "volume", "image", "cache", "unit", "path"];
 const RENDER_LIMIT: usize = 8;
 const SCAN_TIMEOUT: u64 = 75;
 const DEFAULTS: [(&str, i64); 4] = [("disk_percent", 85), ("memory_percent", 90), ("stopped_days", 14), ("large_bytes", 1024 * 1024 * 1024)];
@@ -645,6 +647,105 @@ fn ignored_rules(fleet: &Fleet) -> Vec<Map<String, Value>> {
         .unwrap_or_default()
 }
 
+/// 保留标记的一次改动。
+pub enum IgnoreEdit<'a> {
+    /// 增加标记；已有标记时只更新给出的字段。
+    Keep { reason: Option<&'a str>, until: Option<&'a str> },
+    Remove,
+}
+
+/// 资源 ID 与到期日期的格式检查，在读写配置之前进行。
+pub fn check_ignore(resource: &str, until: Option<&str>) -> Result<(), String> {
+    let (kind, name) = resource.split_once(':').unwrap_or((resource, ""));
+    if !IGNORE_KINDS.contains(&kind) || name.is_empty() {
+        return Err(format!("资源ID {resource} 无效，写法是 <类型>:<名字>，类型为 {}", IGNORE_KINDS.join("、")));
+    }
+    if let Some(day) = until {
+        if day.len() != 10 || parse_iso(&format!("{day}T00:00:00Z")).is_none() {
+            return Err(format!("到期日期 {day} 无效，写法是 YYYY-MM-DD"));
+        }
+        if day < today().as_str() {
+            return Err(format!("到期日期 {day} 已经过去"));
+        }
+    }
+    Ok(())
+}
+
+/// 改写 fleet.toml 里的 [[residue.ignored]]，其余内容、注释与格式不动。
+pub fn edit_ignored(text: &str, device: &str, resource: &str, edit: &IgnoreEdit) -> Result<String, String> {
+    use toml_edit::{DocumentMut, InlineTable, Item as Toml, Table, TableLike, value};
+    let bad = || "residue.ignored 不是配置表的列表".to_string();
+    let mine = |t: &dyn TableLike| {
+        let is = |key: &str, want: &str| t.get(key).and_then(Toml::as_str) == Some(want);
+        is("device", device) && is("resource", resource)
+    };
+    let fill = |t: &mut dyn TableLike| {
+        let IgnoreEdit::Keep { reason, until } = edit else { return };
+        t.insert("device", value(device));
+        t.insert("resource", value(resource));
+        for (key, given) in [("reason", reason), ("until", until)] {
+            if let Some(v) = given {
+                t.insert(key, value(*v));
+            }
+        }
+    };
+    let mut doc = text.parse::<DocumentMut>().map_err(|e| e.message().to_string())?;
+    let none = doc.get("residue").and_then(|r| r.get("ignored")).is_none();
+    if none {
+        if matches!(edit, IgnoreEdit::Remove) {
+            return Err(format!("{device} 的 {resource} 没有保留标记"));
+        }
+        if !doc.get("residue").is_some_and(|r| r.is_inline_table()) {
+            // 第一条标记追加在文件末尾，交给 toml_edit 放会插到别的表中间。
+            let mut t = Table::new();
+            fill(&mut t);
+            let head = if text.trim().is_empty() { String::new() } else { format!("{}\n\n", text.trim_end()) };
+            return Ok(format!("{head}[[residue.ignored]]\n{t}"));
+        }
+        doc["residue"]["ignored"] = value(toml_edit::Array::new());
+    }
+    let residue = doc["residue"].as_table_like_mut().ok_or("residue 不是配置表")?;
+    let list = residue.get_mut("ignored").unwrap();
+    let (found, left) = if let Some(tables) = list.as_array_of_tables_mut() {
+        let found = tables.iter().any(|t| mine(t));
+        match edit {
+            IgnoreEdit::Remove => tables.retain(|t| !mine(t)),
+            _ if found => tables.iter_mut().filter(|t| mine(&**t)).for_each(|t| fill(t)),
+            _ => {
+                let mut t = Table::new();
+                fill(&mut t);
+                tables.push(t);
+            }
+        }
+        (found, tables.len())
+    } else if let Some(items) = list.as_array_mut() {
+        if items.iter().any(|v| !v.is_inline_table()) {
+            return Err(bad());
+        }
+        let hit = |v: &toml_edit::Value| v.as_inline_table().is_some_and(|t| mine(t));
+        let found = items.iter().any(hit);
+        match edit {
+            IgnoreEdit::Remove => items.retain(|v| !hit(v)),
+            _ if found => items.iter_mut().filter_map(|v| v.as_inline_table_mut()).filter(|t| mine(&**t)).for_each(|t| fill(t)),
+            _ => {
+                let mut t = InlineTable::new();
+                fill(&mut t);
+                items.push(t);
+            }
+        }
+        (found, items.len())
+    } else {
+        return Err(bad());
+    };
+    if matches!(edit, IgnoreEdit::Remove) && !found {
+        return Err(format!("{device} 的 {resource} 没有保留标记"));
+    }
+    if left == 0 {
+        residue.remove("ignored");
+    }
+    Ok(doc.to_string())
+}
+
 /// 把人工标记保留的资源改为已忽略；到期规则自动失效。
 fn apply_ignored(items: &mut [Item], rules: &[Map<String, Value>]) {
     let day = today();
@@ -993,5 +1094,47 @@ mod tests {
         assert_eq!(human(10), "10B");
         assert_eq!(parse_iso("1970-01-02T00:00:00Z"), Some(86400.0));
         assert_eq!(today().len(), 10);
+    }
+
+    #[test]
+    fn ignore_edits_keep_the_rest() {
+        let keep = |reason, until| IgnoreEdit::Keep { reason, until };
+        let text = "# 开头\n[nodes.a]\nuser = \"x\" # 行尾\n\n[residue]\nenabled = true\n\n# 说明\n[[residue.ignored]]\ndevice = \"a\"\nresource = \"unit:u\"\nreason = \"旧\"\n\n[work]\nx = 1\n";
+        let added = edit_ignored(text, "a", "container:c", &keep(Some("备用"), Some("2099-01-02"))).unwrap();
+        let block = "\n[[residue.ignored]]\ndevice = \"a\"\nresource = \"container:c\"\nreason = \"备用\"\nuntil = \"2099-01-02\"\n";
+        assert_eq!(added, text.replace("\n[work]", &format!("{block}\n[work]")));
+        // 已有标记时原地更新，没有给出的字段不变。
+        let updated = edit_ignored(&added, "a", "container:c", &keep(None, Some("2099-03-04"))).unwrap();
+        assert_eq!(updated, added.replace("2099-01-02", "2099-03-04"));
+        assert_eq!(edit_ignored(&added, "a", "container:c", &IgnoreEdit::Remove).unwrap(), text);
+        assert!(edit_ignored(text, "b", "unit:u", &IgnoreEdit::Remove).is_err());
+        // 没有 residue 段时新建，删掉最后一项后不留空列表。
+        let fresh = edit_ignored("[work]\nx = 1\n", "a", "path:/opt/x", &keep(None, None)).unwrap();
+        assert_eq!(fresh, "[work]\nx = 1\n\n[[residue.ignored]]\ndevice = \"a\"\nresource = \"path:/opt/x\"\n");
+        assert_eq!(edit_ignored(&fresh, "a", "path:/opt/x", &IgnoreEdit::Remove).unwrap(), "[work]\nx = 1\n");
+        let after = edit_ignored("[residue]\nenabled = true\n\n[work]\nx = 1\n", "a", "unit:u", &keep(None, None)).unwrap();
+        assert_eq!(after, "[residue]\nenabled = true\n\n[work]\nx = 1\n\n[[residue.ignored]]\ndevice = \"a\"\nresource = \"unit:u\"\n");
+        assert!(after.parse::<toml_edit::DocumentMut>().is_ok());
+        assert!(edit_ignored("residue = { enabled = true }\n", "a", "unit:u", &keep(None, None)).unwrap().contains("ignored = [{"));
+        // 写成行内数组的也能改。
+        let inline = "residue = { ignored = [{ device = \"a\", resource = \"unit:u\" }] }\n";
+        let two = edit_ignored(inline, "a", "unit:v", &keep(Some("r"), None)).unwrap();
+        let rows: toml_edit::DocumentMut = two.parse().unwrap();
+        assert_eq!(rows["residue"]["ignored"].as_array().unwrap().len(), 2);
+        assert!(edit_ignored("residue = { ignored = [1] }\n", "a", "unit:u", &keep(None, None)).is_err());
+    }
+
+    #[test]
+    fn ignore_arguments() {
+        for ok in ["container:x", "unit:a.service", "path:~/.local/state/hb", "image:a:b"] {
+            assert_eq!(check_ignore(ok, None), Ok(()));
+        }
+        for bad in ["x", "container:", "contaner:x", ""] {
+            assert!(check_ignore(bad, None).is_err(), "{bad}");
+        }
+        assert_eq!(check_ignore("unit:a", Some(&today())), Ok(()));
+        for bad in ["2099-02-30", "2099-1-2", "明天", "2001-01-01"] {
+            assert!(check_ignore("unit:a", Some(bad)).is_err(), "{bad}");
+        }
     }
 }

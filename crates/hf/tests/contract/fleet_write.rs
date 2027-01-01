@@ -12,7 +12,7 @@ use regex::Regex;
 use serde_json::{Value, json};
 
 use crate::fleet::{drop_slow_reads, link_hf, with_internal, ctl_node_toml, fixture_text, fleet_world, git, git_repo, have_git, konst, load, put, run, snapshot, strings};
-use crate::harness::{Sandbox, Snapshots, testing_rust};
+use crate::harness::{Sandbox, Snapshots};
 
 fn data() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
@@ -299,19 +299,27 @@ fn fleet_write() {
     snap.finish();
 }
 
-/// role ignore 的参数定义缺 --draft，读取配置后报错（已知缺陷）：
-/// 输出一行 hb: 说明，退出码 1，不写文件。
+/// 增加标记后写入舰队配置并发布，设备别名换成登记名；参数有误时在写入之前报错。
 #[test]
 fn role_ignore() {
-    let argv: Vec<String> = ["role", "ignore", "mac", "container:x", "--reason", "保留"].iter().map(|s| s.to_string()).collect();
-    let (code, stdout, stderr, files) = run_case(&argv, &json!({}), &["world".to_string()], None);
+    let case = |args: &[&str]| {
+        let argv: Vec<String> = ["role", "ignore"].iter().chain(args).map(|s| s.to_string()).collect();
+        run_case(&argv, &json!({}), &["world".to_string()], None)
+    };
     let mut snap = Snapshots::open("fleet_misc_write_role_ignore");
-    snap.check("role ignore", json!([code, stdout, files]));
+    let (code, stdout, stderr, files) = case(&["mac", "container:x", "--reason", "保留", "--until", "2099-01-02"]);
+    snap.check("role ignore", json!([code, stdout, stderr, files]));
     snap.finish();
-    if stderr.contains("Traceback") {
-        assert!(!testing_rust());
-        assert!(stderr.contains("AttributeError: 'Namespace' object has no attribute 'draft'"), "{stderr}");
-    } else {
-        assert_eq!(stderr, "hb: 'Namespace' object has no attribute 'draft'\n");
+    for (args, message) in [
+        (vec!["mac", "x"], "资源ID x 无效"),
+        (vec!["mac", "unit:u", "--until", "2001-01-01"], "到期日期 2001-01-01 已经过去"),
+        (vec!["mac", "unit:u", "--off"], "mac-arm 的 unit:u 没有保留标记"),
+        (vec!["mac", "unit:u", "--off", "--reason", "r"], "--off 不能与"),
+        (vec!["nobody", "unit:u"], "舰队中没有设备 nobody"),
+    ] {
+        let (code, stdout, stderr, after) = case(&args);
+        assert_eq!((code, stdout.as_str()), (1, ""), "{args:?} {stderr}");
+        assert!(stderr.starts_with(&format!("hb: {message}")), "{args:?} {stderr}");
+        assert!(!after["config/fleet/fleet.toml"].as_str().unwrap().contains("residue"), "{args:?}");
     }
 }

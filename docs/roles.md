@@ -165,6 +165,7 @@ hb role residue vps-a                                   # 只读盘点
 hb role clean vps-a container:old-app                   # 预览
 hb role clean vps-a container:old-app --apply
 hb role ignore vps-a container:legacy-blog --reason "手工维护的旧站点"
+hb role ignore vps-a container:legacy-blog --off         # 取消标记
 ```
 
 - 只清理你写明的资源，不做批量匹配。运行中的容器、仍被引用的卷和镜像都会拒绝。

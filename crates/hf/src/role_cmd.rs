@@ -2,7 +2,7 @@
 //!
 //! 本文件执行：ls、show、map、catalog、check、plan、audit、residue、set、add、rm（有 SSH 授权策略时写入后签名同步）、
 //! hooks、patrol（只读巡检），change、sync、init 的预览与执行（change 的处理器见 role_apply.rs），
-//! clean、retire、revoke 的预览与执行；ignore 缺少需要的参数，总是报错退出（已知缺陷）。
+//! clean、retire、revoke 的预览与执行，以及 ignore（增加或取消保留标记）。
 //! SSH 回执日志结构异常、读不出已接收的 SSH 授权策略，
 //! 或 fleet.toml 的写法超出 tomlkit.rs 的改写范围时，在任何副作用之前以一行 `hb: 说明` 退出 1（role_apply::preflight、init_preflight）。
 
@@ -199,10 +199,27 @@ fn run(action: &str, m: &crate::args::Matches) -> Run {
             Ok(Outcome::Code(0))
         }
         "ignore" => {
-            // ignore 的参数定义里没有 --draft（已知缺陷）：读取舰队配置后报错退出，不写任何文件。
-            config::load_fleet()?;
+            let fleet = config::load_fleet()?;
             proceed();
-            Err(Fail("'Namespace' object has no attribute 'draft'".into()))
+            let name = resolve(&fleet, m.value("device").unwrap_or(""))?;
+            let resource = m.value("resource").unwrap_or("");
+            let (reason, until) = (m.value("reason"), m.value("until"));
+            residue::check_ignore(resource, until)?;
+            let edit = match m.flag("off") {
+                true if reason.is_some() || until.is_some() => return Err(Fail("--off 不能与 --reason、--until 同时使用".into())),
+                true => residue::IgnoreEdit::Remove,
+                false => residue::IgnoreEdit::Keep { reason, until },
+            };
+            {
+                let _lock = crate::fleetgit::config_lock()?;
+                let text = config_cmd::read_fleet_text().map_err(|e| crate::util::os_error(&e, None))?;
+                config_cmd::save_doc(&residue::edit_ignored(&text, &name, resource, &edit)?)?;
+            }
+            let what = if m.flag("off") { "取消保留标记" } else { "标记保留" };
+            for line in config_cmd::publish(&format!("{what}：{name} 的 {resource}")) {
+                println!("{line}");
+            }
+            Ok(Outcome::Code(0))
         }
         "set" | "add" | "rm" => {
             let fleet = config::load_fleet()?;
