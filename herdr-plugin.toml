@@ -1,6 +1,6 @@
 id = "herdr.bevy"
 name = "舰队"
-version = "0.3.6"
+version = "0.3.7"
 min_herdr_version = "0.9.5"
 description = "hc 优先的 agent 启动、会话恢复与多机器管理"
 platforms = ["linux", "macos"]
