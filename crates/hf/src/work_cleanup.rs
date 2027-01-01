@@ -49,7 +49,9 @@ impl Shared {
     fn prepared() -> Shared {
         let shared = Shared::default();
         *shared.listed.lock().unwrap() = Some(listed_repos(&[]));
-        let _ = shared.procs.set(scan::proc_scan());
+        let procs = scan::proc_scan();
+        let _ = shared.files.set(scan::usage::OpenFiles::collect(&procs));
+        let _ = shared.procs.set(procs);
         let _ = shared.view.set(scan::live_view());
         shared
     }

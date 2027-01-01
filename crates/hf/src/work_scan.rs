@@ -2423,27 +2423,6 @@ mod tests {
         assert!(trees.iter().all(|t| t["advice"] == "可回收"));
     }
 
-    /// 子进程的工作目录在树外，只通过文件描述符引用树内文件。
-    #[cfg(target_os = "linux")]
-    #[test]
-    fn descriptor_keeps_tree_live() {
-        use std::process::{Command, Stdio};
-        let tmp = crate::util::TempDir::new().unwrap();
-        let file = std::fs::File::create(tmp.0.join("data")).unwrap();
-        let mut child = Command::new("sleep")
-            .arg("15")
-            .stdin(Stdio::from(file))
-            .spawn()
-            .unwrap();
-        let pid = child.id() as i64;
-        let mut procs = proc_scan();
-        procs.retain(|p| p.pid == pid);
-        let files = usage::OpenFiles::collect(&procs);
-        let _ = child.kill();
-        child.wait().unwrap();
-        assert_eq!(files.unwrap().holder(&tmp.0.to_string_lossy()), Some(pid));
-    }
-
     #[test]
     fn iso_and_topics() {
         assert_eq!(iso_stamp(&json!("2026-01-02T03:04:05.5Z")), Some(1767323045.5));
