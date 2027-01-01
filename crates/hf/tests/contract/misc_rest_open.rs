@@ -768,6 +768,7 @@ fn test_rdp() {
         s.hf(&["open", "sn/share", "--no-browser"]);
     });
     drop(s);
+    check_macos_rdp(&ports);
     drop(rdp);
 }
 
@@ -793,4 +794,56 @@ fn rdp_display_probe() {
     assert_eq!(out.code, 1);
     assert!(out.stderr.contains("目标机无屏"), "{}", out.stderr);
     assert!(b.read("home/started").is_none());
+}
+
+/// 用同一台测试服务器模拟 Mac。假 ssh 的转发只看端口，终点地址从它的日志核对。
+fn check_macos_rdp(ports: &Ports) {
+    let config = |extra| fleet(ports, "", "", extra)
+        .replacen("user = \"bob\"\nplatform = \"linux\"", "user = \"bob\"\nplatform = \"darwin\"", 1);
+    let mut s = Session::new(ports, &[
+        ("config/fleet/fleet.toml", config("unlock = true\n")),
+        ("bin/secret-tool", "#!/bin/sh\ncat >/dev/null\nexit 1\n".to_string()),
+    ]);
+    let open = ["open", "sn/share", "--no-browser"];
+    s.hf(&open);
+    assert!(text(&s.steps[0][3]).contains("不支持 unlock"));
+    assert!(s.b.read("home/ssh.log").is_none());
+    s.write("config/fleet/fleet.toml", &config(""));
+    // 失败分支不能创建转发。
+    for (output, reason) in [("auth \nlisten 192.168.7.9\n", "无法确认 Remotr"), ("auth disabled\nlisten 127.0.0.1\n", "没有在可用的地址上监听")] {
+        s.write("home/remote.out", output);
+        s.hf(&open);
+        let step = s.steps.last().unwrap();
+        assert_ne!(step[1], 0);
+        assert!(text(&step[3]).contains(reason), "{step}");
+        assert!(step[4].is_null());
+    }
+    let rdp = port(ports, "rdp");
+    // 免费版：终点是 Mac 的局域网地址；换了地址后重建转发。
+    for ip in ["192.168.7.9", "192.168.7.10"] {
+        s.write("home/remote.out", &format!("auth disabled\nlisten 127.0.0.1\nlisten {ip}\n"));
+        s.hf(&open);
+        let step = s.steps.last().unwrap();
+        assert_eq!(step[1], 0, "{step}");
+        assert_eq!(step[4]["ssh-node/share"]["target"], ip, "{step}");
+        let log = s.b.read("home/ssh.log").unwrap();
+        assert!(log.contains(&format!(":{ip}:{rdp}")) && log.contains("netstat -an -p tcp") && !log.contains("grdctl"), "{log}");
+    }
+    let pid = s.forwards()["ssh-node/share"].clone();
+    s.hf(&open);
+    assert_eq!(s.forwards()["ssh-node/share"], pid);
+    if cfg!(target_os = "linux") {
+        let port = s.port_of("ssh-node/share");
+        let path = format!("home/.config/freerdp/server/127.0.0.1.{port}_{port}.pem");
+        assert!(s.b.read(&path).unwrap().contains("BEGIN CERTIFICATE"));
+    }
+    // 开了账号认证：走回环，账号由用户输入。
+    s.write("home/remote.out", "auth remotr\nlisten 127.0.0.1\nlisten 192.168.7.10\n");
+    s.hf(&open);
+    let step = s.steps.last().unwrap();
+    assert_eq!(step[1], 0, "{step}");
+    assert!(text(&step[2]).contains("为 Remotr 配置的账号和密码"), "{step}");
+    assert!(step[4]["ssh-node/share"].get("target").is_none(), "{step}");
+    s.hf(&["open", "sn/share", "--stop"]);
+    assert_eq!(s.steps.last().unwrap()[1], 0);
 }

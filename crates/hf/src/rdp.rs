@@ -16,7 +16,7 @@ use sha2::{Digest, Sha256};
 
 use crate::config::Fleet;
 use crate::routes::{self, Route, State};
-use crate::services::Service;
+use crate::services::{LOOPBACK, Service};
 use crate::ssh_access::Policy;
 use crate::{hc, paths, roles, util, work};
 
@@ -24,8 +24,13 @@ const UNLOCK_WAIT: i64 = 120;
 const SECTION_MARK: &str = "hf-rdp-section ";
 const SCOPE_COMMANDS: [(&str, &str); 2] =
     [("user", "grdctl status --show-credentials"), ("system", "sudo -n grdctl --system status --show-credentials")];
-pub const SCOPE_HINTS: [(&str, &str); 2] =
-    [("user", "grdctl status --show-credentials"), ("system", "sudo grdctl --system status --show-credentials")];
+pub const SCOPE_HINTS: [(&str, &str); 3] = [
+    ("user", "grdctl status --show-credentials"),
+    ("system", "sudo grdctl --system status --show-credentials"),
+    (REMOTR, "Remotr 设置 › 网络与安全"),
+];
+/// macOS 目标机上的 RDP 服务端。
+const REMOTR: &str = "remotr";
 const STORE_TIMEOUT: u64 = 30;
 
 pub fn scope_hint(scope: &str) -> &'static str {
@@ -42,6 +47,11 @@ pub struct Prepared {
     pub credential: Option<Credential>,
     pub scope: String,
     pub display_note: &'static str,
+    /// 目标机不登记指纹时，以转发端口上出示的证书为准：转发经过核对过主机密钥的 SSH，
+    /// 另一头是目标机自己的地址，不会被中途替换。
+    pub tunnel_certificate: bool,
+    /// 转发在目标机上连接的地址。
+    pub target: String,
 }
 
 /// 目标机上的准备脚本：按需解锁当前用户的物理桌面，并输出 GNOME 远程桌面的证书指纹。
@@ -104,6 +114,45 @@ trap - 0 HUP INT TERM
     steps
 }
 
+/// macOS 目标机的准备脚本：只读 Remotr 的认证方式和它在该端口上监听的 IPv4 地址，不读取密码。
+fn prepare_script_macos(port: i64) -> String {
+    format!(
+        r#"echo "auth $(defaults read com.remotr.app RemoteAuthenticationMode 2>/dev/null || true)"
+netstat -an -p tcp | awk '$6 == "LISTEN" && $4 ~ /^[0-9.]+[.]{port}$/ {{ sub(/[.][0-9]+$/, "", $4); print "listen " $4 }}'
+"#
+    )
+}
+
+/// 选出转发终点。Remotr 不开账号认证时拒绝来自回环的连接，但接受本机连自己的局域网地址，
+/// 所以免费版把终点设为它监听的私有地址，连接仍先经过 SSH 认证。
+fn parse_macos(output: &str) -> Result<Prepared, String> {
+    let mode = output.lines().find_map(|l| l.strip_prefix("auth ")).unwrap_or("").trim();
+    if mode.is_empty() {
+        return Err("无法确认 Remotr 的认证方式，请在目标 Mac 上打开 Remotr 检查“网络与安全”".into());
+    }
+    let open = mode == "disabled";
+    let listen: Vec<std::net::Ipv4Addr> = output.lines().filter_map(|l| l.strip_prefix("listen ")?.trim().parse().ok()).collect();
+    let target = listen
+        .iter()
+        .find(|ip| !open && ip.is_loopback())
+        .or_else(|| listen.iter().find(|ip| ip.is_private()))
+        .ok_or("Remotr 没有在可用的地址上监听，请检查它是否在运行，并在“网络与安全 › 监听地址”中勾选局域网地址")?;
+    Ok(Prepared {
+        fingerprints: BTreeSet::new(),
+        // 服务端不校验账号，填占位值只为避免客户端弹出密码框。
+        credential: open.then(|| Credential { user: REMOTR.into(), password: REMOTR.into() }),
+        scope: REMOTR.into(),
+        display_note: "",
+        tunnel_certificate: true,
+        target: target.to_string(),
+    })
+}
+
+/// 目标是 macOS 上的远程桌面：转发终点要在每次连接前查询。
+pub fn on_macos(fleet: &Fleet, svc: &Service) -> bool {
+    svc.kind == "rdp" && fleet.host(&svc.node).is_some_and(|n| n.platform == "darwin")
+}
+
 /// 按行切分，不保留换行符。
 fn splitlines(text: &str) -> Vec<&str> {
     roles::splitlines(text)
@@ -111,9 +160,13 @@ fn splitlines(text: &str) -> Vec<&str> {
 
 /// 经指定线路（未指定时用节点当前选路）准备目标机，返回读到的证书指纹与凭据。
 pub fn prepare(fleet: &Fleet, svc: &Service, route: Option<&Route>, policy: Option<&Policy>) -> Result<Prepared, String> {
-    let script = prepare_script(svc.port, svc.unlock);
-    let line = ["sh", "-c", script.as_str()].iter().map(|t| work::shell_quote(t)).collect::<Vec<_>>().join(" ");
     let node = fleet.host(&svc.node).ok_or_else(|| format!("舰队中没有机器 {}", svc.node))?;
+    let macos = node.platform == "darwin";
+    if macos && svc.unlock {
+        return Err(format!("{} 是 macOS，不支持 unlock，请从服务配置中去掉", node.display_name()));
+    }
+    let script = if macos { prepare_script_macos(svc.port) } else { prepare_script(svc.port, svc.unlock) };
+    let line = ["sh", "-c", script.as_str()].iter().map(|t| work::shell_quote(t)).collect::<Vec<_>>().join(" ");
     let state = State::load();
     let argv = match route {
         None => routes::remote_argv(fleet, &svc.node, &line, &state, policy, &mut BTreeSet::new(), &BTreeSet::new())?,
@@ -130,7 +183,8 @@ pub fn prepare(fleet: &Fleet, svc: &Service, route: Option<&Route>, policy: Opti
         let detail = splitlines(stderr.trim()).last().map(|s| s.to_string()).unwrap_or_else(|| format!("退出码 {code}"));
         return Err(format!("{action} {} 的桌面失败：{detail}", node.display_name()));
     }
-    Ok(parse_status(&String::from_utf8_lossy(&result.stdout), svc.port, svc.unlock))
+    let output = String::from_utf8_lossy(&result.stdout);
+    if macos { parse_macos(&output) } else { Ok(parse_status(&output, svc.port, svc.unlock)) }
 }
 
 /// 把准备脚本的输出拆成各服务 RDP 段的字段（按出现顺序）。
@@ -206,7 +260,7 @@ fn parse_status(output: &str, port: i64, unlock: bool) -> Prepared {
         Some("hb-rdp-display reused") if unlock => "；已复用临时虚拟屏",
         _ => "",
     };
-    Prepared { fingerprints, credential, scope, display_note }
+    Prepared { fingerprints, credential, scope, display_note, tunnel_certificate: false, target: LOOPBACK.into() }
 }
 
 // ---- 证书 ----
@@ -343,22 +397,30 @@ fn pem(der: &[u8]) -> String {
     format!("-----BEGIN CERTIFICATE-----\n{}\n-----END CERTIFICATE-----\n", lines.join("\n"))
 }
 
-/// 核对转发端口上的证书与目标机指纹一致后，替 FreeRDP 记下证书；没有指纹时不处理。
-pub fn pin(port: i64, trusted: &BTreeSet<String>) -> Result<bool, String> {
-    if trusted.is_empty() {
-        return Ok(false);
+fn fingerprint(der: &[u8]) -> String {
+    Sha256::digest(der).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// 只读取一次证书。macOS 通过 SSH 隧道取得证书，GNOME 沿用预先取得的指纹。
+pub fn pin(port: i64, prepared: &mut Prepared) -> Result<(), String> {
+    if !prepared.tunnel_certificate && (prepared.fingerprints.is_empty() || uses_freerdp()) {
+        // FreeRDP 在连接时自行核对目标机提供的指纹。
+        return Ok(());
     }
     let der = server_certificate(port)?;
     if der.is_empty() {
         return Err("远程桌面没有提供证书".into());
     }
-    let digest: String = Sha256::digest(&der).iter().map(|b| format!("{b:02x}")).collect();
-    if !trusted.contains(&digest) {
+    if prepared.tunnel_certificate {
+        prepared.fingerprints.insert(fingerprint(&der));
+    } else if !prepared.fingerprints.contains(&fingerprint(&der)) {
         return Err("转发端口上的远程桌面证书与目标机登记的不一致，已停止连接".into());
     }
-    let path = certificate_path(port);
-    util::atomic_write(&path, pem(&der).as_bytes(), 0o600).map_err(|e| util::os_error(&e, Some(&path)))?;
-    Ok(true)
+    if !uses_freerdp() {
+        let path = certificate_path(port);
+        util::atomic_write(&path, pem(&der).as_bytes(), 0o600).map_err(|e| util::os_error(&e, Some(&path)))?;
+    }
+    Ok(())
 }
 
 // ---- Remmina ----
@@ -644,6 +706,31 @@ requested=no
         let p = parse_status(out, 1, false);
         assert_eq!(p.scope, "system");
         assert!(p.credential.is_none());
+    }
+
+    #[test]
+    fn macos_target_follows_auth_mode() {
+        let listen = "listen 127.0.0.1\nlisten 192.168.7.9\n";
+        // 不开认证时避开回环，并填占位凭据。
+        let p = parse_macos(&format!("auth disabled\n{listen}")).unwrap();
+        assert_eq!(p.target, "192.168.7.9");
+        assert!(p.credential.is_some() && p.tunnel_certificate && p.fingerprints.is_empty());
+        // 开了认证走回环，账号由用户输入。
+        let p = parse_macos(&format!("auth remotr\n{listen}")).unwrap();
+        assert_eq!(p.target, "127.0.0.1");
+        assert!(p.credential.is_none());
+        assert_eq!(parse_macos("auth remotr\nlisten 10.0.0.3\n").unwrap().target, "10.0.0.3");
+        // 认证方式不明、没有监听、只有回环或公网地址时都不连接。
+        for bad in ["", "auth \nlisten 192.168.7.9\n", "auth disabled\n", "auth disabled\nlisten 127.0.0.1\n", "auth disabled\nlisten 203.0.113.5\n"] {
+            assert!(parse_macos(bad).is_err(), "{bad}");
+        }
+        assert_eq!(parse_status("", 3389, false).target, "127.0.0.1");
+    }
+
+    #[test]
+    fn macos_script_checks_the_port() {
+        let script = prepare_script_macos(3390);
+        assert!(script.contains("[.]3390$") && !script.contains("grdctl") && !script.contains("loginctl"));
     }
 
     #[test]

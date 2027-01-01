@@ -204,6 +204,19 @@ fn run_forward(key: &str, mut fleet: Fleet, mut svc: Service) -> Result<i32, Str
         let group = unsafe { libc::getpgrp() == libc::getpid() };
         crate::connect::remember_pid(&nodes, std::process::id(), group)?;
         let started = util::now();
+        if rdp::on_macos(&fleet, &svc) {
+            // Mac 换网络后地址会变，每次重连都重新查询。
+            match rdp::prepare(&fleet, &svc, Some(&route), policy.as_ref()) {
+                Ok(prepared) => svc.target = prepared.target,
+                Err(e) => {
+                    log("WARNING", &format!("{key}：{e}，稍后重试"));
+                    failed.insert(route.name.clone(), util::now());
+                    backoff = (backoff * 2).min(30);
+                    std::thread::sleep(Duration::from_secs(backoff));
+                    continue;
+                }
+            }
+        }
         log("INFO", &format!("转发 {key} → 127.0.0.1:{} 经 {}", svc.local_port, route.name));
         if routes::TCP_TYPES.contains(&route.kind.as_str()) {
             let argv = ssh_forward_argv(&fleet, &svc, &route, svc.local_port, policy.as_ref())?;
@@ -276,7 +289,11 @@ fn terminate(child: &mut Child) {
 }
 
 /// 远端中继：把一个 TCP 连接接到 stdin/stdout（优先 nc，没有就用 `hb internal relay-tcp`）。
-fn remote_forward(port: i64) -> String {
+fn remote_forward(target: &str, port: i64) -> String {
+    if target != services::LOOPBACK {
+        // 只有 macOS 的远程桌面会用到，系统自带 nc。
+        return format!("exec nc {target} {port}");
+    }
     // 保持一行（经线路作为远程命令下发）；节点上的 hb 常在 ~/.local/bin，非交互 PATH 里未必有。
     format!(
         "if command -v nc >/dev/null 2>&1; then exec nc 127.0.0.1 {port}; fi; \
@@ -287,7 +304,7 @@ fn remote_forward(port: i64) -> String {
 /// 逐连接中继：每个本地连接执行一次“经该路由在节点上连到服务端口”的命令。
 fn serve_forward(fleet: &Fleet, svc: &Service, route: &Route) -> Result<(), String> {
     let listener = TcpListener::bind(("127.0.0.1", svc.local_port as u16)).map_err(|e| util::os_error(&e, None))?;
-    let shared = Arc::new((fleet.clone(), svc.clone(), route.clone(), remote_forward(svc.port)));
+    let shared = Arc::new((fleet.clone(), svc.clone(), route.clone(), remote_forward(&svc.target, svc.port)));
     loop {
         let (conn, _) = listener.accept().map_err(|e| util::os_error(&e, None))?;
         let shared = shared.clone();
@@ -432,7 +449,7 @@ fn ssh_forward_argv(fleet: &Fleet, svc: &Service, route: &Route, port: i64, poli
         return Err(format!("{} 没有可用于网页终端授权的 SSH 线路", svc.display_key()));
     }
     let mut argv = routes::ssh_base_full(route, node, Some(fleet), policy, "", None, false, Some(svc.port), identity.as_deref())?;
-    let extra = ["-N".to_string(), "-o".into(), "ExitOnForwardFailure=yes".into(), "-L".into(), format!("127.0.0.1:{port}:127.0.0.1:{}", svc.port)];
+    let extra = ["-N".to_string(), "-o".into(), "ExitOnForwardFailure=yes".into(), "-L".into(), format!("127.0.0.1:{port}:{}:{}", svc.target, svc.port)];
     argv.splice(1..1, extra);
     if svc.kind != "terminal" && crate::desktop_access::restricted(fleet, svc) {
         argv.splice(1..1, crate::desktop_access::ssh_options(svc));
@@ -521,7 +538,7 @@ fn legacy_forward(saved: &Map<String, Value>, svc: &Service, explicit: bool) -> 
     let matched = if !explicit {
         tokens.len() >= 2 && tokens[tokens.len() - 2] == "forward" && tokens[tokens.len() - 1] == svc.key()
     } else {
-        let spec = format!("127.0.0.1:{}:127.0.0.1:{}", int_field(saved, "port"), svc.port);
+        let spec = format!("127.0.0.1:{}:{}:{}", int_field(saved, "port"), svc.target, svc.port);
         tokens.contains(&spec.as_str())
     };
     if !matched {
@@ -739,6 +756,16 @@ fn ensure_forward(fleet: &Fleet, svc: &Service, sel: &Selection) -> Result<Strin
             }
         }
     }
+    // 目标机换了地址：旧转发还连着 SSH，但终点已经失效，结束后重建。
+    let moved = |r: &Map<String, Value>| r.get("target").and_then(Value::as_str).unwrap_or(services::LOOPBACK) != svc.target;
+    if let Some(record) = saved.as_ref().filter(|r| moved(r) && alive(int_field(r, "pid"))) {
+        let (pid, port) = (int_field(record, "pid"), int_field(record, "port"));
+        killpg(pid as u32);
+        if !wait_released(pid, port) {
+            return Err(format!("旧转发（PID {pid}）没有按时退出，端口 {port} 仍被占用"));
+        }
+        saved = None;
+    }
     if let Some(mut record) = saved.filter(|r| alive(int_field(r, "pid"))) {
         let pid = int_field(&record, "pid");
         let saved_port = int_field(&record, "port");
@@ -830,6 +857,9 @@ fn ensure_forward(fleet: &Fleet, svc: &Service, sel: &Selection) -> Result<Strin
         record.insert("pid".into(), json!(child.id()));
         record.insert("port".into(), json!(port));
         record.insert("started".into(), json!(util::now()));
+        if svc.target != services::LOOPBACK {
+            record.insert("target".into(), json!(svc.target));
+        }
         if !nodes.is_empty() {
             record.insert("nodes".into(), json!(nodes.iter().collect::<Vec<_>>()));
         }
@@ -888,12 +918,12 @@ fn url_port(url: &str) -> i64 {
 
 /// 核对并记下证书、把凭据存进钥匙环后，让 Remmina 连接本机回环转发。
 /// macOS 没有 Remmina：改用 FreeRDP，证书指纹和凭据都在启动参数里交给它，见 [`open_rdp_freerdp`]。
-fn open_rdp(fleet: &Fleet, svc: &Service, url: &str, launch: bool, prepared: rdp::Prepared) -> Result<String, String> {
+fn open_rdp(fleet: &Fleet, svc: &Service, url: &str, launch: bool, mut prepared: rdp::Prepared) -> Result<String, String> {
     let port = url_port(url);
+    rdp::pin(port, &mut prepared)?;
     if rdp::uses_freerdp() {
         return open_rdp_freerdp(fleet, svc, port, launch, prepared);
     }
-    rdp::pin(port, &prepared.fingerprints)?;
     let node = fleet.host(&svc.node).ok_or_else(|| format!("舰队中没有机器 {}", svc.node))?;
     let reason = match &prepared.credential {
         None => Some("目标机没有返回凭据".to_string()),
@@ -902,6 +932,10 @@ fn open_rdp(fleet: &Fleet, svc: &Service, url: &str, launch: bool, prepared: rdp
     let credential_user = if reason.is_none() { prepared.credential.as_ref().map(|c| c.user.as_str()) } else { None };
     let path = rdp::write_profile(svc, port, &format!("{} {}", node.display_name(), svc.label), &node.user, credential_user)?;
     let note = match &reason {
+        Some(r) if prepared.tunnel_certificate && prepared.credential.is_some() => {
+            format!("；未能自动填入占位凭据（{r}），Remmina 询问时任意填写即可")
+        }
+        _ if prepared.tunnel_certificate && prepared.credential.is_none() => "；请在 Remmina 中输入目标 Mac 上为 Remotr 配置的账号和密码".into(),
         None => String::new(),
         Some(r) => format!(
             "；未能自动填入 RDP 凭据（{r}），Remmina 询问时填 {} 上 `{}` 显示的用户名和密码，不是登录密码",
@@ -925,6 +959,7 @@ fn open_rdp_freerdp(fleet: &Fleet, svc: &Service, port: i64, launch: bool, prepa
     let args = rdp::freerdp_args(port, &format!("{} {}", node.display_name(), svc.label), user, &prepared.fingerprints);
     let pin_note = if prepared.fingerprints.is_empty() { "；目标机没有登记证书指纹，首次连接时请在 FreeRDP 里核对证书" } else { "" };
     let cred_note = match &prepared.credential {
+        None if prepared.tunnel_certificate => "；请在 FreeRDP 中输入目标 Mac 上为 Remotr 配置的账号和密码".into(),
         Some(_) => String::new(),
         None => format!(
             "；目标机没有返回凭据，FreeRDP 询问时填 {} 上 `{}` 显示的用户名和密码，不是登录密码",
@@ -954,10 +989,18 @@ pub fn open_service(fleet: &Fleet, svc: &Service, browser: bool, sel: &Selection
     }
     let prepared = if svc.kind == "rdp" { Some(prepare_rdp(fleet, svc, sel)?) } else { None };
     // 显式线路统一经过各自的本机回环转发。
-    let url = if sel.explicit() { None } else { tailnet_url(fleet, svc) };
+    // Mac 的证书来自经过核对的 SSH 转发，不能用直连地址替代。
+    let tunnel = prepared.as_ref().is_some_and(|p| p.tunnel_certificate);
+    let url = if sel.explicit() || tunnel { None } else { tailnet_url(fleet, svc) };
     let url = match url {
         Some(url) => url,
-        None => ensure_forward(fleet, svc, sel)?,
+        None => {
+            let mut svc = svc.clone();
+            if let Some(p) = &prepared {
+                svc.target = p.target.clone();
+            }
+            ensure_forward(fleet, &svc, sel)?
+        }
     };
     let jump = sel.via.as_deref().and_then(|v| fleet.host_by_name(v));
     let mut label = match jump {

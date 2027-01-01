@@ -19,6 +19,8 @@ use crate::config::{self, Fleet};
 use crate::routes::{self, State};
 use crate::{connect, hc, paths, pyjson, pyos, roles, ssh_access, util, work};
 
+pub const LOOPBACK: &str = "127.0.0.1";
+
 #[derive(Clone, Debug)]
 pub struct Service {
     pub node: String,
@@ -43,6 +45,8 @@ pub struct Service {
     pub resolution_file: String,
     /// 写入尺寸后重启的用户级 systemd 单元。
     pub resolution_unit: String,
+    /// SSH 转发在目标机上连接的地址，不来自配置：默认回环，macOS 的远程桌面每次连接前查得。
+    pub target: String,
 }
 
 impl Service {
@@ -221,6 +225,7 @@ pub fn services(fleet: &Fleet) -> Vec<Service> {
                 unlock: raw.get("unlock").is_some_and(config::truthy),
                 resolution_file: text_or(raw, "resolution_file", ""),
                 resolution_unit: text_or(raw, "resolution_unit", ""),
+                target: LOOPBACK.into(),
             });
         }
     }
@@ -909,7 +914,7 @@ mod tests {
         let svc = Service {
             node: "n".into(), name: "c".into(), label: "C".into(), port: 3000, tailnet: false, local_port: 1, path: "/".into(),
             node_alias: String::new(), container: String::new(), docker_container: "chromium".into(), systemd_unit: String::new(), lifecycle: "on_demand".into(), kind: "web".into(),
-            unlock: false, resolution_file: String::new(), resolution_unit: String::new(),
+            unlock: false, resolution_file: String::new(), resolution_unit: String::new(), target: LOOPBACK.into(),
         };
         assert_eq!(control_line(&svc, "stop"), "docker stop --time 20 chromium >/dev/null");
         assert_eq!(control_line(&svc, "start"), "docker start chromium >/dev/null");
