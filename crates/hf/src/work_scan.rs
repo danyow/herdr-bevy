@@ -3,6 +3,8 @@
 //! 只读检查 Git 工作树：不刷新远端，不修改 Git 状态；所有 Git 命令带 --no-optional-locks。
 //! 采集结果写入 state_dir()/work/work.sqlite，记录的字段与键顺序固定。
 
+pub(crate) mod usage;
+
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -517,15 +519,15 @@ pub fn derive(t: &mut Obj, now: f64, active_minutes: f64, reclaim_hours: f64) {
     };
     t.insert("last_active_at".into(), last.clone());
     t.insert("last_active_src".into(), src);
-    let busy = t
-        .get("processes")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .any(|p| matches!(p.get("kind").and_then(Value::as_str), Some("agent" | "build")));
+    // 普通服务也会持有工作树，建议与删除复核使用同一保护范围。
+    let busy = flag(t, "processes");
     let recent = truthy(&last) && now - num(Some(&last)).unwrap_or(0.0) <= active_minutes * 60.0;
     let why = if busy {
         json!("进程")
+    } else if flag(t, "open_file_pid") {
+        json!("文件占用")
+    } else if flag(t, "file_check_failed") {
+        json!("文件占用未知")
     } else if flag(t, "pane_active") {
         json!("窗格")
     } else if recent {
@@ -1780,39 +1782,98 @@ fn herdr_snapshot(socket: &str) -> Result<Value, String> {
     Ok(res.get("snapshot").cloned().unwrap_or(res))
 }
 
-/// roots 下两层内的仓库（.git 为目录）与链接工作树（.git 为文件）。
+/// 常规扫描止于两层，遇到专用工作树目录时再检查其中的任务和仓库两级。
 fn scan_roots(roots: &[String]) -> Vec<String> {
-    let mut found = Vec::new();
-    fn walk(folder: &str, level: u32, found: &mut Vec<String>) {
-        let Ok(entries) = std::fs::read_dir(folder) else { return };
-        let mut children: Vec<PathBuf> = entries.filter_map(Result::ok).map(|e| e.path()).collect();
-        children.sort();
-        for d in children {
-            let name = d.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            if !d.is_dir() || d.is_symlink() || name.starts_with('.') || name == "node_modules" {
+    fn walk(folder: &Path, level: u8, limit: u8, found: &mut Vec<String>) {
+        if work::foreign_mount(&folder.to_string_lossy()) {
+            return;
+        }
+        let Ok(entries) = std::fs::read_dir(folder) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with('.')
+                || name == "node_modules"
+                || !entry.file_type().is_ok_and(|k| k.is_dir())
+            {
                 continue;
             }
-            let s = d.to_string_lossy().into_owned();
+            let d = entry.path();
             if d.join(".git").exists() {
-                found.push(s);
-            } else if level < 2 {
-                walk(&s, level + 1, found);
+                found.push(d.to_string_lossy().into_owned());
+            } else if level <= 2 && matches!(name.as_ref(), "wt" | "worktrees") {
+                walk(&d, level + 1, level + 2, found);
+            } else if level < limit {
+                walk(&d, level + 1, limit, found);
             }
         }
     }
+    let mut found = Vec::new();
     for r in roots {
-        if Path::new(r).join(".git").exists() {
+        let root = Path::new(r);
+        if root.is_symlink() || work::foreign_mount(r) {
+            continue;
+        }
+        if root.join(".git").exists() {
             found.push(r.clone());
         }
-        walk(r, 1, &mut found);
+        walk(root, 1, 2, &mut found);
     }
+    found.sort();
+    found.dedup();
     found
+}
+
+/// 从本机活动终端向上寻找邻近的工作树集合，覆盖未配置扫描根的独立验证目录。
+fn live_roots(dirs: &[String]) -> Vec<String> {
+    let mut roots = Vec::new();
+    for dir in dirs {
+        if !Path::new(dir).is_absolute() || work::foreign_mount(dir) {
+            continue;
+        }
+        for parent in Path::new(dir)
+            .ancestors()
+            .take(4)
+            .filter(|p| p.parent().is_some())
+        {
+            for name in ["wt", "worktrees"] {
+                let root = parent.join(name);
+                if !root.is_symlink() && root.is_dir() {
+                    roots.push(root.to_string_lossy().into_owned());
+                }
+            }
+        }
+    }
+    roots.sort();
+    roots.dedup();
+    roots
+}
+
+/// 缺失记录可供追溯，旧容量只放入历史字段，避免报表把它算在当前磁盘上。
+fn normalize_disk(t: &mut Obj) {
+    if flag(t, "missing") {
+        if let Some(bytes) = t.get("disk_bytes").filter(|v| v.is_number()).cloned() {
+            t.insert("last_disk_bytes".into(), bytes);
+        }
+        for key in DISK_KEYS {
+            t.remove(key);
+        }
+    }
 }
 
 pub fn records(c: &Connection, table: &str) -> Vec<Value> {
     let Ok(mut stmt) = c.prepare(&format!("SELECT data FROM {table} ORDER BY id")) else { return vec![] };
     stmt.query_map([], |r| r.get::<_, String>(0))
-        .map(|rows| rows.filter_map(Result::ok).filter_map(|t| serde_json::from_str(&t).ok()).collect())
+        .map(|rows| rows.filter_map(Result::ok).filter_map(|t| serde_json::from_str::<Value>(&t).ok()).map(|mut v| {
+            if table == "trees" {
+                if let Some(t) = v.as_object_mut() {
+                    normalize_disk(t);
+                }
+            }
+            v
+        }).collect())
         .unwrap_or_default()
 }
 
@@ -1832,7 +1893,11 @@ fn discover(c: &Connection, settings: &Settings, live_dirs: &[String]) -> Vec<St
             candidates.extend(items.iter().filter(|v| truthy(v)).map(py_str));
         }
     }
-    candidates.extend(scan_roots(&settings.roots));
+    let mut roots = settings.roots.clone();
+    roots.extend(live_roots(live_dirs));
+    roots.sort();
+    roots.dedup();
+    candidates.extend(scan_roots(&roots));
     candidates.extend(cached(c, "repos").and_then(|v| v.as_array().cloned()).unwrap_or_default().iter().map(py_str));
     candidates.sort();
     candidates.dedup();
@@ -1870,9 +1935,25 @@ pub fn describe(main: &str, settings: &Settings) -> RepoInfo {
 /// 把一次扫描结果分配到全部工作树；CPU 百分比来自相邻采样差值。
 pub fn apply_processes(items: &mut [Obj], procs: &[Proc], previous: &HashMap<String, Obj>, now: f64, build: &[String]) {
     let paths: Vec<String> = items.iter().map(|t| text(t, "path")).collect();
+    if items.is_empty() {
+        return;
+    }
+    let files = usage::OpenFiles::collect(procs);
     let found = attribute(procs, &paths, build);
     let empty = Obj::new();
     for t in items.iter_mut() {
+        t.remove("open_file_pid");
+        t.remove("file_check_failed");
+        match &files {
+            Ok(snapshot) => {
+                if let Some(pid) = snapshot.holder(&text(t, "path")) {
+                    t.insert("open_file_pid".into(), json!(pid));
+                }
+            }
+            Err(_) => {
+                t.insert("file_check_failed".into(), true.into());
+            }
+        }
         let before = previous.get(&text(t, "id")).unwrap_or(&empty);
         let last: Vec<&Value> = before.get("processes").and_then(Value::as_array).map(|a| a.iter().collect()).unwrap_or_default();
         let since = before.get("process_at").or(before.get("observed_at")).and_then(|v| num(Some(v))).unwrap_or(now);
@@ -2179,7 +2260,11 @@ pub fn collect(settings: &Settings, disk: bool) -> Result<CollectResult, String>
         });
         t.insert("activity".into(), activity);
         t.insert("session_at".into(), last_at);
+        normalize_disk(t);
         derive(t, now, active_minutes, reclaim_hours);
+    }
+    usage::protect_nested(&mut everything);
+    for t in &everything {
         put(&tx, "trees", &text(t, "id"), &Value::Object(t.clone())).map_err(|e| e.to_string())?;
     }
     put_cache(&tx, "repos", &json!(repos)).map_err(|e| e.to_string())?;
@@ -2263,6 +2348,8 @@ pub fn sample_disk(force: bool, settings: &Settings) -> usize {
                 for (k, v) in &patch {
                     current.insert(k.clone(), v.clone());
                 }
+                // 目录可能在耗时的 du 期间已被另一轮扫描标为缺失。
+                normalize_disk(&mut current);
                 let _ = put(&tx, "trees", &text(t, "id"), &Value::Object(current));
             }
             let _ = tx.commit();
@@ -2275,6 +2362,87 @@ pub fn sample_disk(force: bool, settings: &Settings) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 额外扫描仅对惯例目录扩展深度，不跟随链接或递归枚举一般构建产物。
+    #[test]
+    fn scoped_roots_and_live_siblings() {
+        let tmp = crate::util::TempDir::new().unwrap();
+        let root = &tmp.0;
+        let tree = root.join("project/wt/task/repo");
+        let live = root.join("project/output/run");
+        std::fs::create_dir_all(&tree).unwrap();
+        std::fs::write(tree.join(".git"), "gitdir: ../meta").unwrap();
+        std::fs::create_dir_all(&live).unwrap();
+        std::fs::create_dir_all(root.join("project/cache/task/repo/.git")).unwrap();
+        std::fs::create_dir_all(root.join("project/wt/task/nested/repo/.git")).unwrap();
+        std::os::unix::fs::symlink(root.join("project/cache"), root.join("worktrees")).unwrap();
+        let expect = vec![tree.to_string_lossy().into_owned()];
+        assert_eq!(scan_roots(&[root.to_string_lossy().into_owned()]), expect);
+        let live = live.to_string_lossy().into_owned();
+        let roots = live_roots(&[live.clone(), live]);
+        assert!(roots.contains(&root.join("project/wt").to_string_lossy().into_owned()));
+        assert!(scan_roots(&roots).contains(&expect[0]));
+    }
+
+    /// 旧数据库首次读取就排除缺失项的历史占用，失去登记但仍存在的目录保留实占。
+    #[test]
+    fn missing_disk_history_not_current() {
+        let c = Connection::open_in_memory().unwrap();
+        c.execute_batch("CREATE TABLE trees(id TEXT PRIMARY KEY, data TEXT)")
+            .unwrap();
+        for missing in [false, true] {
+            let t = json!({"missing":missing, "registered":false,"disk_bytes":1024,"ignored_bytes":20,"shared_git_bytes":30,"disk_at":100});
+            put(&c, "trees", &missing.to_string(), &t).unwrap();
+        }
+        let rows = records(&c, "trees");
+        assert_eq!(rows[0]["disk_bytes"], 1024);
+        assert_eq!(rows[1]["last_disk_bytes"], 1024);
+        assert!(DISK_KEYS.iter().all(|key| rows[1].get(*key).is_none()));
+    }
+
+    /// 先处理子树也不能漏掉活跃父树，释放引用后下一轮可以正常恢复建议。
+    #[test]
+    fn file_activity_and_nested_advice() {
+        let mut trees: Vec<Obj> = ["/repo/inner", "/repo-other", "/repo"]
+            .iter()
+            .map(|path| obj(&json!({"path":path,"registered":true,"merged":true})))
+            .collect();
+        trees[2].insert("open_file_pid".into(), json!(42));
+        let update = |items: &mut [Obj]| {
+            for t in items.iter_mut() {
+                derive(t, 100000., 5., 1.);
+            }
+            usage::protect_nested(items);
+        };
+        update(&mut trees);
+        assert_eq!(trees[0]["advice"], "进行中");
+        assert_eq!(trees[1]["advice"], "可回收");
+        assert_eq!(trees[2]["active_why"], "文件占用");
+        trees[2].remove("open_file_pid");
+        update(&mut trees);
+        assert!(trees.iter().all(|t| t["advice"] == "可回收"));
+    }
+
+    /// 子进程的工作目录在树外，只通过文件描述符引用树内文件。
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn descriptor_keeps_tree_live() {
+        use std::process::{Command, Stdio};
+        let tmp = crate::util::TempDir::new().unwrap();
+        let file = std::fs::File::create(tmp.0.join("data")).unwrap();
+        let mut child = Command::new("sleep")
+            .arg("15")
+            .stdin(Stdio::from(file))
+            .spawn()
+            .unwrap();
+        let pid = child.id() as i64;
+        let mut procs = proc_scan();
+        procs.retain(|p| p.pid == pid);
+        let files = usage::OpenFiles::collect(&procs);
+        let _ = child.kill();
+        child.wait().unwrap();
+        assert_eq!(files.unwrap().holder(&tmp.0.to_string_lossy()), Some(pid));
+    }
 
     #[test]
     fn iso_and_topics() {

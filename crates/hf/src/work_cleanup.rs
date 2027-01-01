@@ -33,6 +33,7 @@ const WORKERS: usize = 6;
 pub struct Shared {
     listed: Mutex<Option<Vec<(String, Vec<Obj>)>>>,
     procs: OnceLock<Vec<Proc>>,
+    files: OnceLock<Result<scan::usage::OpenFiles, &'static str>>,
     view: OnceLock<LiveView>,
     records: OnceLock<HashMap<String, Obj>>,
     info: Mutex<HashMap<String, RepoInfo>>,
@@ -168,7 +169,9 @@ pub fn assess(path: &str, fetch: bool, memo: &Shared, settings: &Settings) -> Re
     nested.sort();
     let mut paths = vec![path.clone()];
     paths.extend(others.iter().cloned());
-    let found = scan::attribute(memo.procs.get_or_init(scan::proc_scan), &paths, &settings.build_processes);
+    let procs = memo.procs.get_or_init(scan::proc_scan);
+    let files = memo.files.get_or_init(|| scan::usage::OpenFiles::collect(procs));
+    let found = scan::attribute(procs, &paths, &settings.build_processes);
     let processes: Vec<Value> = found.trees.get(&path).into_iter().flatten().map(|p| Value::Object(scan::process_keys(p))).collect();
     t.insert("processes".into(), Value::Array(processes.clone()));
     t.insert("process_unknown".into(), json!(!found.unknown.is_empty()));
@@ -196,6 +199,15 @@ pub fn assess(path: &str, fetch: bool, memo: &Shared, settings: &Settings) -> Re
     if flag("process_unknown") {
         reasons.push("有进程的工作目录与命令行都无法读取，不能排除其使用此目录".into());
     }
+    // 打开文件与进程工作目录可以属于不同工作树，必须独立核对。
+    match files {
+        Ok(snapshot) => {
+            if let Some(pid) = snapshot.holder(&path) {
+                reasons.push(format!("进程 {pid} 仍在使用目录中的文件"));
+            }
+        }
+        Err(reason) => reasons.push((*reason).into()),
+    }
     let view = memo.view.get_or_init(scan::live_view);
     if !view.errors.is_empty() {
         reasons.push(format!("hc 或部分 Herdr 服务端不可访问：{}", view.errors.iter().take(3).cloned().collect::<Vec<_>>().join("；")));
@@ -204,6 +216,17 @@ pub fn assess(path: &str, fetch: bool, memo: &Shared, settings: &Settings) -> Re
         reasons.push("仍有活动窗格或终端使用此目录".into());
     }
     let window = settings.get("active_minutes") * 60.0;
+    // 扫描出的活动父树和本轮新出现的父树占用都能阻止对子树的单独删除。
+    for parent in others.iter().filter(|p| **p != path && Path::new(&path).starts_with(p)) {
+        if found.trees.get(parent).is_some_and(|v| !v.is_empty())
+            || files.as_ref().is_ok_and(|snapshot| snapshot.holder(parent).is_some())
+            || view.dirs.iter().any(|dir| Path::new(dir).starts_with(parent))
+            || records.get(parent).is_some_and(|t| t.get("active_now").is_some_and(truthy))
+        {
+            reasons.push(format!("上级工作树仍在使用：{parent}"));
+            break;
+        }
+    }
     let sessions = work::connect().map(|c| scan::records(&c, "sessions")).unwrap_or_default();
     for s in &sessions {
         let Some(v) = s.get("activity").and_then(|a| a.get(&path)).filter(|v| truthy(v)) else { continue };
@@ -520,6 +543,12 @@ pub fn apply(token: &str, fetch: bool, memo: Option<&Shared>, settings: &Setting
     }
     let repo = text(&current.tree, "repo");
     let tree_path = text(&current.tree, "path");
+    // 远端核验和批量队列可能耗时，真正移动目录前不能只用批次开始时的文件快照。
+    let now = scan::proc_scan();
+    let files = scan::usage::OpenFiles::collect(&now)?;
+    if files.holder(&tree_path).is_some() || now.iter().any(|p| p.cwd.as_ref().is_some_and(|dir| Path::new(dir).starts_with(&tree_path))) {
+        return Err("目录已有进程或打开文件，已停止清理".into());
+    }
     let trash = match remove_worktree(&repo, &tree_path, &settings.roots) {
         Ok(t) => t,
         Err(e) => {

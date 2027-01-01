@@ -1519,6 +1519,7 @@ fn refresh_processes(settings: &work::Settings) -> Result<(), String> {
     work_scan::apply_processes(&mut items, &procs, &previous, now, &settings.build_processes);
     c.execute_batch("BEGIN IMMEDIATE").map_err(|e| e.to_string())?;
     let result = (|| -> rusqlite::Result<()> {
+        let mut refreshed = Vec::new();
         for t in &items {
             let id = t.get("id").map(py_str).unwrap_or_default();
             let row: Option<String> = c.query_row("SELECT data FROM trees WHERE id=?", [&id], |r| r.get(0)).ok();
@@ -1527,7 +1528,19 @@ fn refresh_processes(settings: &work::Settings) -> Result<(), String> {
             for k in ["processes", "process_unknown", "process_at"] {
                 current.insert(k.into(), t.get(k).cloned().unwrap_or(Value::Null));
             }
+            // 占用解除后也要清掉旧标记，全部更新完再判断嵌套关系。
+            for k in ["open_file_pid", "file_check_failed"] {
+                current.remove(k);
+                if let Some(v) = t.get(k) {
+                    current.insert(k.into(), v.clone());
+                }
+            }
             work_scan::derive(&mut current, now, settings.get("active_minutes"), settings.get("reclaim_hours"));
+            refreshed.push(current);
+        }
+        work_scan::usage::protect_nested(&mut refreshed);
+        for current in refreshed {
+            let id = current.get("id").map(py_str).unwrap_or_default();
             work_scan::put(&c, "trees", &id, &Value::Object(current))?;
         }
         Ok(())
