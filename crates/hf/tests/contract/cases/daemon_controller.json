@@ -30,7 +30,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -73,7 +73,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -112,7 +112,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ]
    ],
    "env": {},
@@ -145,7 +145,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -192,7 +192,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -251,7 +251,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -295,7 +295,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -342,7 +342,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -381,7 +381,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ]
    ],
    "env": {},
@@ -414,7 +414,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -455,7 +455,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -496,7 +496,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -533,7 +533,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ]
    ],
    "env": {},
@@ -566,7 +566,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -603,7 +603,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -640,7 +640,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -681,7 +681,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -722,7 +722,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -775,7 +775,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -812,7 +812,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -874,7 +874,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -934,7 +934,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1002,7 +1002,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ]
    ],
    "env": {},
@@ -1035,7 +1035,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1080,7 +1080,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1135,7 +1135,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1184,7 +1184,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1229,7 +1229,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1266,7 +1266,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1315,7 +1315,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1386,7 +1386,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1457,7 +1457,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1528,7 +1528,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",
@@ -1601,7 +1601,7 @@
     ],
     [
      "bin/pgrep",
-     "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+     "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
     ],
     [
      "config/fleet/fleet.toml",

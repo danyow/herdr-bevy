@@ -72,7 +72,9 @@ pub fn shell_render(agents: &[Agent], hf: &str, hc_bin: &str) -> String {
     }
     entries.sort();
     for ep in entries.iter().filter(|e| entry_ok(e)) {
-        lines.push(format!("unalias {ep} 2>/dev/null; {ep}() {{ __hf_launch {ep} \"$@\"; }}"));
+        // 必须分两行：shell 先解析整行再执行，写在一行时别名还没解除，函数定义会被展开成语法错误。
+        lines.push(format!("unalias {ep} 2>/dev/null"));
+        lines.push(format!("{ep}() {{ __hf_launch {ep} \"$@\"; }}"));
     }
     lines.extend(
         [
@@ -1050,5 +1052,20 @@ mod tests {
         let mut kept = json!({"env": {"CLAUDE_CODE_TMPDIR": "/custom"}}).as_object().unwrap().clone();
         assert!(!merge_tmpdir(&mut kept, true));
         assert_eq!(kept["env"]["CLAUDE_CODE_TMPDIR"], "/custom");
+    }
+
+    /// 用户已有同名别名时也要能加载，并且命令经过 hb。
+    #[test]
+    fn shell_sh_overrides_existing_aliases() {
+        let path = std::env::temp_dir().join(format!("hf-alias-{}.sh", std::process::id()));
+        fs::write(&path, shell_render(&crate::agents::defaults(), "/bin/echo", "/bin/echo")).unwrap();
+        let script = format!("alias claude='claude --flag'\nalias codex='codex --flag'\n. {}\nclaude hi\ncodex hi\n", path.display());
+        for (shell, args) in [("bash", ["-O", "expand_aliases"].as_slice()), ("zsh", ["-f", "-o", "aliases"].as_slice())] {
+            // 开发机不一定装了 zsh。
+            let Ok(out) = std::process::Command::new(shell).args(args).args(["-c", &script]).env_remove("HC_TERMINAL_ID").output() else { continue };
+            assert_eq!(String::from_utf8_lossy(&out.stderr), "", "{shell}");
+            assert_eq!(String::from_utf8_lossy(&out.stdout), "launch claude hi\nlaunch codex hi\n", "{shell}");
+        }
+        let _ = fs::remove_file(&path);
     }
 }

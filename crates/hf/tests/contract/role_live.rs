@@ -214,8 +214,8 @@ echo "contract stub: hc $*" >&2
 exit 127
 "#;
 const FAIL: &str = "#!/bin/sh\nexit 1\n";
-/// 角色在线核对用 `pgrep -f '[h]f daemon'` 判断守护进程。巡检本就在守护进程里执行，固定回答“在运行”，不看宿主进程。
-const PGREP: &str = "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n";
+/// 角色在线核对用 `pgrep -f …/h[bf] daemon` 判断守护进程。巡检本就在守护进程里执行，固定回答“在运行”，不看宿主进程。
+const PGREP: &str = "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n";
 const GATEWAY: &str = "[nodes.ctl-linux]\ntailnet_gateway = { address = \"{address}\" }\n";
 
 /// 被测程序是脚本时，由它的解释器执行的定时任务脚本（脚本实现没有 HB_DAEMON_TICK）。

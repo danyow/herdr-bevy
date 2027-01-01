@@ -1584,7 +1584,7 @@
   "bin/sudo": "#!/bin/sh\nexit 1\n",
   "bin/nmcli": "#!/bin/sh\nexit 1\n",
   "bin/resolvectl": "#!/bin/sh\nexit 1\n",
-  "bin/pgrep": "#!/bin/sh\ncase \"$*\" in *'[h]f daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
+  "bin/pgrep": "#!/bin/sh\ncase \"$*\" in *'h[bf] daemon'*) exit 0;; esac\nexec /usr/bin/pgrep \"$@\"\n"
  },
  "guard_files": {
   "config/fleet/fleet.toml": "{fleet}\n[clash]\nenabled = true\n\n[clash.devices.ctl-linux]\nmode = \"managed\"\nprofile = \"home\"\nauto = true\nguard = true\nselector = \"scene\"\nhome_option = \"外网\"\noffice_ssids = [\"CorpWifi\"]\ncontroller = \"http://127.0.0.1:{http}\"\nconfig_file = \"~/clash/config.yaml\"\nruntime_file = \"~/clash/runtime.yaml\"\ncore = \"~/no-core\"\n\n[clash.networks.tailnet]\ntype = \"tailnet\"\n",

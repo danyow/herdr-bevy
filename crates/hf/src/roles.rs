@@ -628,7 +628,8 @@ kv claude_custom "$(grep -qE '"ANTHROPIC_(BASE_URL|AUTH_TOKEN|API_KEY)"' "$HOME/
 kv codex_custom "$(grep -qE '^[[:space:]]*(model_provider|base_url)[[:space:]]*=' "$HOME/.codex/config.toml" 2>/dev/null && echo yes || echo no)"
 kv age "$([ -f "$cfg/hb/age.key" ] && echo yes || echo no)"
 if [ -f "$cfg/hb/age.key" ] && k=$(hf_find age-keygen); then kv age_pub "$("$k" -y "$cfg/hb/age.key" 2>/dev/null)"; fi
-kv daemon "$(has pgrep -f '[h]f daemon')"
+# 只认本账户安装目录里的程序：宿主机能看到容器里的同名进程，不能算进来。hf 是旧名字的链接。
+kv daemon "$(has pgrep -f "^$HOME/\.local/bin/h[bf] daemon")"
 kv herdr_shell "$(grep -q hf-pane-shell "$cfg/herdr/config.toml" 2>/dev/null && echo yes || echo no)"
 ts=$(hf_find tailscale); [ -n "$ts" ] || { [ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ] && ts=/Applications/Tailscale.app/Contents/MacOS/Tailscale; }
 if [ -n "$ts" ]; then kv tailscale "$(has "$ts" status --self)"; else kv tailscale none; fi
@@ -1775,5 +1776,38 @@ mod tests {
     fn python_paths() {
         assert_eq!(python_path("a//b/"), "a/b");
         assert_eq!(python_path("./x"), "x");
+    }
+
+    /// 探测脚本里的守护进程一行：新旧名字都认，别的目录（例如容器里）的同名进程不算。
+    #[test]
+    fn daemon_probe_matches_own_install_only() {
+        let line = PROBE.lines().find(|l| l.starts_with("kv daemon ")).unwrap();
+        let root = std::env::temp_dir().join(format!("hf-daemon-probe-{}", std::process::id()));
+        let probe = |home: &str| {
+            let script = format!("has() {{ if \"$@\" >/dev/null 2>&1; then echo yes; else echo no; fi; }}\nkv() {{ echo \"$1=$2\"; }}\n{line}");
+            let out = std::process::Command::new("sh").args(["-c", &script]).env("HOME", root.join(home)).output().unwrap();
+            String::from_utf8(out.stdout).unwrap().trim().to_string()
+        };
+        for home in ["host", "box"] {
+            std::fs::create_dir_all(root.join(home).join(".local/bin")).unwrap();
+        }
+        // 用 sh 的链接冒充 hb：`hb daemon` 会执行当前目录里名为 daemon 的脚本，命令行与真的一样。
+        std::fs::write(root.join("daemon"), "read line\n").unwrap();
+        for name in ["hb", "hf"] {
+            let exe = root.join("box/.local/bin").join(name);
+            std::os::unix::fs::symlink("/bin/sh", &exe).unwrap();
+            let mut child = std::process::Command::new(&exe).arg("daemon").current_dir(&root).stdin(std::process::Stdio::piped()).spawn().unwrap();
+            let seen = (0..50).any(|_| {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+                probe("box") == "daemon=yes"
+            });
+            let other = probe("host");
+            let _ = child.kill();
+            let _ = child.wait();
+            assert!(seen, "{name} daemon 应当认得");
+            assert_eq!(other, "daemon=no", "别的目录里的 {name} 不算");
+        }
+        assert_eq!(probe("box"), "daemon=no");
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
