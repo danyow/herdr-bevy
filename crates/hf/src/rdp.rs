@@ -57,6 +57,21 @@ session=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null || true)
 if [ -z "$session" ] || [ "$(loginctl show-session "$session" -p Name --value)" != "$me" ]; then
     echo "目标机没有属于 $me 的活动物理桌面" >&2; exit 3
 fi
+# 连接准备期间暂时避免空闲锁屏，到时自动恢复。
+systemd-run --user --collect --quiet --unit="hf-rdp-prep-$$" -- gnome-session-inhibit --app-id=hf-rdp \
+    --reason=远程桌面连接准备 --inhibit=idle sleep {UNLOCK_WAIT} >/dev/null 2>&1 || true
+# 无屏时解锁回执依赖显示输出，Mutter 又要先收到解锁请求才允许创建输出。
+locked=$(loginctl show-session "$session" -p LockedHint --value)
+case "$locked" in
+    yes)
+        loginctl unlock-session "$session"
+        # 只回锁由本次请求解锁的桌面，准备成功后撤销。
+        trap 'loginctl lock-session "$session" || echo "恢复锁屏失败" >&2' 0
+        trap 'exit 1' HUP INT TERM
+        ;;
+    no) ;;
+    *) echo "无法确认桌面锁屏状态" >&2; exit 5 ;;
+esac
 # 仅新版目标机在 Wayland 会话内按需补屏，旧版和其他桌面沿用原流程。
 display=legacy
 if [ "$(loginctl show-session "$session" -p Type --value)" = wayland ]; then
@@ -66,12 +81,6 @@ if [ "$(loginctl show-session "$session" -p Type --value)" = wayland ]; then
         display=$("$h" internal rdp-display {port})
         echo "hb-rdp-display $display"
     fi
-fi
-# 连接准备期间暂时避免空闲锁屏，到时自动恢复。
-systemd-run --user --collect --quiet --unit="hf-rdp-prep-$$" -- gnome-session-inhibit --app-id=hf-rdp \
-    --reason=远程桌面连接准备 --inhibit=idle sleep {UNLOCK_WAIT} >/dev/null 2>&1 || true
-if [ "$(loginctl show-session "$session" -p LockedHint --value)" = yes ]; then
-    loginctl unlock-session "$session"
 fi
 i=0
 while [ "$(loginctl show-session "$session" -p LockedHint --value)" != no ]; do
@@ -85,6 +94,7 @@ while [ "$(loginctl show-session "$session" -p LockedHint --value)" != no ]; do
     fi
     sleep 0.5; i=$((i + 1))
 done
+trap - 0 HUP INT TERM
 "#
         );
     }
@@ -570,6 +580,58 @@ pub fn launch(path: &std::path::Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unlock_request_precedes_display_and_only_rolls_back_its_own_unlock() {
+        // 子进程仅使用测试函数。模拟无屏时必须先请求解锁，再补屏才会收到解锁回执。
+        let stubs = r#"
+id() { echo demo; }
+ss() { echo LISTEN; }
+systemd-run() { :; }
+sleep() { :; }
+grdctl() { :; }
+sudo() { :; }
+loginctl() {
+    case "$*" in
+        *ActiveSession*) echo 42 ;;
+        *Name*) echo demo ;;
+        *Type*) echo wayland ;;
+        *LockedHint*) if [ "$initial" = no ] || { [ "$mode" = ok ] && [ "${display:-}" = created ]; }; then echo no; else echo yes; fi ;;
+        unlock-session*) echo unlock >&2; requested=yes ;;
+        lock-session*) echo lock >&2 ;;
+    esac
+}
+hb() {
+    if [ "$2" = --has ]; then return 0; fi
+    echo display >&2
+    [ "$initial" = no ] || [ "$requested" = yes ] || return 2
+    [ "$mode" != fail ] || return 1
+    echo created
+}
+requested=no
+"#;
+        for (unlock, initial, mode, code, expected) in [
+            (true, "yes", "ok", 0, "unlock\ndisplay\n"),
+            (true, "yes", "fail", 1, "unlock\ndisplay\nlock\n"),
+            (true, "yes", "timeout", 5, "unlock\ndisplay\n临时虚拟屏已就绪，但等待目标机桌面解锁超时\nlock\n"),
+            (true, "no", "fail", 1, "display\n"),
+            (false, "yes", "ok", 0, ""),
+        ] {
+            let script = prepare_script(3390, unlock);
+            let out = Command::new("/bin/bash")
+                .env_clear()
+                .env("HOME", "/dev/null")
+                .env("PATH", "/dev/null")
+                .env("initial", initial)
+                .env("mode", mode)
+                .arg("-c")
+                .arg(format!("{stubs}\n{script}"))
+                .output()
+                .unwrap();
+            assert_eq!(String::from_utf8_lossy(&out.stderr), expected);
+            assert_eq!(out.status.code(), Some(code));
+        }
+    }
 
     #[test]
     fn parses_grdctl_sections() {

@@ -143,6 +143,8 @@ unlock = true
 
 虚拟屏由目标机的用户级 `hb-rdp-display.service` 持有。重复打开复用同一块屏，RDP 连接期间保持，断开约十分钟或接回并启用物理屏后释放。临时屏使用 PipeWire 协商尺寸，内部管道直接丢弃帧。不会保存画面或修改锁屏设置。
 
+锁屏时，先请求系统解锁，再准备显示输出，最后确认解锁回执。无屏时提前等待回执可能超时，提前申请显示输出也可能被 GNOME 拒绝。若补屏失败或等待回执超时，仅对本次请求解锁的桌面发出回锁请求。
+
 目标机需要 systemd 用户会话、`busctl` 和 `ss`。无屏时还需要支持 `RecordVirtual` 的 Mutter、系统 Python 3 与 PyGObject、PipeWire 和 GStreamer 的 `pipewiresrc`。在 Ubuntu 上可检查 `python3-gi`、`gstreamer1.0-tools`、`gstreamer1.0-pipewire`。启动失败时在目标机查看 `journalctl --user -u hb-rdp-display`。
 
 ## 安卓桌面
