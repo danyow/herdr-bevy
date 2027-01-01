@@ -458,7 +458,7 @@ pub fn load_extra(fleet: &Fleet) -> Extra {
     let patrol = crate::patrol::load_state();
     let mut extra = Extra {
         patrol: (!patrol.is_empty()).then_some(patrol),
-        residue: Some(crate::residue::load_state().1),
+        residue: Some(crate::residue::load_state(fleet).1),
         monitor: Some(MonitorState { data: crate::monitor::overview(fleet), controller }),
         config: crate::config_cmd::config_status().ok(),
         ..Default::default()

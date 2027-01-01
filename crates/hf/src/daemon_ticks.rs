@@ -373,7 +373,7 @@ pub fn residue_tick() -> Result<String, String> {
     if !enabled || !config::load_node().controller {
         return Ok(String::new());
     }
-    if util::now() - residue::load_state().0 < interval as f64 {
+    if util::now() - residue::load_state(&fleet).0 < interval as f64 {
         return Ok(String::new());
     }
     let scanned = (|| -> Result<Vec<residue::DeviceScan>, String> {
@@ -383,7 +383,7 @@ pub fn residue_tick() -> Result<String, String> {
         }
         let catalog = role_catalog::load()?;
         let rows = residue::scan(&fleet, &devices, None, &catalog);
-        residue::save_state(&rows)?;
+        residue::save_state(&fleet, &rows, true)?;
         Ok(rows)
     })();
     let rows = match scanned {

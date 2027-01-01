@@ -128,7 +128,7 @@
   "ctl（ctl-linux） 电脑 接入 hb hc ctl-linux 残留/可回收 未扫描"
  ],
  "roles roles-residue": [
-  "残留盘点 最近扫描：5 分钟前 未完成：mac 筛选：全部",
+  "残留盘点 最近扫描：5 分钟前 未完成：mac 筛选：全部 需处理 1 可回收 1 / 3.9MB",
   [
    "vps 可回收 3.9MB 1.0KB docker:image/x",
    "vps 残留 2.0MB exited docker:container/old 停止 30 天"

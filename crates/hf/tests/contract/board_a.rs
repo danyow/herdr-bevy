@@ -534,7 +534,7 @@ fn roles_views() {
     // 残留盘点：按占用排序、筛选
     p.key("]");
     let text = p.wait("残留盘点  最近扫描：5 分钟前  未完成：mac  筛选：全部");
-    assert!(text.contains("↑↓ 选择  f 筛选  s 只读扫描  y 复制行  Esc 返回"), "{text}");
+    assert!(text.contains("Enter 展开/收起  f 分类  d 设备  t 类型  b 占用  v 风险  0 重置"), "{text}");
     assert_eq!(
         roles_rows(&text, "资源"),
         ["vps 可回收 3.9MB 1.0KB docker:image/x", "vps 残留 2.0MB exited docker:container/old 停止 30 天"]
@@ -553,6 +553,49 @@ fn roles_views() {
     p.wait("代理会话");
     p.key("q");
     assert_eq!(p.exited(10.0), Some(0));
+}
+
+#[test]
+fn roles_inventory_groups_and_filters() {
+    let t = BoardCase::new();
+    let data = json!({"at": now() - 300.0, "rows": [
+        {"device":"retired", "items":[{"device":"retired","resource":"volume:obsolete","category":"residue"}]},
+        {"device":"vps-a", "items":[
+            {"device":"vps-a", "category":"reclaimable","resource":"volume:db-copy","size":2097152},
+            {"device":"vps-a", "category":"reclaimable","resource":"volume:db-test","size":1048576},
+            {"device":"vps-a", "category":"unknown","resource":"unit:manual.service","state":"active"}
+        ]}
+    ]});
+    t.b.write("state/residue.json", &data.to_string());
+    let mut p = roles_board(&t, "roles-residue", &[("HERDR_ENV", "1")]);
+    let text = p.wait("命名卷 · 2 项");
+    assert!(text.contains("可回收 2 / 3.0MB") && !text.contains("obsolete") && !text.contains("db-copy"), "{text}");
+    // 拖选分组只复制，不触发展开。
+    let pos = p.find("命名卷").unwrap();
+    p.drag(pos, (pos.0 + 7, pos.1), true);
+    assert!(wait_osc52(&p, 1, 5.0).last().unwrap().contains("命名卷"));
+    assert!(!p.text().contains("db-copy"));
+    p.key("enter");
+    p.wait("volume:db-test");
+    p.key("down");
+    p.wait("可能含数据");
+    p.key("y");
+    assert!(wait_osc52(&p, 2, 5.0).last().unwrap().contains("volume:db-copy"));
+    p.key("up");
+    p.key("enter");
+    assert!(!p.wait("Enter 展开").contains("volume:db-copy"));
+    for (key, expected) in [("d", "· vps"), ("t", "· 命名卷"), ("b", "· 报零或未知"), ("v", "· 可能含数据")] {
+        p.key(key);
+        p.wait(expected);
+        p.key("0");
+        p.wait("命名卷 · 2 项");
+    }
+    p.key("f");
+    p.wait("无匹配项");
+    p.key("0");
+    p.wait("筛选：全部");
+    p.key("escape");
+    p.key("q");
 }
 
 #[test]

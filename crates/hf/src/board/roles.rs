@@ -4,6 +4,8 @@
 //! 角色目录与最近一次残留扫描（residue.json），不连接设备；s 只读扫描舰队后保存结果。
 //! 矩阵按 Enter 打开角色变更弹层（role_change.rs）。本页不提供清理资源的操作。
 
+mod inventory;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -94,7 +96,7 @@ const MODES: [(&str, &str); 3] = [("matrix", "设备角色"), ("map", "功能对
 pub fn keys_of(mode: &str) -> &'static str {
     match mode {
         "map" => "↑↓ 选择  s 只读扫描  y 复制行  Esc 返回",
-        "residue" => "↑↓ 选择  f 筛选  s 只读扫描  y 复制行  Esc 返回",
+        "residue" => "↑↓ 选择  Enter 展开/收起  f 分类  d 设备  t 类型  b 占用  v 风险  0 重置  s 只读扫描  y 复制行  Esc 返回",
         _ => "↑↓ 选择  Enter 变更角色  s 只读扫描  y 复制行  Esc 返回",
     }
 }
@@ -148,7 +150,7 @@ pub fn load_data() -> RolesData {
     let attempt = || -> Result<RolesData, String> {
         let fleet = config::load_fleet()?;
         let (devices, errors) = roles::load_declared(&fleet)?;
-        let (at, scans) = residue::load_state();
+        let (at, scans) = residue::load_state(&fleet);
         let labels: HashMap<String, String> =
             devices.iter().map(|d| (d.name.clone(), fleet.host(&d.name).map(|h| h.display_name().to_string()).unwrap_or_else(|| d.name.clone()))).collect();
         // 同级按形态、再按显示名（不区分大小写）排序：先算出全序再交给 tree_rows。
@@ -374,6 +376,7 @@ pub struct RolesPage {
     pub details: Vec<Vec<Part>>,
     pub detail: Detail,
     pub scanning: bool,
+    inventory: inventory::Inventory,
     /// 临时覆盖状态行（Enter 时设备声明了不认识的角色），下次重排时清除。
     status_note: Option<String>,
     loading: Option<Bg<RolesData>>,
@@ -396,6 +399,7 @@ impl RolesPage {
             details: Vec::new(),
             detail: Detail::default(),
             scanning: false,
+            inventory: inventory::Inventory::default(),
             status_note: None,
             loading: None,
             scan: None,
@@ -436,7 +440,7 @@ impl RolesPage {
             return note.clone();
         }
         let mode = MODES.iter().find(|(k, _)| *k == self.mode).map(|(_, v)| *v).unwrap_or("");
-        let suffix = if self.mode == "residue" { format!("  筛选：{}", filter_label(self.filter)) } else { String::new() };
+        let suffix = if self.mode == "residue" { format!("  筛选：{}{}", filter_label(self.filter), self.inventory.status(&self.data)) } else { String::new() };
         format!("{mode}  {}{suffix}", self.status())
     }
 
@@ -447,7 +451,7 @@ impl RolesPage {
         self.details.clear();
         let (labels, rows) = match self.mode.as_str() {
             "map" => self.map_rows(),
-            "residue" => self.residue_rows(),
+            "residue" => self.inventory.rows(&self.data, self.filter, &mut self.details),
             _ => self.matrix_rows(),
         };
         // 列宽按内容。
@@ -552,43 +556,6 @@ impl RolesPage {
         (labels, rows)
     }
 
-    fn residue_rows(&mut self) -> (Vec<String>, Vec<Vec<ui::Cell>>) {
-        let labels = ["设备", "分类", "占用", "内存", "状态", "资源", "说明"].map(String::from).to_vec();
-        let mut items: Vec<&residue::Item> = self
-            .data
-            .scans
-            .iter()
-            .flat_map(|s| s.items.iter())
-            .filter(|i| i.category != "active" && (self.filter == "all" || i.category == self.filter))
-            .collect();
-        items.sort_by_key(|i| -(i.size + i.memory));
-        let mut rows = Vec::new();
-        let mut details = Vec::new();
-        for item in items {
-            let cat = residue::category_label(&item.category);
-            rows.push(vec![
-                ui::cell(self.data.label(&item.device)),
-                ui::styled(cat, category_style(&item.category)),
-                ui::cell(if item.size != 0 { residue::human(item.size) } else { String::new() }),
-                ui::cell(if item.memory != 0 { residue::human(item.memory) } else { String::new() }),
-                ui::cell(item.state.clone()),
-                ui::cell(item.resource.clone()),
-                ui::cell(item.note.clone()),
-            ]);
-            let mut text = format!("{}  {}\n分类：{cat}", item.device, item.resource);
-            if !item.owner.is_empty() {
-                text += &format!("  来自角色：{}", item.owner);
-            }
-            if !item.note.is_empty() {
-                text += &format!("\n{}", item.note);
-            }
-            text += "\n这里只显示，不会删除。";
-            details.push(vec![Part::Text(text, Style::default())]);
-        }
-        self.details.extend(details);
-        (labels, rows)
-    }
-
     fn show_detail(&mut self) {
         let parts = self.details.get(self.table.cursor).cloned().unwrap_or_default();
         self.detail.set(parts);
@@ -600,6 +567,7 @@ impl RolesPage {
         }
         let i = FILTERS.iter().position(|f| *f == self.filter).unwrap_or(0);
         self.filter = FILTERS[(i + 1) % FILTERS.len()];
+        self.table.move_to(0);
         self.render_table();
     }
 
@@ -618,7 +586,7 @@ impl RolesPage {
                     return Err(errors.join("；"));
                 }
                 let catalog = role_catalog::load()?;
-                residue::save_state(&residue::scan(&fleet, &devices, None, &catalog))
+                residue::save_state(&fleet, &residue::scan(&fleet, &devices, None, &catalog), true)
             };
             if let Err(e) = run() {
                 error = e;
@@ -696,6 +664,18 @@ impl Layer for RolesPage {
     fn key(&mut self, k: &KeyEvent, cx: &mut Cx) -> bool {
         let before = self.table.cursor;
         match k.code {
+            KeyCode::Enter if self.mode == "residue" => {
+                if self.inventory.toggle(before) {
+                    self.render_table();
+                }
+            }
+            KeyCode::Char(c @ ('d' | 't' | 'b' | 'v' | '0')) if self.mode == "residue" => {
+                if c == '0' { self.filter = "all"; }
+                self.inventory.cycle(c, &self.data);
+                self.table.move_to(0);
+                self.table.hscroll = 0;
+                self.render_table();
+            }
             KeyCode::Enter => self.open_change(cx),
             KeyCode::Char('f') => self.next_filter(),
             KeyCode::Char('s') => self.start_scan(),

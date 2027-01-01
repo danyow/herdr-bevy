@@ -92,6 +92,11 @@ for dir in /etc/systemd/system "$HOME/.config/systemd/user"; do
     printf 'unit\t%s\t%s\n' "$u" "${s:-unknown}"
   done
 done
+# 纯扩展状态目录不能当成整套成员环境。若混有其他状态，仍按原规则核对。
+state="$HOME/.local/state/hb"
+if [ -d "$state/ext" ] && [ "$(ls -A "$state" 2>/dev/null)" = ext ]; then
+  printf 'extonly\t1\n'
+fi
 for p in /opt/* /etc/hf-* "$HOME/.config/hb" "$HOME/.local/state/hb"; do
   [ -e "$p" ] || continue
   kb=$(limit 6 du -sk "$p" 2>/dev/null | awk '{print $1}')
@@ -217,6 +222,7 @@ fn size_of(value: Option<&Value>) -> i64 {
 
 #[derive(Default)]
 struct Raw {
+    ext_only: bool,
     docker: String,
     df: Map<String, Value>,
     /// 名称 → (状态, 结束时间, 镜像, 卷)
@@ -250,6 +256,7 @@ fn parse(text: &str) -> Raw {
         match (parts[0], parts.len()) {
             ("disk", 3) if digits(parts[1]) && digits(parts[2]) => out.disk = Some((parts[1].parse().unwrap_or(0), parts[2].parse().unwrap_or(0))),
             ("memory", 3) if digits(parts[1]) && digits(parts[2]) => out.memory = Some((parts[1].parse().unwrap_or(0), parts[2].parse().unwrap_or(0))),
+            ("extonly", 2) => out.ext_only = parts[1] == "1",
             ("docker", 2) => out.docker = parts[1].into(),
             ("dockerdf", n) if n >= 2 => {
                 if let Ok(data) = serde_json::from_str::<Value>(&parts[1..].join("\t")) {
@@ -364,7 +371,7 @@ fn expected_roles(fleet: &Fleet, devices: &Devices, name: &str) -> Vec<String> {
 }
 
 /// 舰队配置里登记在这台宿主机上的 Docker 容器和服务单元，它们都算在用。
-fn hosted_containers(fleet: &Fleet, name: &str) -> Vec<String> {
+fn hosted_resources(fleet: &Fleet, name: &str, raw: &Raw) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut push = |s: String| {
         if !out.contains(&s) {
@@ -387,6 +394,15 @@ fn hosted_containers(fleet: &Fleet, name: &str) -> Vec<String> {
                 push(format!("unit:{u}"));
             }
         }
+    }
+    // 按需服务停止后仍需要挂载卷。只跟随已登记的容器，不凭卷名推断。
+    for (container, _, _, _, volumes) in &raw.inspect {
+        if out.contains(&format!("container:{container}")) {
+            out.extend(volumes.iter().map(|v| format!("volume:{v}")));
+        }
+    }
+    if raw.ext_only && fleet.node(name).is_none() {
+        out.push("path:~/.local/state/hb".into());
     }
     out
 }
@@ -701,7 +717,7 @@ pub fn scan(fleet: &Fleet, devices: &Devices, names: Option<&[String]>, catalog:
             raw.paths.retain(|(p, _)| !p.starts_with("/opt/"));
         }
         let roles = expected_roles(fleet, devices, name);
-        let mut hosted = hosted_containers(fleet, name);
+        let mut hosted = hosted_resources(fleet, name, &raw);
         let ext = crate::ext::inventory(name, &roles);
         hosted.extend(ext.protected);
         raw.extra = ext.inventory;
@@ -729,30 +745,45 @@ fn state_file() -> std::path::PathBuf {
     paths::state_dir().join("residue.json")
 }
 
-pub fn load_state() -> (f64, Vec<DeviceScan>) {
+/// 以正式登记名为准，保留纯 SSH 主机，排除已退役或改名的历史行。
+pub fn load_state(fleet: &Fleet) -> (f64, Vec<DeviceScan>) {
     let Ok(text) = std::fs::read_to_string(state_file()) else { return (0.0, vec![]) };
-    let Ok(data) = serde_json::from_str::<Value>(&text) else { return (0.0, vec![]) };
+    decode_state(fleet, &text)
+}
+
+fn decode_state(fleet: &Fleet, text: &str) -> (f64, Vec<DeviceScan>) {
+    let Ok(data) = serde_json::from_str::<Value>(text) else { return (0.0, vec![]) };
     let Some(obj) = data.as_object() else { return (0.0, vec![]) };
     let mut rows = Vec::new();
-    for row in obj.get("rows").and_then(Value::as_array).into_iter().flatten() {
+    let Some(cached) = obj.get("rows").and_then(Value::as_array) else { return (0.0, rows) };
+    for row in cached {
         match DeviceScan::from_json(row) {
-            Some(r) => rows.push(r),
+            Some(r) if fleet.host(&r.device).is_some() => rows.push(r),
+            Some(_) => continue,
             None => return (0.0, vec![]),
         }
     }
-    (obj.get("at").and_then(Value::as_f64).unwrap_or(0.0), rows)
+    let at = if !cached.is_empty() && rows.is_empty() { 0.0 } else { obj.get("at").and_then(Value::as_f64).unwrap_or(0.0) };
+    (at, rows)
 }
 
-/// 按设备合并保存最近结果；扫描失败的设备保留错误，不显示成干净。
-pub fn save_state(rows: &[DeviceScan]) -> Result<(), String> {
-    let (_, previous) = load_state();
-    let mut merged: Vec<DeviceScan> = previous;
-    for row in rows {
+/// 全量扫描不继承旧结果。单机扫描只替换本次目标，包括维护、离线等错误行。
+fn merge_scans(fleet: &Fleet, previous: Vec<DeviceScan>, rows: &[DeviceScan], full: bool) -> Vec<DeviceScan> {
+    let mut merged = if full { Vec::new() } else { previous };
+    for row in rows.iter().filter(|r| fleet.host(&r.device).is_some()) {
         match merged.iter_mut().find(|r| r.device == row.device) {
             Some(slot) => *slot = row.clone(),
             None => merged.push(row.clone()),
         }
     }
+    merged
+}
+
+pub fn save_state(fleet: &Fleet, rows: &[DeviceScan], full: bool) -> Result<(), String> {
+    // 只锁住读、合并和原子写入，避免并行的单机扫描覆盖彼此。
+    let _lock = util::lock_exclusive(&state_file().with_extension("lock"), true).map_err(|e| e.to_string())?;
+    let previous = if full { Vec::new() } else { load_state(fleet).1 };
+    let merged = merge_scans(fleet, previous, rows, full);
     let payload = json!({"at": now(), "rows": merged.iter().map(DeviceScan::to_json).collect::<Vec<_>>()});
     util::atomic_write(&state_file(), pyjson::dumps(&payload).as_bytes(), 0o600).map_err(|e| util::os_error(&e, None))
 }
@@ -915,6 +946,43 @@ pub fn clean(fleet: &Fleet, devices: &Devices, name: &str, resources: &[String],
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cache_follows_registered_names_and_keeps_errors() {
+        // 旧登记名即使被用作别名也不能继承历史盘点。
+        let raw = config::parse_text("[nodes.new]\n[node_aliases]\nnew = 'old'\n[ssh_hosts.remote]\nhost = 'example.org'\n").unwrap();
+        let fleet = config::parse_fleet(raw, false).unwrap();
+        assert_eq!(fleet.host_by_name("old").unwrap().name, "new");
+        assert_eq!(decode_state(&fleet, r#"{"at":42,"rows":[]}"#).0, 42.0);
+        let row = |name: &str, error: &str| DeviceScan { device: name.into(), error: error.into(), ..Default::default() };
+        let data = json!({"at": 42, "rows": [row("old", "").to_json(), row("new", "").to_json(), row("remote", "离线").to_json()]});
+        let (at, previous) = decode_state(&fleet, &data.to_string());
+        assert_eq!(at, 42.0);
+        assert_eq!(previous.len(), 2);
+        let fresh = [row("new", "维护中")];
+        let one = merge_scans(&fleet, previous.clone(), &fresh, false);
+        assert_eq!((&*one[0].error, &*one[1].error), ("维护中", "离线"));
+        let all = merge_scans(&fleet, previous, &fresh, true);
+        assert_eq!(all.len(), 1);
+        let stale = json!({"at": 42, "rows": [row("old", "").to_json()]});
+        assert_eq!(decode_state(&fleet, &stale.to_string()).0, 0.0);
+    }
+
+    #[test]
+    fn protect_only_declared_mounts_and_ssh_extension_state() {
+        // 自管容器和混有其他文件的目录仍进入人工复核。
+        let cfg = "[nodes.pc]\n[ssh_hosts.remote]\nhost='example.org'\n[ssh_hosts.remote.services.web]\nport=8080\ndocker_container='web'";
+        let fleet = config::parse_fleet(config::parse_text(cfg).unwrap(), false).unwrap();
+        let mut raw = parse("extonly\t1\ninspect\t/web\texited\t-\timg\tdata,\ninspect\t/test\trunning\t-\timg\tother,");
+        let resources = hosted_resources(&fleet, "remote", &raw);
+        assert!(resources.contains(&"volume:data".into()));
+        assert!(!resources.contains(&"volume:other".into()));
+        let state = "path:~/.local/state/hb".to_string();
+        assert!(resources.contains(&state));
+        assert!(!hosted_resources(&fleet, "pc", &raw).contains(&state));
+        raw.ext_only = false;
+        assert!(!hosted_resources(&fleet, "remote", &raw).contains(&state));
+    }
 
     #[test]
     fn sizes_and_dates() {

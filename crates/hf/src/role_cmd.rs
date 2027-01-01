@@ -462,7 +462,10 @@ fn with_devices(action: &str, m: &crate::args::Matches) -> Run {
             proceed();
             let catalog = role_catalog::load()?;
             let rows = residue::scan(&fleet, &devices, names.as_deref(), &catalog);
-            residue::save_state(&rows)?;
+            // 草稿仅用于比较，不把模拟归属写回正式看板。
+            if m.value("draft").is_none() {
+                residue::save_state(&fleet, &rows, names.is_none())?;
+            }
             if m.flag("json") {
                 println!("{}", pyjson::dumps_indent(&residue::to_json(&rows), 2));
             } else {
@@ -765,7 +768,7 @@ fn run_init_step(step: &str, device: &Device, local: &str) -> Result<bool, Fail>
 fn sync_run(fleet: &Fleet, devices: &Devices, targets: &[String], findings: &[Finding], m: &crate::args::Matches) -> Run {
     let _ = fleet;
     let (apply, confirm) = (m.flag("apply"), m.flag("confirm"));
-    let (_, scans) = residue::load_state();
+    let (_, scans) = residue::load_state(fleet);
     let mut plans = Vec::new();
     for name in targets {
         let Some(device) = roles::find(devices, name) else { continue };

@@ -855,6 +855,7 @@
    "monitor.json",
    "patrol.json",
    "residue.json",
+   "residue.lock",
    "routes.json",
    "routes.lock",
    "ssh-logins.json",
