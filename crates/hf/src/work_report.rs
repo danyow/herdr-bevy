@@ -5,7 +5,7 @@ use serde_json::Value;
 use crate::config::truthy;
 use crate::pyos::{self, py_str};
 
-pub const COLUMNS: [&str; 11] = ["名称", "分支", "合并", "改动", "未推送", "磁盘(可重建)", "内存", "创建", "最近活跃", "状态", "建议"];
+pub const COLUMNS: [&str; 11] = ["名称", "分支", "合并", "改动", "未推送", "磁盘(忽略项)", "内存", "创建", "最近活跃", "状态", "建议"];
 const LIMITS: [usize; 11] = [44, 36, 18, 5, 6, 14, 7, 11, 18, 14, 18];
 pub const SORTS: [&str; 5] = ["active", "created", "mem", "name", "size"];
 
@@ -341,6 +341,13 @@ pub fn detail(t: &Value, sessions: &[Value], now: f64) -> String {
         let note = m.get("note").filter(|v| truthy(v)).map(py_str).unwrap_or_default();
         lines.push(format!("外部登记   {key} {} {note}", get_text(m, "status", "None")));
     }
+    // 忽略项可能包含手写资料，不能仅凭目录大小推断为可重建。
+    if let Some(paths) = t.get("ignored_paths") {
+        lines.push(format!("忽略项示例 {paths}"));
+    }
+    if let Some(e) = t.get("registry_error") {
+        lines.push(format!("登记错误   {}", py_str(e)));
+    }
     if flag(t, "error") {
         lines.push(format!("检查错误   {}", py_str(&t["error"])));
     }
@@ -383,7 +390,7 @@ pub fn detail(t: &Value, sessions: &[Value], now: f64) -> String {
     }
     if t.get("disk_bytes").is_some_and(|v| !v.is_null()) {
         lines.push(format!(
-            "磁盘      {}，其中被忽略(可重建) {}，统计于 {}",
+            "磁盘      {}，其中 Git 忽略项 {}，统计于 {}",
             size(t.get("disk_bytes")),
             size(t.get("ignored_bytes")),
             ago(t.get("disk_at"), now)

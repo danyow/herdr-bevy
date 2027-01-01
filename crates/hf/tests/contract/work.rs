@@ -629,3 +629,54 @@ fn work() {
     }
     snap.finish();
 }
+
+/// 用真实票据覆盖预览与执行之间的变动，任何保护命中都不能移走目录。
+#[test]
+fn cleanup_rechecks_local_guards() {
+    if Command::new("git").arg("--version").output().is_err() {
+        return;
+    }
+    let w = Work::setup();
+    let tree = w.work.join("wt/中文树");
+    let registry = w.work.join("registry.json");
+    let preview = || {
+        let out = w.hf(&["work".into(), "cleanup-preview".into(), p(&tree).into()], "");
+        assert_eq!(out.code, 0, "{}", out.stderr);
+        serde_json::from_str::<Value>(&out.stdout).unwrap()
+    };
+    let ticket = || {
+        let result = preview();
+        assert_eq!(result["reasons"], json!([]), "{result}");
+        result["token"].as_str().unwrap().to_string()
+    };
+    let blocked = |token: String, why: &str| {
+        let out = w.hf(&["work".into(), "cleanup-apply".into(), token], "");
+        assert_eq!(out.code, 1, "{}", out.stdout);
+        assert!(out.stdout.contains(why), "{}", out.stdout);
+        assert!(tree.join("a.txt").is_file());
+    };
+
+    let token = ticket();
+    // 同一个路径的普通登记不能覆盖保留记录。
+    let data = json!({"a": {"worktree": tree, "status": "retained"}, "b": {"worktree": tree, "status": "open"}});
+    fs::write(&registry, data.to_string()).unwrap();
+    assert!(preview()["reasons"].to_string().contains("登记保留"));
+    blocked(token, "登记保留");
+    fs::write(&registry, "{").unwrap();
+    assert!(preview()["reasons"].to_string().contains("无法解析保留登记表"));
+    fs::write(&registry, "{}").unwrap();
+
+    let token = ticket();
+    git(&w.b, &w.work.join("proj"), &["worktree", "lock", p(&tree)], &[]);
+    blocked(token, "已锁定");
+    git(&w.b, &w.work.join("proj"), &["worktree", "unlock", p(&tree)], &[]);
+
+    let token = ticket();
+    fs::create_dir(tree.join("build")).unwrap();
+    let note = tree.join("build/手写 记录.txt");
+    fs::write(&note, b"").unwrap();
+    let result = preview();
+    assert_eq!(result["tree"]["ignored_summary"], json!({"count": 1, "bytes": 0, "examples": ["build/手写 记录.txt"]}));
+    blocked(token, "Git 忽略项");
+    assert!(note.exists());
+}

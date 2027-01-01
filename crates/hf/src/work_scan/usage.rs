@@ -29,18 +29,61 @@ impl OpenFiles {
         let parents = procs.iter().map(|p| (p.pid, p.ppid)).collect();
         let mut files = Self::default();
         for p in procs.iter().filter(|p| !is_own(p.pid, &parents)) {
-            let Ok(entries) = std::fs::read_dir(format!("/proc/{}/fd", p.pid)) else {
-                continue;
-            };
-            for fd in entries.flatten() {
-                if let Ok(path) = std::fs::read_link(fd.path()) {
-                    if path.is_absolute() {
-                        files.0.entry(path).or_insert(p.pid);
-                    }
+            if let Err(e) = files.collect_pid(p.pid) {
+                // 进程已退出，或系统隔离导致工作目录也不可见时，沿用进程归属检查的边界。
+                if e.kind() == std::io::ErrorKind::NotFound || e.raw_os_error() == Some(libc::ESRCH)
+                    || (e.kind() == std::io::ErrorKind::PermissionDenied && p.cwd.is_none() && p.readable && !p.command.is_empty())
+                {
+                    continue;
                 }
+                return Err("无法核实进程打开的文件或内存映射");
             }
         }
         Ok(files)
+    }
+
+    /// 关闭描述符后映射仍可存活，两个来源都要检查。短命描述符消失不影响其余结果。
+    #[cfg(not(target_os = "macos"))]
+    fn collect_pid(&mut self, pid: i64) -> std::io::Result<()> {
+        let base = PathBuf::from(format!("/proc/{pid}"));
+        // 一个来源受权限限制时仍采集另一个来源，避免丢失原本能看见的文件。
+        let maps = self.collect_maps(pid, &base);
+        let fds = self.collect_fds(pid, &base);
+        maps.and(fds)
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    fn collect_maps(&mut self, pid: i64, base: &Path) -> std::io::Result<()> {
+        use std::os::unix::ffi::OsStrExt;
+        let maps = std::fs::read(base.join("maps"))?;
+        for line in maps.split(|b| *b == b'\n') {
+            // 前五列不含斜杠，路径从第一个斜杠开始，不能按空格切分文件名。
+            let Some(start) = line.iter().position(|b| *b == b'/') else { continue };
+            let raw = &line[start..];
+            let path = Path::new(std::ffi::OsStr::from_bytes(raw));
+            if !self.0.contains_key(path) {
+                self.0.insert(path.to_owned(), pid);
+                // procfs 会把换行显示为反斜线加 012，与字面文件名两种解释均保护。
+                if raw.windows(4).any(|w| w == br"\012") {
+                    self.0.entry(PathBuf::from(path.to_string_lossy().replace(r"\012", "\n"))).or_insert(pid);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    fn collect_fds(&mut self, pid: i64, base: &Path) -> std::io::Result<()> {
+        for fd in std::fs::read_dir(base.join("fd"))? {
+            let result = fd.and_then(|entry| std::fs::read_link(entry.path()));
+            match result {
+                Ok(path) if path.is_absolute() => { self.0.entry(path).or_insert(pid); }
+                Ok(_) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(())
     }
 
     /// macOS 无 procfs，一次读取当前用户的工作目录、映射及文件，避免为每个工作树分别调用。
@@ -142,6 +185,29 @@ mod tests {
             assert_eq!(files.holder(dir), None, "{dir}");
         }
         assert_eq!(files.holder("/tree/d"), Some(99999999));
+    }
+
+    /// 使用本进程的真实映射验证底层读取，绕过上层主动排除自己的规则。
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn closed_descriptor_still_mapped() {
+        use std::os::fd::AsRawFd;
+        let tmp = crate::util::TempDir::new().unwrap();
+        let root = std::fs::canonicalize(&tmp.0).unwrap().join("有 空格\n目录");
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join("data");
+        std::fs::write(&path, b"x").unwrap();
+        let file = std::fs::File::open(&path).unwrap();
+        // 映射只读的一个字节，关闭文件后一直保留到完成采样。
+        let addr = unsafe { libc::mmap(std::ptr::null_mut(), 1, libc::PROT_READ, libc::MAP_PRIVATE, file.as_raw_fd(), 0) };
+        assert_ne!(addr, libc::MAP_FAILED);
+        drop(file);
+        let mut files = OpenFiles::default();
+        let pid = std::process::id() as i64;
+        let result = files.collect_pid(pid);
+        unsafe { libc::munmap(addr, 1) };
+        result.unwrap();
+        assert_eq!(files.holder(root.to_str().unwrap()), Some(pid));
     }
 
     /// 真实进程：自己启动的子进程不算，交给 init 收养的外部进程要算。

@@ -30,8 +30,8 @@ const SORTS: [&str; 5] = ["active", "size", "mem", "created", "name"];
 const HISTORY_LIMIT: usize = 40;
 const SEARCH_PLACEHOLDER: &str = "搜索：多个词用空格分开，需全部命中；Enter 完成，Esc 清除";
 // 任务行取成员里最需要关注的建议。
-const ADVICE_ORDER: [&str; 11] =
-    ["有未提交!", "未合入且未推送!", "目录缺失", "进行中", "有未提交(已合入)", "待合并/已放弃?", "合并未知", "登记保留", "已合入", "可回收", "登记已移除"];
+const ADVICE_ORDER: [&str; 14] =
+    ["有未提交!", "未合入且未推送!", "目录缺失", "进行中", "有未提交(已合入)", "待合并/已放弃?", "合并未知", "检查失败", "登记保留", "已锁定", "有忽略项", "已合入", "可回收", "登记已移除"];
 
 fn sort_label(sort: &str) -> &'static str {
     match sort {
@@ -51,8 +51,8 @@ fn advice_style(advice: &str) -> Style {
         "进行中" => ui::fg(Color::Yellow),
         "有未提交!" | "未合入且未推送!" => ui::fg(Color::Red).add_modifier(Modifier::BOLD),
         "有未提交(已合入)" | "待合并/已放弃?" => ui::fg(orange),
-        "登记保留" => ui::fg(Color::Magenta),
-        "目录缺失" => ui::fg(Color::Red),
+        "登记保留" | "已锁定" | "有忽略项" => ui::fg(Color::Magenta),
+        "目录缺失" | "检查失败" => ui::fg(Color::Red),
         _ => Style::default(),
     }
 }

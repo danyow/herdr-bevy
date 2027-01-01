@@ -1,6 +1,6 @@
 //! 工作树清理：可复查的删除预览，执行前重新读取全部阻止条件，规则不放宽。
 //!
-//! 阻止条件：主工作树、锁定、任何改动、检查失败、目录内嵌其他工作树、归属进程、无法判定的进程、
+//! 阻止条件：主工作树、锁定、登记保留、忽略项、任何改动、检查失败、目录内嵌其他工作树、归属进程、无法判定的进程、
 //! hc 或 Herdr 不可访问、活动窗格或终端停在目录里、活动会话近期在此操作、目录缺失、没有合并证据、
 //! 目标不是远端跟踪分支、远端目标无法证明仍包含 HEAD。删除只移走目录并注销这一个工作树，分支保留。
 
@@ -116,6 +116,28 @@ pub struct Assessment {
     pub ignored: Vec<Value>,
 }
 
+/// 预览只统计文件名和逻辑大小，不跟随符号链接。统计失败也不能解除保护。
+fn ignored_summary(path: &str) -> Result<Value, String> {
+    let raw = scan::git(path, &["ls-files", "--others", "--ignored", "--exclude-standard", "-z"], 15.0)?;
+    let mut count = 0;
+    let mut bytes = 0u64;
+    let mut examples = Vec::new();
+    for name in raw.split('\0').filter(|p| !p.is_empty()) {
+        let meta = std::fs::symlink_metadata(Path::new(path).join(name)).map_err(|e| e.to_string())?;
+        count += 1;
+        bytes = bytes.saturating_add(meta.len());
+        if examples.len() < 3 {
+            examples.push(name);
+        }
+    }
+    Ok(json!({"count": count, "bytes": bytes, "examples": examples}))
+}
+
+/// 一个路径可能有多份外部登记，按采集时相同的规范路径匹配。
+fn retained(path: &str, settings: &Settings) -> Result<bool, String> {
+    Ok(scan::registry(&settings.retain_registries)?.iter().any(|(p, record)| p == path && scan::is_retained(record)))
+}
+
 /// 读取即时证据，不用采集结果授权删除（cleanup.assess）。
 pub fn assess(path: &str, fetch: bool, memo: &Shared, settings: &Settings) -> Result<Assessment, String> {
     let path = pyos::resolve(path);
@@ -177,8 +199,25 @@ pub fn assess(path: &str, fetch: bool, memo: &Shared, settings: &Settings) -> Re
     let processes: Vec<Value> = found.trees.get(&path).into_iter().flatten().map(|p| Value::Object(scan::process_keys(p))).collect();
     t.insert("processes".into(), Value::Array(processes.clone()));
     t.insert("process_unknown".into(), json!(!found.unknown.is_empty()));
-    let flag = |k: &str| t.get(k).is_some_and(truthy);
     let mut reasons: Vec<String> = Vec::new();
+    match retained(&path, settings) {
+        Ok(true) => {
+            reasons.push("工作树已登记保留".into());
+            t.insert("retained".into(), json!({"status": "retained"}));
+        }
+        Err(e) => reasons.push(e),
+        Ok(false) => {}
+    }
+    if t.contains_key("ignored_paths") {
+        match ignored_summary(&path) {
+            Ok(summary) if summary["count"] != 0 => {
+                reasons.push(format!("存在 Git 忽略项，共 {} 项，{}，例如 {}", summary["count"], work_report::size(summary.get("bytes")), summary["examples"]));
+                t.insert("ignored_summary".into(), summary);
+            }
+            _ => reasons.push(format!("存在 Git 忽略项，无法完整统计，匹配路径 {}", t["ignored_paths"])),
+        }
+    }
+    let flag = |k: &str| t.get(k).is_some_and(truthy);
     if flag("main") {
         reasons.push("主工作树".into());
     }
@@ -294,6 +333,12 @@ pub fn assess(path: &str, fetch: bool, memo: &Shared, settings: &Settings) -> Re
     let mut finger = serde_json::Map::new();
     for k in ["path", "head", "branch", "files", "missing", "locked", "merge_state"] {
         finger.insert(k.into(), t.get(k).cloned().unwrap_or(Value::Null));
+    }
+    // 不把未设置的可选字段写进指纹，保留干净工作树的票据格式。
+    for k in ["retained", "ignored_paths", "ignored_summary"] {
+        if let Some(v) = t.get(k) {
+            finger.insert(k.into(), v.clone());
+        }
     }
     let digest = Sha256::digest(pyjson::dumps_ascii_sorted(&Value::Object(finger)).as_bytes());
     let fingerprint = digest.iter().map(|b| format!("{b:02x}")).collect();
@@ -548,8 +593,26 @@ pub fn apply(token: &str, fetch: bool, memo: Option<&Shared>, settings: &Setting
     // 远端核验和批量队列可能耗时，真正移动目录前不能只用批次开始时的文件快照。
     let now = scan::proc_scan();
     let files = scan::usage::OpenFiles::collect(&now)?;
-    if files.holder(&tree_path).is_some() || now.iter().any(|p| p.cwd.as_ref().is_some_and(|dir| Path::new(dir).starts_with(&tree_path))) {
-        return Err("目录已有进程或打开文件，已停止清理".into());
+    // 批次等待期间，父树也可能新启动任务。对目标与登记中的父树使用同一份新采样。
+    let mut protected = vec![tree_path.clone()];
+    if let Some(listed) = memo.listed.lock().unwrap().as_ref() {
+        protected.extend(listed.iter().flat_map(|(_, es)| es.iter().map(resolved))
+            .filter(|p| *p != tree_path && Path::new(&tree_path).starts_with(p)));
+    }
+    let active = scan::attribute(&now, &protected, &settings.build_processes);
+    if !active.unknown.is_empty() || protected.iter().any(|p| files.holder(p).is_some() || active.trees.get(p).is_some_and(|v| !v.is_empty())) {
+        return Err("目录或上级工作树存在进程占用，或无法确认占用情况，已停止清理".into());
+    }
+    // 批量共享的 Git 登记和状态可能早于远端核对，移走前再检查一次锁、分支和本地内容。
+    let entries = scan::worktrees(&repo)?;
+    let entry = entries.iter().skip(1).find(|e| resolved(e) == tree_path).ok_or("附属工作树登记已变化")?;
+    let branch = entry.get("branch").and_then(Value::as_str).unwrap_or("detached");
+    if entry.get("locked").is_some_and(truthy) || entry.get("HEAD") != current.tree.get("head")
+        || branch.strip_prefix("refs/heads/").unwrap_or(branch) != text(&current.tree, "branch")
+        || entries.iter().any(|e| resolved(e).starts_with(&format!("{tree_path}/")))
+        || !scan::tree_status(&tree_path)?.is_empty() || retained(&tree_path, settings)?
+    {
+        return Err("工作树内容、登记或锁定状态已变化，已停止清理".into());
     }
     let trash = match remove_worktree(&repo, &tree_path, &settings.roots) {
         Ok(t) => t,

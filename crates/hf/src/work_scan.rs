@@ -53,6 +53,11 @@ fn seconds(timeout: f64) -> String {
 
 /// 执行命令；失败时返回说明。
 pub fn run(argv: &[String], timeout: f64, input: Option<&str>) -> Result<String, String> {
+    run_checked(argv, timeout, input, false)
+}
+
+/// Git 在无法遍历目录时可能成功退出并只写警告，清理检查不能把这种情况当作干净。
+fn run_checked(argv: &[String], timeout: f64, input: Option<&str>, strict: bool) -> Result<String, String> {
     use std::io::Write;
     use std::process::{Command, Stdio};
     let mut child = match Command::new(&argv[0])
@@ -87,7 +92,7 @@ pub fn run(argv: &[String], timeout: f64, input: Option<&str>) -> Result<String,
             return Err(format!("Command '{}' timed out after {} seconds", list_repr(argv), seconds(timeout)));
         }
     };
-    if !output.status.success() {
+    if !output.status.success() || (strict && !output.stderr.is_empty()) {
         let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
         let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
         let msg = if !stderr.is_empty() {
@@ -365,6 +370,16 @@ pub fn inspect_tree(repo: &RepoInfo, entry: &Obj, main_path: &str, previous: Opt
     t
 }
 
+/// 仅列出直接匹配的忽略项，大型构建目录不在每次采集时逐文件展开。
+pub(crate) fn tree_status(path: &str) -> Result<String, String> {
+    if work::foreign_mount(path) {
+        return Err(work::FOREIGN.into());
+    }
+    let mut argv = work::safe_git(path);
+    argv.extend(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored=matching"].map(str::to_owned));
+    run_checked(&argv, 15.0, None, true)
+}
+
 fn inspect_more(t: &mut Obj, repo: &RepoInfo, path: &str, previous: &Obj, ctx: Option<&RepoContext>) -> Result<(), String> {
     let owned;
     let ctx = match ctx {
@@ -374,7 +389,7 @@ fn inspect_more(t: &mut Obj, repo: &RepoInfo, path: &str, previous: &Obj, ctx: O
             &owned
         }
     };
-    let raw = git(path, &["status", "--porcelain=v1", "-z", "--untracked-files=all"], 15.0)?;
+    let raw = tree_status(path)?;
     let raw: Vec<&str> = raw.split('\0').collect();
     let mut files = Vec::new();
     let mut i = 0;
@@ -386,6 +401,14 @@ fn inspect_more(t: &mut Obj, repo: &RepoInfo, path: &str, previous: &Obj, ctx: O
         }
         let status: String = x.chars().take(2).collect();
         let rest: String = x.chars().skip(3).collect();
+        if status == "!!" {
+            // 只保留少量示例，忽略文件与普通未提交改动分开统计。
+            let examples = t.entry("ignored_paths").or_insert_with(|| json!([])).as_array_mut().unwrap();
+            if examples.len() < 3 {
+                examples.push(json!(rest));
+            }
+            continue;
+        }
         if status.contains('R') || status.contains('C') {
             i += 1;
         }
@@ -479,7 +502,13 @@ fn advise(t: &Obj, now: f64, reclaim_hours: f64) -> &'static str {
         return "进行中";
     }
     let ok = eligible(t);
-    if t.get("retained").and_then(|r| r.get("status")).and_then(Value::as_str) == Some("retained") {
+    if flag(t, "locked") {
+        return "已锁定";
+    }
+    if flag(t, "registry_error") || flag(t, "error") || flag(t, "process_unknown") {
+        return "检查失败";
+    }
+    if t.get("retained").is_some_and(is_retained) {
         return "登记保留";
     }
     if flag(t, "files") {
@@ -493,6 +522,9 @@ fn advise(t: &Obj, now: f64, reclaim_hours: f64) -> &'static str {
             return "未合入且未推送!";
         }
         return "待合并/已放弃?";
+    }
+    if flag(t, "ignored_paths") {
+        return "有忽略项";
     }
     let last = t.get("last_active_at").filter(|v| truthy(v)).and_then(|v| num(Some(v))).unwrap_or(0.0);
     if now - last >= reclaim_hours * 3600.0 { "可回收" } else { "已合入" }
@@ -541,14 +573,22 @@ pub fn derive(t: &mut Obj, now: f64, active_minutes: f64, reclaim_hours: f64) {
     t.insert("advice".into(), json!(advice));
 }
 
+/// 只有显式保留的记录会阻止清理，普通未结案记录仍用于展示。
+pub(crate) fn is_retained(record: &Value) -> bool {
+    record.get("status").and_then(Value::as_str) == Some("retained")
+}
+
 /// 外部工具（如 mr-agent）的临时工作树登记表，按规范路径索引未结案记录。
-pub fn registry(paths: &[String]) -> Vec<(String, Value)> {
+pub fn registry(paths: &[String]) -> Result<Vec<(String, Value)>, String> {
     let mut found: Vec<(String, Value)> = Vec::new();
     for path in paths {
-        let Ok(text) = std::fs::read_to_string(pyos::expanduser(path)) else { continue };
-        let Ok(Value::Object(data)) = serde_json::from_str::<Value>(&text) else { continue };
+        let text = std::fs::read_to_string(pyos::expanduser(path)).map_err(|e| format!("无法读取保留登记表 {path}：{e}"))?;
+        let data = serde_json::from_str::<Obj>(&text).map_err(|e| format!("无法解析保留登记表 {path}：{e}"))?;
         for (key, v) in data {
             let Some(o) = v.as_object() else { continue };
+            if is_retained(&v) && o.get("worktree").and_then(Value::as_str).is_none_or(str::is_empty) {
+                return Err(format!("保留登记表 {path} 中的 {key} 缺少工作树路径"));
+            }
             if !o.get("worktree").is_some_and(truthy) || o.get("status").and_then(Value::as_str) == Some("cleaned") {
                 continue;
             }
@@ -557,12 +597,14 @@ pub fn registry(paths: &[String]) -> Vec<(String, Value)> {
             let item = json!({"key": key, "iid": g("iid"), "status": g("status"), "url": g("project_url"), "branch": g("branch"), "note": note});
             let real = pyos::resolve(&py_str(&o["worktree"]));
             match found.iter_mut().find(|(p, _)| *p == real) {
-                Some(e) => e.1 = item,
+                // 同一路径可能由多个工具登记，任一保留记录优先。
+                Some(e) if !is_retained(&e.1) => e.1 = item,
+                Some(_) => {}
                 None => found.push((real, item)),
             }
         }
     }
-    found
+    Ok(found)
 }
 
 /// 扫描根下不含任何已登记工作树的目录，以及登记表里目录已不存在的记录。
@@ -625,7 +667,7 @@ fn du(path: &str) -> Result<i64, String> {
     Ok(py_int(first)? * DU_UNIT)
 }
 
-/// 总量与顶层目录明细，标出被 gitignore 忽略、可重建的条目。
+/// 总量与顶层目录明细，标出被 gitignore 忽略的条目。
 fn disk_detail(path: &str) -> Result<(i64, Vec<(String, i64, bool)>), String> {
     let depth = if cfg!(target_os = "macos") { "-d1" } else { "--max-depth=1" };
     let out = run(&nice([DU, &[depth, "--", path]].concat().into_iter().map(String::from).collect()), 1800.0, None)?;
@@ -1986,7 +2028,9 @@ fn hot(previous: &Obj, entry: &Obj, now: f64, idle: f64) -> bool {
     };
     let branch = branch.strip_prefix("refs/heads/").unwrap_or(&branch);
     let session_at = previous.get("session_at").filter(|v| truthy(v)).and_then(|v| num(Some(v)));
-    flag(previous, "active_now")
+    // 旧版本缓存没有核查忽略项，候选树每轮重新确认，避免复用过时的可回收结论。
+    previous.get("advice").and_then(Value::as_str) == Some("可回收")
+        || flag(previous, "active_now")
         || flag(previous, "pane_active")
         || flag(previous, "processes")
         || flag(previous, "files")
@@ -2111,11 +2155,19 @@ pub fn collect(settings: &Settings, disk: bool) -> Result<CollectResult, String>
         set_entry(&mut titles, k, v.clone(), true);
     }
     let title_of = |k: &str| titles.iter().find(|(x, _)| x == k).map(|(_, v)| v.clone());
-    let listed = registry(&settings.retain_registries);
+    let registry = registry(&settings.retain_registries);
+    if let Err(e) = &registry {
+        errors.push(e.clone());
+    }
+    let listed = registry.as_deref().unwrap_or_default();
     let found_containers = containers_scan(settings);
     for t in everything.iter_mut() {
         let path = text(t, "path");
         t.insert("native".into(), natives.get(&path).cloned().unwrap_or(Value::Null));
+        t.remove("registry_error");
+        if let Err(e) = &registry {
+            t.insert("registry_error".into(), json!(e));
+        }
         t.insert("retained".into(), listed.iter().find(|(p, _)| *p == path).map(|(_, v)| v.clone()).unwrap_or(Value::Null));
         t.insert("pane_active".into(), json!(view.dirs.iter().any(|d| *d == path || d.starts_with(&format!("{path}/")))));
     }
@@ -2269,7 +2321,7 @@ pub fn collect(settings: &Settings, disk: bool) -> Result<CollectResult, String>
     }
     put_cache(&tx, "repos", &json!(repos)).map_err(|e| e.to_string())?;
     let registered: Vec<String> = items.iter().map(|t| text(t, "path")).collect();
-    put_cache(&tx, "orphans", &Value::Array(orphans(&settings.roots, &registered, &listed))).map_err(|e| e.to_string())?;
+    put_cache(&tx, "orphans", &Value::Array(orphans(&settings.roots, &registered, listed))).map_err(|e| e.to_string())?;
     put_cache(&tx, "containers", &Value::Array(found_containers)).map_err(|e| e.to_string())?;
     prune(&tx).map_err(|e| e.to_string())?;
     if !errors.is_empty() {

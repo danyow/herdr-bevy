@@ -483,7 +483,7 @@ fn work_trees_keyboard() {
         [
             "附属工作树",
             "○ wt/中文树 feat-中文 已合入 0 无远端 <S> - 刚刚·git操作 可回收",
-            "○ wt/locked feat-locked 已合入 0 无远端 <S> - 刚刚·git操作 可回收"
+            "○ wt/locked feat-locked 已合入 0 无远端 <S> - 刚刚·git操作 已锁定"
         ]
     );
     assert!(rows.iter().any(|r| r == "主工作树"), "{rows:?}");
@@ -531,19 +531,19 @@ fn work_cleanup_delete() {
     p.key("/");
     // 等搜索框实际打开后再输入，避免高负载时字符早于焦点丢失。
     p.wait("搜索：多个词用空格分开");
-    p.send("feat-merged", 0.5);
+    p.send("feat-中文", 0.5);
     p.wait("命中 1 行");
     p.key("enter");
     p.key("c");
     p.wait("清理预览：");
     let text = p.wait("y 确认删除  Esc 取消");
     assert!(text.contains("可以删除：目录移入回收区后在后台删掉，只注销这一个工作树，分支保留。"), "{text}");
-    assert!(work.join("wt/merged").exists());
+    assert!(work.join("wt/中文树").exists());
     p.key("y");
     // 沙盒路径较长，通知会折成两行：去掉空白与通知边框再找。
-    let done = format!("已删除 {}/wt/merged，分支保留", work.display());
+    let done = format!("已删除 {}/wt/中文树，分支保留", work.display());
     p.wait_for(&done, |t| compact(t).contains(&compact(&done)), 30.0);
-    assert!(!work.join("wt/merged").exists());
+    assert!(!work.join("wt/中文树").exists());
 }
 
 #[test]
@@ -655,15 +655,20 @@ fn work_copy_outside_herdr() {
 #[test]
 fn reclaim() {
     let Some((t, work)) = work_case() else { return };
+    // 模拟旧版列表仍推荐已锁定和有忽略文件的工作树，批量复核必须跳过两者。
+    let c = rusqlite::Connection::open(t.b.state.join("work/work.sqlite")).unwrap();
+    let n = c.execute("UPDATE trees SET data = json_set(data, '$.advice', '可回收') WHERE id LIKE '%/wt/locked' OR id LIKE '%/wt/merged'", []).unwrap();
+    assert_eq!(n, 2);
+    drop(c);
     let mut p = t.open_with(&["board", "--popup", "--reclaim"], &[], None, true, ROWS);
-    let text = p.wait_timeout("已选 4 个工作树，约 ", 60.0);
+    let text = p.wait_timeout("已选 3 个工作树，约 ", 60.0);
     assert!(text.contains("↑↓ 选择  空格 勾选  a 全选/全不选  Enter 查看原因  y 删除已勾选（执行前逐项再复核）  Esc 返回"), "{text}");
     let rows = table_rows(&text, "分支（保留）");
     let expected = [
         "[x] wt/detached 可删除 <S> detached",
         "[x] wt/equiv 可删除 <S> feat-equiv",
         "[-] wt/locked 跳过 <S> feat-locked",
-        "[x] wt/merged 可删除 <S> feat-merged",
+        "[-] wt/merged 跳过 <S> feat-merged",
         "[x] wt/中文树 可删除 <S> feat-中文",
     ];
     // 名称可能是完整路径，只取末尾的 wt/…；要求勾选、名称与复核结果一致。
@@ -677,9 +682,9 @@ fn reclaim() {
     }
     // 空格取消勾选第一项，a 全不选再全选
     p.key("space");
-    p.wait("已选 3 个工作树");
+    p.wait("已选 2 个工作树");
     p.key("a");
-    p.wait("已选 4 个工作树");
+    p.wait("已选 3 个工作树");
     p.key("a");
     p.wait("已选 0 个工作树");
     p.key("y");
@@ -692,11 +697,12 @@ fn reclaim() {
     p.wait("跳过原因");
     p.key("escape");
     p.key("y");
-    p.wait_timeout("已删除 4 个工作树", 60.0);
-    for name in ["detached", "equiv", "merged", "中文树"] {
+    p.wait_timeout("已删除 3 个工作树", 60.0);
+    for name in ["detached", "equiv", "中文树"] {
         assert!(!work.join("wt").join(name).exists(), "{name}");
     }
     assert!(work.join("wt/locked").exists());
+    assert!(work.join("wt/merged/build/out.bin").is_file());
 }
 
 // ---- 挂载远程会话 ----
